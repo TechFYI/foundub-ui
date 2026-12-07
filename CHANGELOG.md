@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.1.2](https://github.com/TechFYI/foundub-ui/compare/v0.1.1...v0.1.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* scan the package templates by directory and support python 3.14 ([444afbb](https://github.com/TechFYI/foundub-ui/commit/444afbba24770cbde31d8755930527ff9a36cad6))
+* scan the package templates by directory and support python 3.14 ([ce2029e](https://github.com/TechFYI/foundub-ui/commit/ce2029ede40f64d25e9d311b734eaa65bd27b8a7))
+
 ## [0.1.1](https://github.com/TechFYI/foundub-ui/compare/v0.1.0...v0.1.1) (2026-12-07)
 
 
