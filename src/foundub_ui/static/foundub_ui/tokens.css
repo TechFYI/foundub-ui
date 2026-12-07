@@ -19,8 +19,11 @@
  * fg-subtle 4.8 on white (never on the canvas, 4.4), border-strong 3.4 on white and
  * 3.1 on the canvas, the 3:1 a control edge needs.
  */
-@source "../../templates/**/*.html";
-@source "./*.js";
+@source "../../templates";
+@source "./ui.js";
+@source "./motion.js";
+@source "./confirm.js";
+@source "./date.js";
 
 /* Inter, self-hosted (foundub_ui/static/foundub_ui/fonts, OFL licence beside it). The url is
    relative to the built stylesheet, which a project keeps one directory below its static root

@@ -151,7 +151,7 @@ applies one.
 ## Develop
 
 ```
-uv venv --python 3.15 .venv && uv pip install -e ".[dev]"
+uv venv --python 3.14 .venv && uv pip install -e ".[dev]"
 export DJANGO_SETTINGS_MODULE=tests.settings PYTHONPATH=.
 python -m django test tests
 ruff check . && ty check      # or: just check
