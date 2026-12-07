@@ -1,0 +1,85 @@
+name: PR checks
+
+# What judges a pull request: commits, lint, annotations, types and tests, as separate jobs.
+# Commitlint, Annotations, Types and Tests are required checks (.github/rulesets/*.json).
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  commitlint:
+    name: Commitlint (PR commits)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install commitlint
+        run: npm install --no-save @commitlint/cli @commitlint/config-conventional
+      - name: Lint every commit of the PR
+        run: |
+          git fetch --no-tags --quiet origin "${{ github.base_ref }}"
+          npx commitlint --from "origin/${{ github.base_ref }}" --to HEAD --verbose
+
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - run: python -m pip install --quiet -e ".[dev]"
+      - run: ruff check .
+
+  annotations:
+    name: Annotations (ruff ANN)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - run: python -m pip install --quiet -e ".[dev]"
+      # Every function is typed, tests included. ANN401 (Any) is the only rule pyproject.toml ignores.
+      - run: ruff check --select ANN --isolated --extend-ignore ANN401 .
+
+  types:
+    name: Types (ty)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - run: python -m pip install --quiet -e ".[dev]"
+      # No baseline: zero diagnostics.
+      - run: ty check
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - run: python -m pip install --quiet -e ".[dev]"
+      - name: Tests
+        env:
+          DJANGO_SETTINGS_MODULE: tests.settings
+          PYTHONPATH: .
+        run: python -m django test tests
+      - name: The package builds
+        run: |
+          python -m pip install --quiet build twine
+          python -m build
+          python -m twine check dist/*

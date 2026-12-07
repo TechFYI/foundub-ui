@@ -1,0 +1,154 @@
+{% comment %}
+@component form.tags
+@group Forms
+@summary Several values from a list, or free tags: chosen values show as chips in the box, typing filters a list under it. Keyboard: arrows move through the list, Enter picks, Backspace on an empty box removes the last chip, Esc closes the list. It submits like a native multiple select (one value per name, which Django's SelectMultiple and MultipleChoiceField read), or with `comma` as one comma-separated value. With `src` the list comes from the server as you type. Replaces Select2 and chosen.
+@prop name: the form field name
+@prop id: id of the text box = the name
+@prop value: the chosen values, a list or a comma-separated string
+@prop options: list of (value, label) pairs; or put <option> elements in the slot instead
+@prop placeholder: shown while nothing is chosen, e.g. "Add skills"
+@prop create: true lets people add a value that is not in the list
+@prop comma: true submits one comma-separated value instead of one per value
+@prop src: URL that answers ?q=<text> with JSON, a list of [value, label] pairs or {value, label} objects
+@prop invalid: true paints the error state
+@prop describedby: ids of the help and error text
+@prop disabled: true blocks it
+@prop class: layout only
+@slot default: <option> elements, when `options` is not used; `selected` ones start chosen
+@example Pick from a list
+<div class="max-w-lg">
+  <c-form.tags name="ex_skills" placeholder="Add skills" :options="[('py', 'Python'), ('dj', 'Django'), ('pg', 'PostgreSQL'), ('k8', 'Kubernetes'), ('ts', 'TypeScript')]" :value="['py', 'pg']" />
+</div>
+@example Free tags, submitted as a comma list
+<div class="max-w-lg">
+  <c-form.tags name="ex_labels" placeholder="Add a label" create comma value="urgent,remote" />
+</div>
+@example Options in the slot, empty
+<div class="max-w-lg">
+  <c-form.tags name="ex_recruiters" placeholder="Add recruiters">
+    <option value="1">John</option>
+    <option value="2">René</option>
+    <option value="3">Mila</option>
+  </c-form.tags>
+</div>
+@example Error and disabled
+<div class="grid gap-3 max-w-lg">
+  <c-form.tags name="ex_req" placeholder="Add at least one region" invalid :options="[('n', 'North'), ('s', 'South')]" />
+  <c-form.tags name="ex_off" disabled :options="[('n', 'North'), ('s', 'South')]" :value="['n']" />
+</div>
+{% endcomment %}
+{% load i18n %}{% trans "Remove" as remove_label %}{% trans "Add {q}" as add_label %}{% trans "No matches" as none_label %}{% trans "Could not load suggestions. Type the value again to retry." as fail_label %}
+<c-vars name="" id="" value="" options="" placeholder="" create="" comma="" src="" invalid="" describedby="" disabled="" class="" />
+{% with fid=id|default:name %}
+<div class="relative {{ class }}"
+     x-data="{
+       all: [], chosen: [], q: '', open: false, active: 0, busy: false, failed: false, timer: null,
+       init() {
+         this.all = Array.from(this.$refs.native.options).map(o => ({ value: o.value, label: o.text.trim() }));
+         this.chosen = Array.from(this.$refs.native.options).filter(o => o.selected).map(o => ({ value: o.value, label: o.text.trim() }));
+         let v = JSON.parse(this.$refs.initial.textContent || 'null');
+         if (v !== null && !Array.isArray(v)) v = String(v).split(',');
+         (v || []).map(x => String(x).trim()).filter(Boolean).forEach(x => {
+           if (this.chosen.some(c => c.value === x)) return;
+           this.chosen.push(this.all.find(o => o.value === x) || { value: x, label: x });
+         });
+         this.sync(false);
+       },
+       showList() {
+         const list = this.$refs.list;
+         if (!list.matches(':popover-open')) list.showPopover();
+         this.$nextTick(() => this.place());
+       },
+       hideList() {
+         const list = this.$refs.list;
+         if (list && list.matches(':popover-open')) list.hidePopover();
+       },
+       place() {
+         const list = this.$refs.list;
+         if (!list || !list.matches(':popover-open')) return;
+         const r = this.$refs.field.getBoundingClientRect(), gap = 4, edge = 8;
+         list.style.setProperty('--tags-w', r.width + 'px');
+         const h = list.offsetHeight;
+         let top = r.bottom + gap;
+         if (top + h > innerHeight - edge && r.top - gap - h > edge) top = r.top - gap - h;
+         list.style.left = Math.max(edge, r.left) + 'px'; list.style.top = top + 'px';
+       },
+       get items() {
+         const q = this.q.trim().toLowerCase();
+         const list = this.all.filter(o => !this.chosen.some(c => c.value === o.value) && o.label.toLowerCase().includes(q)).slice(0, 8);
+         {% if create %}if (q && !this.all.concat(this.chosen).some(o => o.label.toLowerCase() === q)) list.push({ value: this.q.trim(), label: this.q.trim(), create: true });{% endif %}
+         return list;
+       },
+       pick(o) {
+         if (!o) return;
+         const item = { value: o.value, label: o.label };
+         if (!this.all.some(a => a.value === item.value)) this.all.push(item);
+         if (!this.chosen.some(c => c.value === item.value)) this.chosen.push(item);
+         this.q = ''; this.active = 0; this.sync(true); this.$refs.box.focus();
+       },
+       drop(i) { this.chosen.splice(i, 1); this.sync(true); this.$refs.box.focus() },
+       back() { if (!this.q && this.chosen.length) this.drop(this.chosen.length - 1) },
+       move(d) { this.open = true; const n = this.items.length; if (n) this.active = (this.active + d + n) % n },
+       sync(changed) {
+         const native = this.$refs.native;
+         this.chosen.forEach(c => { if (!Array.from(native.options).some(o => o.value === c.value)) native.add(new Option(c.label, c.value)) });
+         Array.from(native.options).forEach(o => { o.selected = this.chosen.some(c => c.value === o.value) });
+         {% if comma %}this.$refs.joined.value = this.chosen.map(c => c.value).join(',');{% endif %}
+         if (changed) native.dispatchEvent(new Event('change', { bubbles: true }));
+       },
+       fetchSoon() {
+         {% if src %}clearTimeout(this.timer);
+         this.timer = setTimeout(() => {
+           this.busy = true; this.failed = false;
+           fetch('{{ src|escapejs }}' + ('{{ src|escapejs }}'.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(this.q.trim()), { headers: { 'Accept': 'application/json' } })
+             .then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
+             .then(rows => { rows.forEach(r => { const o = Array.isArray(r) ? { value: String(r[0]), label: String(r[1]) } : { value: String(r.value), label: String(r.label) }; if (!this.all.some(a => a.value === o.value)) this.all.push(o) }) })
+             .catch(() => { this.failed = true })
+             .finally(() => { this.busy = false });
+         }, 250);{% endif %}
+       },
+     }"
+     @click.outside="open = false" @resize.window="place()" @scroll.window.capture.passive="place()">
+  <div hidden x-ref="initial">{{ value|json_script }}</div>
+  <select multiple x-ref="native" class="hidden" tabindex="-1" aria-hidden="true"{% if name and not comma %} name="{{ name }}"{% endif %} {% if disabled %}disabled{% endif %}>
+    {% if options %}{% for opt in options %}<option value="{{ opt.0 }}">{{ opt.1 }}</option>{% endfor %}{% else %}{{ slot }}{% endif %}
+  </select>
+  {% if comma %}<input type="hidden" x-ref="joined"{% if name %} name="{{ name }}"{% endif %} value="{{ value }}" {% if disabled %}disabled{% endif %}>{% endif %}
+  <div x-ref="field" class="flex min-h-9 flex-wrap items-center gap-1 rounded-lg px-1 py-1 shadow-xs ring-1 ring-inset transition-shadow focus-within:outline-3
+              {% if disabled %}cursor-not-allowed bg-surface-muted ring-border{% else %}cursor-text bg-surface{% endif %} {% if invalid %}ring-danger/60 focus-within:ring-danger focus-within:outline-danger/15{% elif not disabled %}ring-border-strong hover:ring-border-strong focus-within:ring-focus focus-within:outline-focus/20{% endif %}"
+       @click="$refs.box.focus()">
+    <template x-for="(c, i) in chosen" :key="c.value">
+      <c-chip>
+        <span x-text="c.label"></span>
+        {% if not disabled %}<button type="button" class="-mr-0.5 flex cursor-pointer rounded-sm text-fg-subtle hover:text-fg-muted" tabindex="-1" @click.stop="drop(i)" :aria-label="'{{ remove_label|escapejs }} ' + c.label" title="{{ remove_label }}"><c-icon name="x" /></button>{% endif %}
+      </c-chip>
+    </template>
+    <input type="text" x-ref="box" id="{{ fid }}" x-model="q" autocomplete="off"
+           class="min-w-0 flex-1 basis-12 border-0 bg-transparent px-2 py-0.5 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-0 disabled:cursor-not-allowed"
+           :placeholder="chosen.length ? '' : '{{ placeholder|escapejs }}'"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+           role="combobox" aria-autocomplete="list" aria-controls="{{ fid }}-list" :aria-expanded="open && (items.length > 0 || q.length > 0)" :aria-activedescendant="open && items.length ? '{{ fid }}-opt-' + active : null"
+           {% if invalid %}aria-invalid="true"{% endif %}{% if describedby %} aria-describedby="{{ describedby }}"{% endif %} {% if disabled %}disabled{% endif %}
+           @focus="open = true" @input="open = true; active = 0; fetchSoon()"
+           @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
+           @keydown.enter="if (open && items.length) { $event.preventDefault(); pick(items[active]) }"
+           {% if create %}@keydown.comma.prevent="if (q.trim()) pick({ value: q.trim(), label: q.trim() })"{% endif %}
+           @keydown.backspace="back()" @keydown.escape="if (open) { $event.stopPropagation(); open = false }">
+    <span x-show="busy" x-cloak class="flex px-2"><c-spinner /></span>
+  </div>
+  {% comment %} The list sits in the top layer (popover), like c-form.select's, so a card's overflow never cuts it off (14 Oct 2026: the industry list on tab 1 disappeared under the next card). No display class on the popover itself: an author display beats the browser's hiding of a closed popover. {% endcomment %}
+  <ul id="{{ fid }}-list" role="listbox" aria-multiselectable="true" popover="manual" x-ref="list"
+      x-effect="(open && (items.length || q.trim())) ? showList() : hideList()"
+      class="inset-auto m-0 w-(--tags-w) max-h-72 overflow-y-auto rounded-xl bg-surface p-1 shadow-lg ring-1 ring-border">
+    <template x-for="(o, i) in items" :key="o.value + (o.create ? '+' : '')">
+      <li role="option" :id="'{{ fid }}-opt-' + i" :aria-selected="i === active"
+          class="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1 text-body text-fg" :class="i === active ? 'bg-hover' : ''"
+          @mouseenter="active = i" @mousedown.prevent @click="pick(o)">
+        <template x-if="o.create"><span class="flex text-primary"><c-icon name="plus" /></span></template>
+        <span x-text="o.create ? '{{ add_label|escapejs }}'.replace('{q}', o.label) : o.label"></span>
+      </li>
+    </template>
+    <li x-show="!items.length && !failed" class="px-3 py-2 text-sm text-fg-muted">{{ none_label }}</li>
+    <li x-show="failed" class="px-3 py-2 text-sm text-danger">{{ fail_label }}</li>
+  </ul>
+</div>
+{% endwith %}

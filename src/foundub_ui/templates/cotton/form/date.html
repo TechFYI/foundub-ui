@@ -1,0 +1,118 @@
+{% comment %}
+@component form.date
+@group Forms
+@summary A date, or a date with a time, in our own picker. Looks like c-form.input with a calendar button at the end, and shows the product's format: 05-10-26, or 05-10-26 14:30. Typing works too: 5-10-26, 05/10/2026, 05.10.26 or 051026, applied on Enter or on leaving the field; something that is no day, or a day outside min and max, puts the last value back. The field, the calendar button and ArrowDown open a calendar in the top layer: Monday first, today outlined, the chosen day in primary, days outside min and max greyed out, with Today and Clear (and a 24-hour time field and Now for a date and time). Keyboard in the calendar: arrows a day or a week, PageUp and PageDown a month (with Shift a year), Home and End the start and end of the week, Enter picks, Esc closes and gives focus back. It submits ISO (2026-10-05, 2026-10-05T14:30) through a hidden input that keeps the name, the id and every attribute you pass (x-model, hx-*, data-*, @change); a pick sets it and fires `input` and `change`, and a script that sets `.value` shows in the field. `type="time"` stays the browser's own time field, which already takes typing and needs no calendar. A from and to pair is one c-form.daterange.
+@prop type: date | datetime-local | time = date
+@prop name: the form field name
+@prop id: id of the hidden input, which `<label for>`, scripts and htmx keep using
+@prop value: ISO value
+@prop min: earliest allowed day, ISO
+@prop max: latest allowed day, ISO (pass today to block future dates)
+@prop size: md | sm = md
+@prop invalid: true paints the error state
+@prop describedby: ids of the help and error text
+@prop disabled: true blocks input
+@prop required: true marks it required
+@prop answers: a list of (value, label) answers that are not a day, shown in a column left of the calendar (straight away, a notice period, not available). Picking one empties the date and shows its label in the field; picking a day sets the answer to `date_answer`. For a question answered with a day or with words, such as availability 
+@prop answer_name: the form field name the chosen answer posts under (answers only)
+@prop answer: the chosen answer's value (answers only)
+@prop date_answer: the answer value a picked day stands for = date
+@prop placeholder: what the empty field says = the date format (dd-mm-yy); with answers, say what may be answered ("a date, or a notice period")
+@prop sum: a sentence with {date}, shown grey under the calendar for an answer whose value ends in a period (2w, 3m): the day it works out at from today. Never posted, never stored
+@prop chip: the words a chip shows instead of the field ("available 1 November"), for one answer in a row of facts (the candidate header): a chip with a clock and a chevron opens the same panel; the server renders the words, so the page swaps the chip after a save
+@prop chip_tone: a c-chip tone (positive, waiting, danger) = neutral, drawn as c-chip on_panel
+@prop class: layout only
+@slot (none) other attributes (hx-*, x-model, aria-label, data-*) pass to the hidden input; its aria-label or label names the field
+@example With answers that are not a day (availability)
+<div class="max-w-xs">
+  <c-form.date name="ex_avail_date" answer_name="ex_avail" answer="notice:2m" date_answer="from_date" sum="around {date} · a sum, never stored" aria-label="Available from" :answers="[('now', 'Straight away'), ('notice:1m', 'One month'), ('notice:2m', 'Two months'), ('notice:3m', 'Three months'), ('not_available', 'Not available for now'), ('unknown', 'Not discussed yet')]" />
+</div>
+@example Empty, with a value, small
+<div class="grid gap-3 max-w-xs">
+  <c-form.date name="ex_start" aria-label="Start date" />
+  <c-form.date name="ex_closing" value="2026-11-01" aria-label="Closing date" />
+  <c-form.date name="ex_from" size="sm" value="2026-10-05" aria-label="From" />
+</div>
+@example As a chip in a row of facts (availability in the candidate header)
+<div class="flex flex-wrap items-center gap-2">
+  <c-chip on_panel>8 years</c-chip>
+  <c-form.date name="ex_chip_date" answer_name="ex_chip" answer="from_date" date_answer="from_date" value="2026-11-01" chip="available 1 November" chip_tone="positive" aria-label="Available from" :answers="[('now', 'Straight away'), ('notice:1m', 'One month'), ('not_available', 'Not available for now'), ('unknown', 'Not discussed yet')]" />
+  <c-form.date name="ex_chip_date2" answer_name="ex_chip2" answer="not_available" date_answer="from_date" chip="not available for now" chip_tone="danger" aria-label="Available from" :answers="[('now', 'Straight away'), ('not_available', 'Not available for now')]" />
+  <c-chip on_panel>€95 per hour</c-chip>
+</div>
+@example Date and time, time on its own
+<div class="grid gap-3 max-w-xs">
+  <c-form.date type="datetime-local" name="ex_interview" value="2026-10-08T14:30" aria-label="Interview" />
+  <c-form.date type="datetime-local" name="ex_call" aria-label="Call" />
+  <c-form.date type="time" name="ex_at" value="09:00" aria-label="Time" />
+</div>
+@example Limited by min and max (no date after today, or only the coming weeks)
+<div class="grid gap-3 max-w-xs">
+  <c-form.date name="ex_contacted" max="2026-10-05" value="2026-09-28" aria-label="Contacted on" />
+  <c-form.date name="ex_deadline" min="2026-10-05" max="2026-10-31" aria-label="Deadline" />
+</div>
+@example In a field, error, disabled
+<div class="grid gap-3 max-w-xs">
+  <c-form.field label="Candidate start date" for="ex-start-date">
+    <c-form.date id="ex-start-date" name="ex_start_date" />
+  </c-form.field>
+  <c-form.date name="ex_end" value="2025-01-01" invalid aria-label="End date" />
+  <c-form.date name="ex_locked" value="2026-09-01" disabled aria-label="Locked date" />
+</div>
+{% endcomment %}
+<c-vars type="date" name="" id="" value="" min="" max="" size="md" invalid="" describedby="" disabled="" required="" class="" answers="" answer_name="" answer="" date_answer="date" sum="" placeholder="" chip="" chip_tone="neutral" />
+{% if type == 'time' %}
+<c-form.input type="time" :name="name" :id="id" :value="value" :size="size" :invalid="invalid" :describedby="describedby" :disabled="disabled" :required="required" :class="class" :attrs="attrs" min="{{ min }}" max="{{ max }}" />
+{% else %}{% load i18n ui_dates %}{% trans "Choose date" as pick_label %}{% trans "Clear" as clear_label %}
+{% if type == 'datetime-local' %}{% trans "dd-mm-yy hh:mm" as format_label %}{% trans "Time" as time_label %}{% trans "hh:mm" as time_format %}{% else %}{% trans "dd-mm-yy" as format_label %}{% endif %}
+<div class="relative flex min-w-0 items-center {{ class }}" data-ui-date
+     x-data="uiDatePicker({ time: {% if type == 'datetime-local' %}true{% else %}false{% endif %}, dateAnswer: '{{ date_answer|escapejs }}', sum: '{{ sum|escapejs }}' })"
+     x-on:click.outside="dpHide(false)"
+     x-on:focusout="if (dpOpen && $event.relatedTarget && !$root.contains($event.relatedTarget)) dpHide(false)"
+     x-on:resize.window="dpPlace()" x-on:scroll.window.capture.passive="dpPlace()">
+  <input type="{{ type }}"{% if name %} name="{{ name }}"{% endif %}{% if id %} id="{{ id }}"{% endif %}{% if value %} value="{{ value }}"{% endif %}{% if min %} min="{{ min }}"{% endif %}{% if max %} max="{{ max }}"{% endif %}
+    class="sr-only bottom-0 left-4" tabindex="-1" aria-hidden="true" {% if disabled %}disabled{% endif %} {% if required %}required{% endif %}
+    {{ attrs }}>
+  {% if answers %}<input type="hidden"{% if answer_name %} name="{{ answer_name }}"{% endif %} value="{{ answer }}" x-ref="dpAnswerInput">{% endif %}
+  <span x-ref="dpAnchor" class="relative flex {% if chip %}w-max{% else %}w-full{% endif %} min-w-0 items-center">
+    {% if chip %}
+    {# The chip is c-chip itself (its tones), in a bare button that opens the panel. #}
+    <button type="button" class="flex cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed"
+      aria-haspopup="dialog" aria-expanded="false" x-bind:aria-expanded="dpOpen" {% if disabled %}disabled{% endif %} x-bind:disabled="dpDisabled"
+      x-on:click="dpOpen ? dpHide(true) : dpShow(false)"><c-chip :tone="chip_tone" on_panel="{% if chip_tone == 'neutral' %}1{% endif %}" icon="clock" icon_trailing="chevron-down">{{ chip }}</c-chip></button>
+    {% endif %}
+    <c-form.input type="text" trailing :size="size" :invalid="invalid" :describedby="describedby" :disabled="disabled" class="{% if chip %}sr-only{% else %}w-full{% endif %}"
+      value="{% if type == 'date' %}{{ value|ui_date }}{% endif %}" placeholder="{% firstof placeholder format_label %}" autocomplete="off" spellcheck="false"
+      role="combobox" aria-haspopup="dialog" aria-autocomplete="none" aria-expanded="false" aria-required="{% if required %}true{% else %}false{% endif %}"
+      x-ref="dpText" x-model="dpText" x-bind:aria-expanded="dpOpen" x-bind:aria-controls="dpUid + '-panel'" x-bind:disabled="dpDisabled"
+      x-on:click="dpShow(false)" x-on:input="dpTyping()" x-on:change="dpCommitText()" x-on:keydown="dpTextKey($event)" />
+    {% if not chip %}<span class="absolute {% if size == 'sm' %}right-1.5{% else %}right-2{% endif %} flex items-center">
+      <button type="button" class="flex cursor-pointer rounded-md p-1 text-fg-muted transition-colors hover:bg-hover hover:text-fg disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-subtle"
+        aria-label="{{ pick_label }}" title="{{ pick_label }}" aria-haspopup="dialog" aria-expanded="false" x-bind:aria-expanded="dpOpen"
+        {% if disabled %}disabled{% endif %} x-bind:disabled="dpDisabled" x-on:click="dpOpen ? dpHide(true) : dpShow(true)"><c-icon name="calendar" /></button>
+    </span>{% endif %}
+  </span>
+  <div popover="manual" x-ref="dpPanel" data-motion="pop" role="dialog" aria-label="{{ pick_label }}" :id="dpUid + '-panel'" x-on:keydown="dpPanelKey($event)"
+    class="inset-auto m-0 w-max overflow-hidden rounded-xl bg-surface p-0 text-sm/6 text-fg shadow-lg ring-1 ring-border">
+    {% if answers %}<div class="flex flex-col md:flex-row">
+      <div class="grid grid-cols-2 gap-1 border-b border-border p-2 md:flex md:w-48 md:flex-col md:border-r md:border-b-0" role="group" aria-label="{{ pick_label }}">
+        {% for a in answers %}<button type="button" data-answer="{{ a.0 }}" class="cursor-pointer rounded-lg px-3 py-1 text-left text-sm/6 text-fg transition-colors hover:bg-hover aria-pressed:bg-primary-soft aria-pressed:font-medium" x-bind:aria-pressed="String(dpAnswer === '{{ a.0|escapejs }}')" x-on:click="dpAnswerPick('{{ a.0|escapejs }}')">{{ a.1 }}</button>{% endfor %}
+      </div>
+      <div class="flex flex-col">
+    {% endif %}
+    {% include "cotton/form/_calendar.html" %}
+    {% if answers %}<p class="border-t border-border px-3 py-2 text-caption text-fg-muted" aria-live="polite" x-show="dpAnswerSum()" x-text="dpAnswerSum()"></p>{% endif %}
+    <div class="flex items-center gap-2 border-t border-border px-3 py-2">
+      {% if type == 'datetime-local' %}
+      <c-form.input type="text" size="sm" class="w-20" :placeholder="time_format" :aria-label="time_label" autocomplete="off" form=""
+        x-model="dpClockText" x-on:change="dpClockCommit()" x-on:keydown.enter.prevent="dpClockCommit(); dpHide(true)" />
+      <c-button variant="ghost" size="sm" x-on:click="dpTodayPick()">{% trans "Now" %}</c-button>
+      {% else %}
+      <c-button variant="ghost" size="sm" x-on:click="dpTodayPick()" x-bind:disabled="!dpAllowed(dpToday)">{% trans "Today" %}</c-button>
+      {% endif %}
+      <c-button variant="ghost" size="sm" class="ml-auto" x-on:click="dpClear()">{{ clear_label }}</c-button>
+    </div>
+    {% if answers %}</div></div>{% endif %}
+  </div>
+</div>
+{% endif %}

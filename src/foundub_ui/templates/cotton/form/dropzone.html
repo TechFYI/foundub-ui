@@ -1,0 +1,142 @@
+{% comment %}
+@component form.dropzone
+@group Forms
+@summary File upload: drop files on it or click to browse. It is a real <input type="file">, so it submits with a normal form post (enctype="multipart/form-data") and with htmx (hx-encoding="multipart/form-data"). Chosen files are listed with their size and can be removed. Type and size are checked in the browser before anything is sent, and an error says which file and what to choose instead. During an htmx upload it shows the percentage sent.
+@prop name: the form field name
+@prop id: element id = the name
+@prop accept: allowed types for the browser, e.g. ".pdf,.docx" or "image/*"
+@prop accepted: the same in words, shown under the title = nothing; e.g. "PDF or DOCX · max 10 MB"
+@prop max_mb: largest file in MB that is accepted; empty for no limit
+@prop multiple: true accepts several files
+@prop title: the line in the box = "Drop a file here or click to browse"
+@prop current: name of the file already stored, shown as the current file
+@prop current_url: link to that file
+@prop clear_name: name of the checkbox that removes the current file (Django's ClearableFileInput uses "<name>-clear")
+@prop clear_label: the text of that checkbox, when removing has a consequence worth saying = Remove
+@prop preview: true shows the current image itself instead of its file name, and a thumbnail of a newly chosen image; dark puts them on the tenant's band colour, for a light logo
+@prop busy: true shows the upload in progress
+@prop progress: percentage sent, with `busy`
+@prop invalid: true paints the error border only, when c-form.field shows the message
+@prop error: what went wrong and what to do (server side); browser-side checks write their own
+@prop disabled: true blocks it
+@prop required: true marks it required
+@prop describedby: ids of the help and error text
+@prop compact: true for a file input inside a composer (a composer): an icon-only paperclip button instead of the box, the chosen files as small chips beside it; `title` is the button's accessible name and tooltip
+@prop class: layout only
+@example Compact, in a composer
+<div class="flex items-center gap-2"><c-form.dropzone compact name="attachments" multiple max_mb="25" title="Attach files" /></div>
+@example Empty
+<c-form.dropzone name="ex_cv" accept=".pdf,.docx" accepted="PDF or DOCX · max 10 MB" max_mb="10" />
+@example Several files
+<c-form.dropzone name="ex_docs" multiple title="Drop documents here or click to browse" accepted="PDF, DOCX or images · max 10 MB each" max_mb="10" />
+@example With the current file
+<c-form.dropzone name="ex_logo" accept="image/*" accepted="PNG or JPG · max 2 MB" max_mb="2" current="logo-acme.png" current_url="#" clear_name="ex_logo-clear" />
+@example An image with its preview
+<c-form.dropzone name="ex_icon" accept="image/*" accepted="PNG or JPG · max 1 MB" max_mb="1" preview current="favicon.png" current_url="/static/FYI_favicon_round.png" clear_name="ex_icon-clear" />
+@example With the current file, removing says what happens
+<c-form.dropzone name="ex_header" accept="image/*" accepted="PNG or JPG · max 2 MB" max_mb="2" current="header.jpg" current_url="#" clear_name="ex_header-clear" clear_label="Remove, use the dark colour" />
+@example Uploading
+<c-form.dropzone name="ex_busy" accepted="PDF or DOCX · max 10 MB" busy progress="42" />
+@example Error and disabled
+<div class="grid gap-4">
+  <c-form.dropzone name="ex_err" accept=".pdf,.docx" accepted="PDF or DOCX · max 10 MB" error="The file could not be read. Save it again as PDF and upload that." />
+  <c-form.dropzone name="ex_off" accepted="PDF or DOCX · max 10 MB" disabled />
+</div>
+{% endcomment %}
+{% load i18n %}
+{% trans "Drop a file here or click to browse" as default_title %}{% trans "{name} is not a file type that can be uploaded here. Choose: {types}." as msg_type %}{% trans "{name} is {size}. Choose a file of {max} MB or less." as msg_size %}{% trans "Remove" as remove_label %}
+<c-vars compact="" name="" id="" accept="" accepted="" max_mb="" multiple="" title="" current="" current_url="" clear_name="" clear_label="" preview="" busy="" progress="" invalid="" error="" disabled="" required="" describedby="" class="" />
+{% with fid=id|default:name %}
+<div class="flex {% if compact %}min-w-0 flex-wrap items-center gap-1.5{% else %}flex-col gap-2{% endif %} {{ class }}"
+     x-data="{
+       over: false, files: [], problem: '', busy: {% if busy %}true{% else %}false{% endif %}, pct: {{ progress|default:0 }},
+       accept: '{{ accept|escapejs }}'.split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+       maxMb: {{ max_mb|default:0 }},
+       url(f) { return f.type.startsWith('image/') ? URL.createObjectURL(f) : '' },
+       size(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB' },
+       allowed(f) {
+         if (!this.accept.length) return true;
+         const n = f.name.toLowerCase(), t = (f.type || '').toLowerCase();
+         return this.accept.some(a => a.startsWith('.') ? n.endsWith(a) : a.endsWith('/*') ? t.startsWith(a.slice(0, -1)) : t === a);
+       },
+       put(list) { const dt = new DataTransfer(); list.forEach(f => dt.items.add(f)); this.$refs.input.files = dt.files },
+       check() {
+         const all = Array.from(this.$refs.input.files);
+         this.problem = '';
+         for (const f of all) {
+           if (!this.allowed(f)) { this.problem = '{{ msg_type|escapejs }}'.replace('{name}', f.name).replace('{types}', '{{ accepted|default:accept|escapejs }}'); break }
+           if (this.maxMb && f.size > this.maxMb * 1048576) { this.problem = '{{ msg_size|escapejs }}'.replace('{name}', f.name).replace('{size}', this.size(f.size)).replace('{max}', this.maxMb); break }
+         }
+         if (this.problem) { this.put([]); this.files = [] } else { this.files = all }
+       },
+       drop(e) {
+         this.over = false;
+         if (this.$refs.input.disabled) return;
+         const list = Array.from(e.dataTransfer.files);
+         this.put({% if multiple %}list{% else %}list.slice(0, 1){% endif %});
+         this.$refs.input.dispatchEvent(new Event('change', { bubbles: true }));
+       },
+       remove(i) { const list = Array.from(this.$refs.input.files); list.splice(i, 1); this.put(list); this.files = list; this.$refs.input.dispatchEvent(new Event('input', { bubbles: true })) },
+       mine(e) { return e.target.contains(this.$el) },
+     }"
+     @htmx:xhr:progress.window="if (mine($event) && $event.detail.total) { busy = true; pct = Math.round($event.detail.loaded / $event.detail.total * 100) }"
+     @htmx:after-request.window="if (mine($event)) busy = false">
+  {% if compact %}
+  <label for="{{ fid }}" title="{% firstof title default_title %}"
+         class="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-fg-muted shadow-xs ring-1 ring-inset ring-border-strong focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus {% if disabled %}cursor-not-allowed opacity-60{% else %}cursor-pointer hover:bg-surface-muted{% endif %}"
+         @dragover.prevent="over = true" @dragleave.prevent="over = false" @drop.prevent="drop($event)">
+    <c-icon name="paperclip" /><span class="sr-only">{% firstof title default_title %}</span>
+    <input type="file" x-ref="input" id="{{ fid }}"{% if name %} name="{{ name }}"{% endif %}{% if accept %} accept="{{ accept }}"{% endif %} class="sr-only"
+           @change="check()" {% if multiple %}multiple{% endif %} {% if disabled %}disabled{% endif %} {{ attrs }}>
+  </label>
+  <template x-for="(f, i) in files" :key="f.name + i">
+    <span class="inline-flex max-w-48 items-center gap-1 rounded-full bg-surface-muted py-0.5 pr-1 pl-2 text-caption text-fg ring-1 ring-inset ring-border">
+      <span class="truncate" x-text="f.name"></span><span class="shrink-0 text-fg-muted" x-text="size(f.size)"></span>
+      <button type="button" class="flex shrink-0 cursor-pointer rounded-full p-0.5 text-fg-subtle hover:text-fg-muted" @click="remove(i)" :aria-label="'{{ remove_label|escapejs }} ' + f.name" title="{{ remove_label }}"><c-icon name="x" class="size-3.5" /></button>
+    </span>
+  </template>
+  <p class="flex basis-full items-start gap-1 text-caption text-danger" x-show="problem" x-cloak role="alert"><c-icon name="circle-alert" /><span x-text="problem"></span></p>
+  {% else %}
+  <label for="{{ fid }}"
+         class="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-8 text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus
+                {% if disabled %}border-border bg-surface-muted cursor-not-allowed{% else %}cursor-pointer hover:border-fg/30 hover:bg-surface-muted{% endif %}"
+         {% if not disabled %}:class="over ? 'border-accent bg-primary-soft' : ((problem || {% if error or invalid %}true{% else %}false{% endif %}) ? 'border-danger/60 bg-surface' : 'border-fg/20 bg-surface')"{% endif %}
+         @dragover.prevent="over = true" @dragleave.prevent="over = false" @drop.prevent="drop($event)">
+    <span class="flex size-10 items-center justify-center rounded-full {% if disabled %}bg-neutral-soft text-fg-subtle{% else %}bg-surface text-fg-muted shadow-xs ring-1 ring-border{% endif %}">
+      <span x-show="busy" {% if not busy %}x-cloak{% endif %} class="flex"><c-icon name="loader-circle" class="animate-spin size-5" /></span>
+      <span x-show="!busy" {% if busy %}x-cloak{% endif %} class="flex"><c-icon name="upload" class="size-5" /></span>
+    </span>
+    <span class="text-body-strong {% if disabled %}text-fg-subtle{% else %}text-fg{% endif %}">{% firstof title default_title %}</span>
+    {% if accepted %}<span class="text-xs text-fg-muted">{{ accepted }}</span>{% endif %}
+    <span x-show="busy" {% if not busy %}x-cloak{% endif %} role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="pct" class="text-label text-primary">{% trans "Uploading" %} · <span x-text="pct + '%'">{{ progress|default:0 }}%</span></span>
+    <input type="file" x-ref="input" id="{{ fid }}"{% if name %} name="{{ name }}"{% endif %}{% if accept %} accept="{{ accept }}"{% endif %} class="sr-only"
+           @change="check()" {% if multiple %}multiple{% endif %} {% if disabled %}disabled{% endif %} {% if required %}required{% endif %}
+           {% if error or invalid %}aria-invalid="true"{% endif %}{% if describedby %} aria-describedby="{{ describedby }}"{% endif %} {{ attrs }}>
+  </label>
+  {% if current %}
+  <div class="flex items-center gap-3 rounded-lg bg-surface px-3 py-2 ring-1 ring-inset ring-border">
+    {% if preview and current_url %}
+    <a href="{{ current_url }}" target="_blank" rel="noopener" class="flex min-w-0 flex-1" title="{% trans 'Current file' %} · {{ current }}"><img src="{{ current_url }}" alt="{% trans 'Current file' %}" class="h-12 max-w-full rounded-md {% if preview == 'dark' %}bg-brand-band px-2{% else %}bg-surface-muted{% endif %} object-contain p-1 ring-1 ring-inset ring-border"></a>
+    {% else %}
+    <span class="flex text-fg-subtle"><c-icon name="file-text" /></span>
+    <span class="min-w-0 flex-1 truncate text-sm text-fg-muted">{% trans "Current file" %} · {% if current_url %}<a href="{{ current_url }}" class="font-medium text-primary hover:underline" target="_blank" rel="noopener">{{ current }}</a>{% else %}{{ current }}{% endif %}</span>
+    {% endif %}
+    {% if clear_name %}<c-form.checkbox :name="clear_name" label="{% firstof clear_label remove_label %}" :disabled="disabled" />{% endif %}
+  </div>
+  {% endif %}
+  <ul class="flex flex-col gap-2" x-show="files.length" x-cloak>
+    <template x-for="(f, i) in files" :key="f.name + i">
+      <li class="flex items-center gap-3 rounded-lg bg-surface-muted px-3 py-2 ring-1 ring-inset ring-border">
+        {% if preview %}<template x-if="url(f)"><img :src="url(f)" alt="" class="size-12 shrink-0 rounded-md {% if preview == 'dark' %}bg-brand-band{% else %}bg-surface{% endif %} object-contain p-1 ring-1 ring-inset ring-border"></template>
+        <span class="flex text-fg-subtle" x-show="!url(f)"><c-icon name="file-text" /></span>{% else %}<span class="flex text-fg-subtle"><c-icon name="file-text" /></span>{% endif %}
+        <span class="min-w-0 flex-1 truncate text-sm text-fg" x-text="f.name"></span>
+        <span class="text-sm text-fg-muted" x-text="size(f.size)"></span>
+        <button type="button" class="flex cursor-pointer rounded-md p-1 text-fg-subtle hover:text-fg-muted" @click="remove(i)" :aria-label="'{{ remove_label|escapejs }} ' + f.name" title="{{ remove_label }}"><c-icon name="x" /></button>
+      </li>
+    </template>
+  </ul>
+  <p class="flex items-start gap-1 text-sm text-danger" x-show="problem" x-cloak role="alert"><span class="flex h-lh items-center"><c-icon name="circle-alert" /></span><span x-text="problem"></span></p>
+  {% endif %}
+  {% if error %}<p id="{{ fid }}-error" class="flex items-start gap-1 text-sm text-danger" x-show="!problem"><span class="flex h-lh items-center"><c-icon name="circle-alert" /></span><span>{{ error }}</span></p>{% endif %}
+</div>
+{% endwith %}

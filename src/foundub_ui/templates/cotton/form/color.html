@@ -1,0 +1,41 @@
+{% comment %}
+@component form.color
+@group Forms
+@summary A colour as #RRGGBB: a swatch that opens the browser's colour picker, beside a c-form.input that holds the value and is what the form submits. Typing a valid code updates the swatch; picking a colour fills in the code. The swatch stays empty until the code is valid. Put it inside c-form.field, whose `for` points at the text input, so the label names the field; the swatch has its own accessible name. Server-side validation still decides (accounts.theme.validate_hex_colour); the browser only checks the pattern.
+@prop name: the form field name
+@prop id: id of the text input; c-form.field's `for` points at it
+@prop value: the current code, #RRGGBB, or empty
+@prop placeholder: an example code = #147A5E
+@prop picker_label: accessible name of the swatch = Pick a colour
+@prop invalid: true paints the error state; pair it with `error` on c-form.field
+@prop describedby: ids of the help and error text
+@prop disabled: true blocks the swatch and the input
+@prop required: true marks it required
+@prop class: layout only (w-full, max-w-xs)
+@slot (none) other attributes pass to the text <input>
+@example Empty and set
+<div class="grid max-w-xs gap-3">
+  <c-form.color name="ex_colour_empty" id="ex-colour-empty" picker_label="Pick the main colour" />
+  <c-form.color name="ex_colour_set" id="ex-colour-set" value="#F26B21" picker_label="Pick the main colour" />
+</div>
+@example In a field, with help
+<c-form.field label="Main colour" for="ex-colour-field" help="White text on it: 5.3:1 · meets 4.5:1" class="max-w-xs">
+  <c-form.color name="ex_colour_field" id="ex-colour-field" value="#147A5E" describedby="ex-colour-field-help" />
+</c-form.field>
+@example Invalid and disabled
+<div class="grid max-w-xs gap-4">
+  <c-form.field label="Dark colour" for="ex-colour-bad" error="Enter a colour as # followed by six hexadecimal digits, like #147A5E.">
+    <c-form.color name="ex_colour_bad" id="ex-colour-bad" value="#12AB" invalid describedby="ex-colour-bad-error" />
+  </c-form.field>
+  <c-form.color name="ex_colour_off" id="ex-colour-off" value="#1B2A41" disabled />
+</div>
+{% endcomment %}
+{% load i18n %}{% trans "Pick a colour" as default_picker_label %}
+<c-vars name="" id="" value="" placeholder="#147A5E" picker_label="" invalid="" describedby="" disabled="" required="" class="" />
+<span class="flex items-center gap-tight {{ class }}" x-data="uiColor" data-value="{{ value|default_if_none:'' }}">
+  <span class="relative flex size-control shrink-0 items-center justify-center overflow-hidden rounded-lg shadow-xs ring-1 ring-inset ring-border-strong focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus" :class="colOk ? 'bg-(--swatch)' : 'bg-surface'" :style="colOk ? { '--swatch': colValue } : {}">
+    <span class="flex text-fg-subtle" x-show="!colOk"><c-icon name="palette" /></span>
+    <input type="color" class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" aria-label="{{ picker_label|default:default_picker_label }}" :value="colPicker" x-on:input="colPick($event.target.value)" {% if disabled %}disabled{% endif %}>
+  </span>
+  <c-form.input :name="name" :id="id" :value="value" :placeholder="placeholder" maxlength="7" pattern="#[0-9A-Fa-f]{6}" autocomplete="off" spellcheck="false" x-model="colValue" class="min-w-0 flex-1 font-mono" :invalid="invalid" :describedby="describedby" :disabled="disabled" :required="required" :attrs="attrs" />
+</span>

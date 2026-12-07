@@ -1,0 +1,22 @@
+{% comment %}
+@component breadcrumb
+@group Navigation
+@summary Where this page sits, above the page header: `Vacancies › Frontend Developer › Matching`. Links are grey, the current page is dark and not a link. Put it in the `breadcrumb` block of `layouts/app.html`; it brings no margin of its own.
+@prop label: accessible name of the trail = "Breadcrumb"
+@prop class: layout only
+@slot default: `<c-breadcrumb.item>` entries; the last one has no `href` and is the current page
+@example Three levels
+<c-breadcrumb>
+  <c-breadcrumb.item href="#vacancies">Vacancies</c-breadcrumb.item>
+  <c-breadcrumb.item href="#vacancy">Frontend Developer</c-breadcrumb.item>
+  <c-breadcrumb.item>Matching</c-breadcrumb.item>
+</c-breadcrumb>
+@example One level
+<c-breadcrumb>
+  <c-breadcrumb.item>Clients</c-breadcrumb.item>
+</c-breadcrumb>
+{% endcomment %}
+{% load i18n %}<c-vars label="" class="" />
+<nav aria-label="{% if label %}{{ label }}{% else %}{% trans 'Breadcrumb' %}{% endif %}" class="{{ class }}" {{ attrs }}>
+  <ol class="flex flex-wrap items-center gap-2 text-label text-fg-muted">{{ slot }}</ol>
+</nav>

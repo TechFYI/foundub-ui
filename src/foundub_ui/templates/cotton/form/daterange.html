@@ -1,0 +1,83 @@
+{% comment %}
+@component form.daterange
+@group Forms
+@summary A from and to date in one control. A button like c-form.select shows "05-10-26 → 12-10-26", or the placeholder. It opens a calendar in the top layer, two months side by side from md up and one on a small screen, with presets on the left: Next 7 days, Next 30 days, This month, Next month, This quarter and Clear. The first click sets the start, the second the end (either order), hovering previews the range; the days between are tinted, the ends solid. A past range is picked in the calendar. Keyboard as c-form.date: arrows, PageUp and PageDown, Home and End, Enter picks, Esc closes and gives focus back. It submits two ISO values through hidden inputs named `name_from` and `name_to` (both empty when cleared). When both ends are set, or both cleared, an `input` and a `change` event with `detail.from` and `detail.to` bubble from the control.
+@prop name_from: the form field name of the start
+@prop name_to: the form field name of the end
+@prop value_from: the start, ISO
+@prop value_to: the end, ISO
+@prop min: earliest allowed day, ISO
+@prop max: latest allowed day, ISO
+@prop size: md | sm = md (sm in a filter bar)
+@prop placeholder: shown while empty = "Pick a date range"
+@prop label: accessible name, read before the value ("Closing date"); needed when no `<label for>` points at the id
+@prop invalid: true paints the error state
+@prop disabled: true blocks input
+@prop id: id of the button, for `<label for>`
+@prop class: layout only
+@slot (none) other attributes (data-*, hx-*, @change) go on the control's wrapper
+@example Empty, with a range, small
+<div class="grid gap-3 max-w-xs">
+  <c-form.daterange name_from="ex_from" name_to="ex_to" label="Closing date" />
+  <c-form.daterange name_from="ex_from2" name_to="ex_to2" value_from="2026-10-05" value_to="2026-10-18" label="Closing date" />
+  <c-form.daterange name_from="ex_from3" name_to="ex_to3" size="sm" value_from="2026-10-01" value_to="2026-12-31" label="Period" />
+</div>
+@example Limited by min and max, own placeholder
+<div class="grid gap-3 max-w-xs">
+  <c-form.daterange name_from="ex_af" name_to="ex_at" min="2026-10-01" max="2026-12-31" placeholder="Any time this quarter" label="Available" />
+</div>
+@example In a field, error, disabled
+<div class="grid gap-3 max-w-xs">
+  <c-form.field label="Campaign period" for="ex-period">
+    <c-form.daterange id="ex-period" name_from="ex_pf" name_to="ex_pt" />
+  </c-form.field>
+  <c-form.daterange name_from="ex_bf" name_to="ex_bt" value_from="2026-10-20" value_to="2026-10-25" invalid label="Leave" />
+  <c-form.daterange name_from="ex_df" name_to="ex_dt" value_from="2026-09-01" value_to="2026-09-30" disabled label="Locked period" />
+</div>
+{% endcomment %}
+{% load i18n ui_dates %}{% trans "Choose date range" as pick_label %}{% trans "Pick a date range" as default_placeholder %}{% trans "Pick the start date" as start_hint %}{% trans "Pick the end date" as end_hint %}
+<c-vars name_from="" name_to="" value_from="" value_to="" min="" max="" size="md" placeholder="" label="" invalid="" disabled="" id="" class="" />
+<div class="relative flex min-w-0 items-center {{ class }}" data-ui-daterange
+     x-data="uiDateRange({ min: '{{ min|escapejs }}', max: '{{ max|escapejs }}', disabled: {% if disabled %}true{% else %}false{% endif %} })"
+     x-on:click.outside="dpHide(false)"
+     x-on:focusout="if (dpOpen && $event.relatedTarget && !$root.contains($event.relatedTarget)) dpHide(false)"
+     x-on:resize.window="dpPlace()" x-on:scroll.window.capture.passive="dpPlace()"
+     {{ attrs }}>
+  <input type="hidden"{% if name_from %} name="{{ name_from }}"{% endif %} value="{{ value_from|default:'' }}" x-ref="dpFromInput">
+  <input type="hidden"{% if name_to %} name="{{ name_to }}"{% endif %} value="{{ value_to|default:'' }}" x-ref="dpToInput">
+  {# Same metrics as the c-form.select button, so a filter row reads as one family. #}
+  <button type="button" x-ref="dpAnchor"{% if id %} id="{{ id }}"{% endif %} aria-haspopup="dialog" aria-expanded="false" x-bind:aria-expanded="dpOpen" x-bind:aria-controls="dpUid + '-panel'"
+    class="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg bg-surface text-left text-sm/6 text-fg shadow-xs ring-1 ring-inset transition-shadow focus:outline-3 focus:outline-offset-0
+      {% if size == 'sm' %}h-8 pl-2.5 pr-2{% else %}h-9 pl-3 pr-2.5{% endif %}
+      {% if invalid %}ring-danger/60 focus:ring-danger focus:outline-danger/15{% else %}ring-border-strong hover:ring-border-strong focus:ring-focus focus:outline-focus/20 aria-expanded:ring-focus{% endif %}
+      disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted disabled:shadow-none disabled:ring-border"
+    {% if invalid %}aria-invalid="true"{% endif %} {% if disabled %}disabled{% endif %}
+    x-on:click="dpOpen ? dpHide(true) : dpShow()" x-on:keydown="dpTriggerKey($event)">
+    {% if label %}<span class="sr-only">{{ label }}</span>{% endif %}
+    <span class="flex min-w-0 flex-1 items-center gap-1.5 truncate tabular-nums" x-show="dpFrom"{% if not value_from or not value_to %} x-cloak{% endif %}>
+      <span x-text="dpShowDay(dpFrom)">{{ value_from|ui_date }}</span>
+      <span class="flex text-fg-subtle"><c-icon name="arrow-right" /></span><span class="sr-only">{% trans "to" %}</span>
+      <span x-text="dpShowDay(dpTo)">{{ value_to|ui_date }}</span>
+    </span>
+    <span class="min-w-0 flex-1 truncate text-fg-subtle" x-show="!dpFrom"{% if value_from and value_to %} x-cloak{% endif %}>{% if placeholder %}{{ placeholder }}{% else %}{{ default_placeholder }}{% endif %}</span>
+    <span class="flex text-fg-muted"><c-icon name="calendar" /></span>
+  </button>
+  <div popover="manual" x-ref="dpPanel" data-motion="pop" role="dialog" aria-label="{{ pick_label }}" :id="dpUid + '-panel'" x-on:keydown="dpPanelKey($event)"
+    class="inset-auto m-0 w-max overflow-hidden rounded-xl bg-surface p-0 text-sm/6 text-fg shadow-lg ring-1 ring-border">
+    <div class="flex flex-col md:flex-row">
+      <div class="grid grid-cols-2 gap-1 border-b border-border p-2 md:flex md:w-40 md:flex-col md:border-r md:border-b-0" role="group" aria-label="{% trans 'Presets' %}">
+        {% trans "Next 7 days" as p1 %}{% trans "Next 30 days" as p2 %}{% trans "This month" as p3 %}{% trans "Next month" as p4 %}{% trans "This quarter" as p5 %}
+        <button type="button" class="rounded-lg px-3 py-1 text-left text-sm/6 text-fg transition-colors hover:bg-hover aria-pressed:bg-primary-soft aria-pressed:font-medium disabled:cursor-not-allowed disabled:text-fg-subtle disabled:hover:bg-transparent cursor-pointer" x-bind:aria-pressed="String(dpPresetOn('next7'))" x-bind:disabled="!dpPresetAllowed('next7')" x-on:click="dpPreset('next7')">{{ p1 }}</button>
+        <button type="button" class="rounded-lg px-3 py-1 text-left text-sm/6 text-fg transition-colors hover:bg-hover aria-pressed:bg-primary-soft aria-pressed:font-medium disabled:cursor-not-allowed disabled:text-fg-subtle disabled:hover:bg-transparent cursor-pointer" x-bind:aria-pressed="String(dpPresetOn('next30'))" x-bind:disabled="!dpPresetAllowed('next30')" x-on:click="dpPreset('next30')">{{ p2 }}</button>
+        <button type="button" class="rounded-lg px-3 py-1 text-left text-sm/6 text-fg transition-colors hover:bg-hover aria-pressed:bg-primary-soft aria-pressed:font-medium disabled:cursor-not-allowed disabled:text-fg-subtle disabled:hover:bg-transparent cursor-pointer" x-bind:aria-pressed="String(dpPresetOn('month'))" x-bind:disabled="!dpPresetAllowed('month')" x-on:click="dpPreset('month')">{{ p3 }}</button>
+        <button type="button" class="rounded-lg px-3 py-1 text-left text-sm/6 text-fg transition-colors hover:bg-hover aria-pressed:bg-primary-soft aria-pressed:font-medium disabled:cursor-not-allowed disabled:text-fg-subtle disabled:hover:bg-transparent cursor-pointer" x-bind:aria-pressed="String(dpPresetOn('nextmonth'))" x-bind:disabled="!dpPresetAllowed('nextmonth')" x-on:click="dpPreset('nextmonth')">{{ p4 }}</button>
+        <button type="button" class="rounded-lg px-3 py-1 text-left text-sm/6 text-fg transition-colors hover:bg-hover aria-pressed:bg-primary-soft aria-pressed:font-medium disabled:cursor-not-allowed disabled:text-fg-subtle disabled:hover:bg-transparent cursor-pointer" x-bind:aria-pressed="String(dpPresetOn('quarter'))" x-bind:disabled="!dpPresetAllowed('quarter')" x-on:click="dpPreset('quarter')">{{ p5 }}</button>
+        <button type="button" class="rounded-lg px-3 py-1 text-left text-sm/6 text-fg-muted transition-colors hover:bg-hover hover:text-fg cursor-pointer md:mt-auto" x-on:click="dpPreset('clear')">{% trans "Clear" %}</button>
+      </div>
+      <div class="flex flex-col">
+        {% include "cotton/form/_calendar.html" %}
+        <p class="border-t border-border px-3 py-2 text-caption text-fg-muted" aria-live="polite" x-text="dpStart ? '{{ end_hint|escapejs }}' : '{{ start_hint|escapejs }}'"></p>
+      </div>
+    </div>
+  </div>
+</div>

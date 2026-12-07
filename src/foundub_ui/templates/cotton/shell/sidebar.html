@@ -1,0 +1,147 @@
+{% comment %}
+@component sidebar
+@group Layout
+@summary The app's only navigation: a light zinc column on the left with a hairline edge, no top bar. Three zones: the tenant logo with the collapse control, the nav that scrolls on its own, and the account zone pinned at the bottom. Collapsing leaves an icon rail; the rail is the default (#928), and a person who opens the menu keeps it open, remembered per browser. The current page is marked from the URL: an exact path and query wins, then the longest path the current URL starts with, so a detail page under a list still lights the list. `layouts/app.html` renders it with the product's nav; a page never renders its own. Collapsing animates: the column narrows to a 64px rail (w-16), icons stay where they are, labels and group titles fade and are clipped (still read out, still in the tooltips), the logo crossfades to its square icon, and one chevron on the edge turns. Nothing animates on first paint; reduced motion makes it instant.
+@prop logo: URL of the tenant's wide logo; when it fails to load, the name shows instead
+@prop logo_icon: URL of the tenant's square logo, shown on the collapsed rail; without one, or when it fails, the rail shows the name's first letter
+@prop name: the tenant's name, the logo's alt text and the fallback when there is no logo
+@prop home: where the logo links to = /
+@prop class: layout only; the app layout passes `sticky top-0 h-screen`
+@slot default: `<c-shell.nav-group>` blocks
+@slot footer: the account zone: Help (Support, Report a problem) and the person signed in, `<c-shell.user>`
+@example Sidebar with groups, a count and an account zone
+<div class="flex overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+  <c-shell.sidebar name="Globex" home="#">
+    <c-shell.nav-group>
+      <c-shell.nav-item href="#dashboard" icon="layout-dashboard" label="Dashboard" active />
+      <c-shell.nav-item href="#board" icon="square-kanban" label="Hiring Board" />
+    </c-shell.nav-group>
+    <c-shell.nav-group title="Matching">
+      <c-shell.nav-item icon="briefcase" label="Jobs">
+        <c-shell.nav-item sub href="#all" label="All jobs" />
+        <c-shell.nav-item sub href="#apps" label="Job Applications" count="3" />
+      </c-shell.nav-item>
+    </c-shell.nav-group>
+    <c-slot name="footer">
+      <c-shell.nav-group title="Profile">
+        <c-shell.nav-item href="#account" icon="circle-user" label="My Account" />
+        <c-shell.nav-item href="#logout" icon="log-out" label="Logout" />
+      </c-shell.nav-group>
+    </c-slot>
+  </c-shell.sidebar>
+  <div class="flex-1 px-8 pt-6 text-fg-muted">Page content</div>
+</div>
+@example Empty nav (a user in no group sees only the account zone)
+<div class="flex overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+  <c-shell.sidebar name="Globex" home="#">
+    <c-slot name="footer">
+      <c-shell.nav-group title="Profile">
+        <c-shell.nav-item href="#logout" icon="log-out" label="Logout" />
+      </c-shell.nav-group>
+    </c-slot>
+  </c-shell.sidebar>
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars logo="" logo_icon="" name="" home="/" class="" footer="" />
+{% trans "Collapse menu" as collapse_label %}{% trans "Expand menu" as expand_label %}
+<script>
+  /* Runs as the parser reaches the sidebar, so a remembered collapsed rail never flashes wide first. */
+  /* Collapsed is the default (#928, PO 12 October 2026): only a person who opened the menu keeps it open ('0'). */
+  try { if (localStorage.getItem('fdub_sidebar_collapsed') !== '0') document.documentElement.setAttribute('data-sidebar-collapsed', ''); } catch (e) { document.documentElement.setAttribute('data-sidebar-collapsed', ''); }
+  /* Rank every same-origin link against the current URL: exact path and query first,
+     then the same path (a link whose query the URL also carries before a bare link,
+     so ?view=list&status=archived still lights Archived jobs), then the longest path
+     prefix on a segment boundary. The group holding the winner is opened in the
+     markup itself: this runs from the inline script after the <aside>, before the
+     first paint and before Alpine, so a group with the current page never renders
+     closed and then opens (product owner, 9 October 2026). */
+  window.uiSidebarMark = window.uiSidebarMark || function (root) {
+    var here = location.pathname, best = null, bestRank = [0, 0, 0];
+    var current = new URLSearchParams(location.search);
+    var carried = function (search) {
+      var ok = true;
+      new URLSearchParams(search).forEach(function (value, name) { if (current.getAll(name).indexOf(value) < 0) ok = false; });
+      return ok;
+    };
+    var marked = root.querySelector('a[aria-current="page"]');
+    if (!marked) {
+      root.querySelectorAll('a[href]:not([data-nav-ignore])').forEach(function (a) {
+        var raw = a.getAttribute('href');
+        if (!raw || raw.charAt(0) === '#') return;
+        var u = new URL(raw, location.href);
+        if (u.origin !== location.origin) return;
+        var p = u.pathname, kind = 0;
+        if (p === here && u.search === location.search) kind = 3;
+        else if (p === here) kind = 2;
+        else if (p !== '/' && here.indexOf(p.replace(/\/$/, '') + '/') === 0) kind = 1;
+        if (!kind) return;
+        var rank = [kind, p.length, !u.search ? 1 : (kind === 2 && carried(u.search) ? 2 : 0)];
+        for (var i = 0; i < 3; i++) {
+          if (rank[i] > bestRank[i]) { best = a; bestRank = rank; break; }
+          if (rank[i] < bestRank[i]) break;
+        }
+      });
+      marked = best;
+      if (marked) { marked.setAttribute('aria-current', 'page'); marked.setAttribute('data-active', ''); }
+    }
+    var group = marked && marked.closest('[data-nav-group]');
+    if (group && !group.hasAttribute('data-has-active')) {
+      group.setAttribute('data-has-active', '');
+      var toggle = group.querySelector('[data-nav-toggle]');
+      if (toggle) toggle.setAttribute('data-active', '');
+      /* On the collapsed rail a group stays closed (nav_item.html's x-data agrees). */
+      if (!document.documentElement.hasAttribute('data-sidebar-collapsed')) {
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
+        var items = group.querySelector('[data-nav-items]');
+        if (items) items.removeAttribute('x-cloak');
+      }
+    }
+  };
+  window.uiSidebar = window.uiSidebar || function () {
+    return {
+      collapsed: document.documentElement.hasAttribute('data-sidebar-collapsed'),
+      init: function () {
+        window.uiSidebarMark(this.$el);
+        /* Transitions start after the first paint, so a remembered rail never animates in. */
+        requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.setAttribute('data-sidebar-ready', ''); }); });
+      },
+      toggle: function () { this.setCollapsed(!this.collapsed); },
+      setCollapsed: function (value) {
+        this.collapsed = value;
+        document.documentElement.toggleAttribute('data-sidebar-collapsed', value);
+        try { localStorage.setItem('fdub_sidebar_collapsed', value ? '1' : '0'); } catch (e) { /* storage blocked */ }
+        window.dispatchEvent(new CustomEvent(value ? 'ui-sidebar-collapsed' : 'ui-sidebar-expanded'));
+      }
+    };
+  };
+</script>
+<aside x-data="uiSidebar()" x-on:ui-sidebar-expand="setCollapsed(false)" aria-label="{% trans 'Menu' %}"
+       class="relative w-60 shrink-0 border-r border-border bg-surface sidebar-motion in-data-sidebar-collapsed:w-16 {{ class }}" {{ attrs }}>
+  {# One chevron on the edge, the same place in both states; it turns to point the way it will go. #}
+  <button type="button" x-on:click="toggle()" x-bind:aria-expanded="(!collapsed).toString()"
+          aria-label="{{ collapse_label }}" title="{{ collapse_label }}"
+          x-bind:aria-label="collapsed ? '{{ expand_label|escapejs }}' : '{{ collapse_label|escapejs }}'"
+          x-bind:title="collapsed ? '{{ expand_label|escapejs }}' : '{{ collapse_label|escapejs }}'"
+          class="absolute top-5 -right-3 z-10 grid size-6 cursor-pointer place-items-center rounded-full bg-surface text-fg-subtle shadow-xs ring-1 ring-border transition-colors hover:bg-surface-muted hover:text-fg">
+    <c-icon name="chevron-left" class="sidebar-motion in-data-sidebar-collapsed:rotate-180" />
+  </button>
+  {# The rail is the same column, narrower: icons keep their x, labels are clipped and fade. #}
+  <div class="flex h-full flex-col overflow-hidden">
+    <div class="flex h-16 shrink-0 items-center px-4">
+      <a href="{{ home }}" data-nav-ignore class="relative flex h-8 min-w-0 flex-1 items-center rounded-lg" x-data="{ broken: false, brokenIcon: false }">
+        {# A logo that fails to load falls back to the name (wide) or its first letter (rail). The two crossfade. #}
+        <span class="flex min-w-0 items-center sidebar-motion in-data-sidebar-collapsed:opacity-0">
+          {% if logo %}<img src="{{ logo }}" alt="{{ name }}" x-show="!broken" x-on:error="broken = true" x-init="if ($el.complete && !$el.naturalWidth) broken = true" class="h-8 w-auto max-w-48 object-contain object-left">{% endif %}
+          <span {% if logo %}x-show="broken" x-cloak{% endif %} class="truncate text-section text-fg">{{ name }}</span>
+        </span>
+        <span aria-hidden="true" class="absolute top-0 left-0 opacity-0 sidebar-motion in-data-sidebar-collapsed:opacity-100">
+          {% if logo_icon %}<img src="{{ logo_icon }}" alt="" x-show="!brokenIcon" x-on:error="brokenIcon = true" x-init="if ($el.complete && !$el.naturalWidth) brokenIcon = true" class="size-8 rounded-lg object-contain">{% endif %}
+          <span {% if logo_icon %}x-show="brokenIcon" x-cloak{% endif %} class="grid size-8 place-items-center rounded-lg bg-inverse text-body-strong text-white">{{ name|slice:":1"|upper }}</span>
+        </span>
+      </a>
+    </div>
+    <nav class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-3 pt-2 pb-4">{{ slot }}</nav>
+    {% if footer %}<div class="flex shrink-0 flex-col border-t border-border px-3 py-4">{{ footer }}</div>{% endif %}
+  </div>
+</aside>
+<script>window.uiSidebarMark(document.currentScript.previousElementSibling);</script>

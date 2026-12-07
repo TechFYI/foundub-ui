@@ -1,0 +1,75 @@
+{% comment %}
+@component list
+@group Lists and tables
+@summary A list of card rows (`c-list.row`), the pattern for candidates, leads and other people or things that carry a person, a score, a short explanation and a few actions. Use `c-table` when the rows are many uniform columns of values instead. Rows stack 8px apart under an optional header row (`c-list.row head`) whose columns line up with the rows. Like the table it decides its own states: no rows renders the `empty` slot (a compact `c-state` by default), `busy` shows skeleton rows or dims the rows that are there, and the `error` slot replaces the rows. A thin bar runs along the top while an htmx request that names this list in `hx-indicator` is in flight. Motion: the rows are `data-motion="stagger"`: those in view fade up one after the other.
+@prop label: what the list holds, for screen readers (required)
+@prop busy: true while rows load
+@prop error: true when loading failed, with a generic message; pass the `error` slot instead to say what happened and what to do
+@prop class: layout only
+@slot head: optional `c-list.row head` with the column labels
+@slot default: the `c-list.row`s, usually a {% for %} loop; whitespace only means empty
+@slot footer: optional line under the rows, for `c-pagination`
+@slot empty: what an empty list says and the way forward; defaults to "Nothing here yet"
+@slot error: what went wrong and what the user can do about it; giving it puts the list in its error state
+@example Candidates, with a header
+<c-list label="Candidates">
+  <c-slot name="head">
+    <c-list.row head>
+      <c-slot name="leading">Candidate</c-slot>
+      <c-slot name="signal">Score</c-slot>
+      Why this candidate
+      <c-slot name="actions"> </c-slot>
+    </c-list.row>
+  </c-slot>
+  <c-list.row href="#">
+    <c-slot name="leading"><c-person name="Sanne de Wit" title="Frontend developer" company="Bol" place="Utrecht" availability="now" href="#" /></c-slot>
+    <c-slot name="signal"><c-score score="86" href="#" /></c-slot>
+    Six years of React in e-commerce, led the checkout rebuild.
+    <c-slot name="actions"><c-button size="sm" variant="ai" icon="sparkles" href="#">Match report</c-button><c-menu id="sg-list-m1" size="sm" label="Actions for Sanne de Wit"><c-menu.item icon="send">Approach</c-menu.item></c-menu></c-slot>
+  </c-list.row>
+  <c-list.row href="#">
+    <c-slot name="leading"><c-person name="Mohamed Bakkali" title="Data engineer" company="Coolblue" place="Rotterdam" /></c-slot>
+    <c-slot name="signal"><c-score score="71" href="#" /></c-slot>
+    Strong on pipelines, no frontend work in the last three years.
+    <c-slot name="actions"><c-button size="sm" variant="ai" icon="sparkles">Generate report</c-button><c-menu id="sg-list-m2" size="sm" label="Actions for Mohamed Bakkali"><c-menu.item icon="send">Approach</c-menu.item></c-menu></c-slot>
+  </c-list.row>
+</c-list>
+@example Empty
+<c-list label="Leads">
+  <c-slot name="empty">
+    <c-state compact icon="search-x" title="No leads match these filters" text="Remove a filter to see more." />
+  </c-slot>
+</c-list>
+@example Busy, before the first rows
+<c-list label="Leads" busy></c-list>
+@example Busy, over rows that are there
+<c-list label="Leads" busy>
+  <c-list.row title="Lisa Vermeulen" meta="Product owner · ING · Amsterdam" />
+  <c-list.row title="Tom Hendriks" meta="Planner · PostNL · Utrecht" />
+</c-list>
+@example Error
+<c-list label="Leads">
+  <c-slot name="error">
+    <c-state compact kind="error" title="The leads could not be loaded" text="The lead pool did not answer. Try again in a minute.">
+      <c-slot name="action"><c-button size="sm" icon="rotate-cw">Try again</c-button></c-slot>
+    </c-state>
+  </c-slot>
+</c-list>
+{% endcomment %}
+{% load i18n %}<c-vars label="" busy="" error="" class="" head="" footer="" empty="" />
+{% with has_rows=slot.strip %}
+<div class="relative flex flex-col gap-2 {{ class }}" {% if busy %}aria-busy="true"{% endif %} {{ attrs }}>
+  <div class="{% if not busy %}htmx-indicator{% endif %} absolute inset-x-0 top-0 z-30 h-0.5 overflow-hidden rounded-full bg-hover" aria-hidden="true"><div class="h-full w-1/3 animate-pulse bg-accent"></div></div>
+  {% if error %}
+  <div class="rounded-xl bg-surface px-4 py-2 shadow-xs ring-1 ring-border">{% if error == True %}<c-state compact kind="error" title="{% trans 'The list could not be loaded' %}" text="{% trans 'Reload the page to try again. If it keeps failing, tell support.' %}" />{% else %}{{ error }}{% endif %}</div>
+  {% elif has_rows %}
+  {{ head }}
+  <ul role="list" aria-label="{{ label }}" data-motion="stagger" class="flex flex-col gap-2 {% if busy %}pointer-events-none opacity-60 transition-opacity{% endif %}">{{ slot }}</ul>
+  {% elif busy %}
+  <div class="rounded-xl bg-surface px-6 py-1 shadow-xs ring-1 ring-border"><c-skeleton shape="rows" count="4" /></div>
+  {% else %}
+  <div class="rounded-xl bg-surface px-4 py-2 shadow-xs ring-1 ring-border">{% if empty %}{{ empty }}{% else %}<c-state compact title="{% trans 'Nothing here yet' %}" />{% endif %}</div>
+  {% endif %}
+  {% if footer and has_rows and not error %}<div class="pt-2">{{ footer }}</div>{% endif %}
+</div>
+{% endwith %}

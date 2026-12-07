@@ -1,0 +1,25 @@
+{% comment %}
+@component icon toggle
+@group Actions
+@summary An icon-only on/off button for a personal marker on a row: favourite, priority. `aria-pressed` carries the state and a pressed icon is filled; there is no colour, the fill is the signal. It saves nothing by itself: the page listens for clicks on it (extra attributes such as `data-*` pass through to the button), flips `aria-pressed` and stores the choice.
+@prop icon: Lucide id, an outline shape that reads well filled (star, flag, heart, bookmark) (required)
+@prop label: accessible name and tooltip, says what the button marks ("Favourite") (required)
+@prop pressed: true when the marker is on
+@prop class: layout only
+@example Off and on
+<div class="flex items-center gap-1">
+  <c-icon-toggle icon="star" label="Favourite" />
+  <c-icon-toggle icon="star" label="Favourite" pressed />
+  <c-icon-toggle icon="flag" label="Priority" />
+  <c-icon-toggle icon="flag" label="Priority" pressed />
+</div>
+@example Toggles on click (Alpine)
+<div x-data="{ on: false }">
+  <c-icon-toggle icon="bookmark" label="Save" x-bind:aria-pressed="on.toString()" x-on:click="on = !on" />
+</div>
+{% endcomment %}
+<c-vars icon label pressed="" class="" />
+<button type="button" aria-pressed="{% if pressed %}true{% else %}false{% endif %}" aria-label="{{ label }}" title="{{ label }}"
+  class="group inline-flex size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-hover hover:text-fg aria-pressed:text-fg {{ class }}" {{ attrs }}>
+  <c-icon :name="icon" class="group-aria-pressed:fill-current" />
+</button>

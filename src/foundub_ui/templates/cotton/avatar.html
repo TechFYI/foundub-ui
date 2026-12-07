@@ -1,0 +1,104 @@
+{% comment %}
+@component avatar
+@group Recruitment
+@summary A person's photo, or their initials in white on a solid colour picked from the name (or `seed`) out of six (`avatar-a` to `avatar-f`), so the same person always gets the same colour. Every avatar sits on a white ring with a soft shadow, so it reads as a badge on any surface and overlaps cleanly in a stack (`c-recruiters`). The colour carries no meaning: never the primary green, red or violet. Two markings exist and nothing else: the availability dot at the foot, and the green ring. On a Lead Finder lead the ring is open to work on LinkedIn; on a candidate in the pool it is available now, drawn with the green dot (talent pool). No ring is not a signal, and your own avatar in a row of colleagues is marked by being first, never by a ring.
+@prop name: the person's full name; alt text, tooltip and the colour seed (required)
+@prop photo: image URL; initials are shown when empty, and when the image cannot be loaded
+@prop logo: true when `photo` is a company logo: drawn as it was uploaded, contained in the same square, never cropped into a circle, no plate or ring behind it
+@prop recruiter: a colleague (a recruiter row, a user, a desired label, or a username, email or full name): their uploaded photo, which wins over `photo` (an older static picture stays as the fallback). Never pass a candidate here
+@prop initials: two letters; defaults to the first letters of the first and last word of the name
+@prop seed: optional stable number (a primary key) to pick the colour from instead of the name
+@prop size: md | sm | xs | lg = md (size-10 in rows · size-8 in stacks, owners and the timeline · size-5 for the person behind a line of meta, such as Moved by on a funnel card · size-16 in a profile header)
+@prop availability: now | from | not_available | unknown, empty for no dot. The dot is green for now, amber for from, red for not_available (not available for now), hollow for unknown (green under the open-to-work ring, so the two never disagree); the tooltip says the status, the date and who entered it when known = empty
+@prop available_from: the date for availability=from; a date in the past falls back to unknown; without a date `from` reads as available from a time (a notice period)
+@prop availability_text: the exact words for the dot's tooltip when the standard status does not say it (a notice period: Available after a notice period of 2 months)
+@prop availability_by: who entered the availability
+@prop availability_at: when it was entered
+@prop open_to_work: true draws the green ring, the same green as the dot on every tenant (`done`, never the brand colour): open to work for a lead, available now for a candidate in the pool
+@prop label_color: a colour the person chose themselves as their label (a recruiter's label colour, a hex value); replaces the tint with that colour. The initials take the ink with the higher contrast against it (`label_ink`, ui/templatetags/ui_ink.py): white on a dark colour, the body text colour on a light one, so any stored choice stays readable (every hex reaches 4.5:1 against one of the two). Only for that stored choice, never to say something
+@prop class: layout only
+@example A company logo
+<c-avatar name="Acme Staffing" logo photo="/static/logo_transparant.png" />
+@example Initials, photo, sizes
+<div class="flex items-center gap-3">
+  <c-avatar name="Sanne de Wit" size="lg" />
+  <c-avatar name="Mohamed Bakkali" />
+  <c-avatar name="Pieter Jansen" photo="/static/default_logo.png" />
+  <c-avatar name="Lisa Vermeulen" size="sm" />
+  <c-avatar name="Tom Hendriks" initials="TH" size="sm" />
+  <c-avatar name="Fleur Vos" size="xs" />
+</div>
+@example xs next to a line of meta, under a person of size sm
+<div class="flex flex-col gap-2">
+  <c-person name="Sanne de Wit" title="Front-end Developer" size="sm" />
+  <div class="flex items-center gap-2 text-fg-muted"><c-avatar name="Fleur Vos" size="xs" /><span>Moved by Fleur Vos · today 09:12</span></div>
+</div>
+@example The colours (stable per name or seed)
+<div class="flex items-center gap-2">
+  <c-avatar name="Anna Smit" />
+  <c-avatar name="Bram Visser" />
+  <c-avatar name="Carla Mulder" />
+  <c-avatar name="Daan Bos" />
+  <c-avatar name="Eva Dijkstra" />
+  <c-avatar name="Fleur Meijer" />
+  <c-avatar name="Gijs Kok" seed="7" />
+</div>
+@example Availability: now, from a date, not available, unknown, lapsed
+<div class="flex items-center gap-3">
+  <c-avatar name="Sanne de Wit" availability="now" availability_by="Jane Doe" availability_at="03-10-26" />
+  <c-avatar name="Ruben Smit" availability="not_available" availability_by="Jane Doe" availability_at="02-10-26" />
+  <c-avatar name="Mohamed Bakkali" availability="from" available_from="2099-11-01" availability_by="Jane Doe" availability_at="01-10-26" />
+  <c-avatar name="Pieter Jansen" availability="unknown" />
+  <c-avatar name="Lisa Vermeulen" availability="from" available_from="2020-01-01" />
+</div>
+@example Open to work, with and without the dot
+<div class="flex items-center gap-3">
+  <c-avatar name="Sanne de Wit" open_to_work />
+  <c-avatar name="Mohamed Bakkali" open_to_work availability="now" />
+  <c-avatar name="Lisa Vermeulen" size="sm" open_to_work />
+</div>
+@example A photo that cannot be loaded falls back to the initials
+<c-avatar name="Ray Jansen" photo="https://example.invalid/no-such-photo.png" />
+@example A recruiter's own label colour: white initials on a dark one, dark initials on a light one
+<div class="flex items-center gap-3">
+  <c-avatar name="Jane Doe" label_color="#0f766e" />
+  <c-avatar name="John Smith" label_color="#b45309" size="sm" />
+  <c-avatar name="Anna Wit" label_color="#99ff99" />
+  <c-avatar name="Floor Vos" label_color="#ccff33" size="sm" />
+</div>
+{% endcomment %}
+{% load i18n ui_avatar ui_ink %}<c-vars name="" photo="" logo="" recruiter="" initials="" seed="" size="md" availability="" available_from="" availability_by="" availability_at="" availability_text="" open_to_work="" label_color="" class="" />
+{% now "Y-m-d" as today %}
+{% with low=name|lower %}
+{% with ln=name|length na=low|cut:"a"|length nr=low|cut:"r"|length %}
+{# A stable hash from built-in filters only: 5·length + 3·(length without a) + 5·(length without r), mod 6. #}
+{% with h=ln|add:ln|add:ln|add:ln|add:ln|add:na|add:na|add:na|add:nr|add:nr|add:nr|add:nr|add:nr %}{% with k=seed|default:h|add:0 %}
+{% with from_iso=available_from|date:"Y-m-d"|default:available_from %}
+{% firstof recruiter|avatar_photo photo as photo %}
+<span class="relative inline-flex shrink-0 {{ class }}" {{ attrs }}>
+  {% if photo and logo %}
+  <img src="{{ photo }}" alt="{{ name }}" title="{{ name }}" class="object-contain {% if size == 'sm' %}size-8{% elif size == 'xs' %}size-5{% elif size == 'lg' %}size-16{% else %}size-10{% endif %}">
+  {% else %}
+  {# A photo that fails to load (a dead link, a removed file) gives way to the initials instead of showing its alt text. #}
+  <span class="contents"{% if photo %} x-data="{ broken: false }" x-init="$nextTick(() => { const i = $refs.img; if (i && i.complete && !i.naturalWidth) broken = true })"{% endif %}>
+  {% if photo %}
+  <img x-ref="img" x-show="!broken" @error="broken = true" src="{{ photo }}" alt="{{ name }}" title="{{ name }}"
+       class="rounded-full object-cover bg-neutral-soft outline -outline-offset-1 outline-border {% if size == 'sm' %}size-8{% elif size == 'xs' %}size-5{% elif size == 'lg' %}size-16{% else %}size-10{% endif %} {% if open_to_work %}ring-2 ring-done ring-offset-2 ring-offset-white{% else %}ring-2 ring-white shadow-sm{% endif %}">
+  {% endif %}
+  <span role="img" aria-label="{{ name }}" title="{{ name }}"{% if photo %} :class="{ 'hidden': !broken, 'inline-flex': broken }"{% endif %}
+        class="{% if photo %}hidden{% else %}inline-flex{% endif %} items-center justify-center rounded-full font-medium select-none {% if size == 'sm' %}size-8 text-xs{% elif size == 'xs' %}size-5 text-xs{% elif size == 'lg' %}size-16 text-xl{% else %}size-10 text-sm{% endif %}
+        {% if label_color %}bg-(--avatar-label) {% if label_color|label_ink == 'fg' %}text-fg{% else %}text-white{% endif %}{% elif k|divisibleby:6 %}bg-avatar-a text-white{% elif k|add:1|divisibleby:6 %}bg-avatar-b text-white{% elif k|add:2|divisibleby:6 %}bg-avatar-c text-white{% elif k|add:3|divisibleby:6 %}bg-avatar-d text-white{% elif k|add:4|divisibleby:6 %}bg-avatar-e text-white{% else %}bg-avatar-f text-white{% endif %}
+        {% if open_to_work %}ring-2 ring-done ring-offset-2 ring-offset-white{% else %}ring-2 ring-white shadow-sm{% endif %}"{% if label_color %} style="--avatar-label: {{ label_color }}"{% endif %}>{% if initials %}{{ initials|upper }}{% else %}{% with words=name.split %}{{ words.0|slice:":1"|upper }}{% if words|length > 1 %}{{ words|last|slice:":1"|upper }}{% endif %}{% endwith %}{% endif %}</span>
+  </span>
+  {% endif %}
+  {% if open_to_work %}<span class="sr-only">{% trans "Open to work" %}</span>{% endif %}
+  {% if availability %}
+  {% comment %} An unknown availability under the open-to-work ring is green as well, so ring and dot never disagree; its tooltip says open to work, not who entered nothing. {% endcomment %}
+  {% if availability == 'now' %}{% trans "Available now" as status %}{% elif availability == 'not_available' %}{% trans "Not available for now" as status %}{% elif availability == 'from' and availability_text %}{% firstof availability_text as status %}{% elif availability == 'from' and from_iso >= today %}{% blocktrans asvar status with date=available_from|date|default:available_from %}Available from {{ date }}{% endblocktrans %}{% elif availability == 'from' and not from_iso %}{% trans "Available from a date" as status %}{% elif open_to_work %}{% trans "Open to work" as status %}{% firstof "1" as otw_dot %}{% else %}{% trans "Availability unknown" as status %}{% endif %}
+  {% if otw_dot %}{% elif availability_by and availability_at %}{% blocktrans asvar note with status=status by=availability_by at=availability_at %}{{ status }} · entered by {{ by }} · {{ at }}{% endblocktrans %}{% elif availability_by %}{% blocktrans asvar note with status=status by=availability_by %}{{ status }} · entered by {{ by }}{% endblocktrans %}{% endif %}
+  <span role="img" aria-label="{% firstof note status %}" title="{% firstof note status %}"
+        class="absolute bottom-0 right-0 block rounded-full ring-2 ring-white {% if size == 'sm' %}size-2{% elif size == 'xs' %}size-1.5{% elif size == 'lg' %}size-4{% else %}size-3{% endif %}
+        {% if availability == 'now' %}bg-done{% elif availability == 'not_available' %}bg-danger{% elif availability == 'from' and availability_text %}bg-waiting{% elif availability == 'from' and from_iso >= today or availability == 'from' and not from_iso %}bg-waiting{% elif otw_dot %}bg-done{% else %}bg-surface inset-ring-2 inset-ring-border{% endif %}"></span>
+  {% endif %}
+</span>
+{% endwith %}{% endwith %}{% endwith %}{% endwith %}{% endwith %}

@@ -1,0 +1,33 @@
+{% load i18n %}{% comment %}
+The month grid of c-form.date and c-form.daterange (foundub_ui/static/foundub_ui/date.js); private, both
+include it inside their panel. One month, or two side by side in the range picker from md up.
+Each month is a WAI-ARIA grid; the active day is the one tab stop, the arrows move it.
+{% endcomment %}{% trans "Previous month" as prev_label %}{% trans "Next month" as next_label %}
+<div class="flex gap-6 p-3">
+  <template x-for="(m, mi) in dpMonths()" :key="m.key">
+    <div class="flex flex-col gap-1">
+      <div class="flex items-center justify-between gap-2">
+        <c-button variant="ghost" size="sm" icon_only icon="chevron-left" :label="prev_label" x-bind:class="mi === 0 ? '' : 'invisible'" x-on:click="dpShift(-1)" />
+        <span class="text-label" :id="dpUid + '-title' + mi" aria-live="polite" x-text="m.title"></span>
+        <c-button variant="ghost" size="sm" icon_only icon="chevron-right" :label="next_label" x-bind:class="mi === dpCount - 1 ? '' : 'invisible'" x-on:click="dpShift(1)" />
+      </div>
+      <div role="grid" :aria-labelledby="dpUid + '-title' + mi" x-on:keydown="dpGridKey($event)" x-on:mouseleave="if (dpStart) dpHover = dpStart">
+        <div role="row" class="grid grid-cols-7">
+          <template x-for="w in dpWeekdays" :key="w.key"><span role="columnheader" class="flex h-8 items-center justify-center text-caption text-fg-muted" :abbr="w.long" x-text="w.short"></span></template>
+        </div>
+        <template x-for="week in m.weeks" :key="week.key">
+          <div role="row" class="grid grid-cols-7">
+            <template x-for="d in week.days" :key="d.key">
+              <span role="gridcell" :data-iso="d.iso" :data-out="d.out ? '' : null"
+                :tabindex="!d.out && d.iso === dpActive ? 0 : -1"
+                :aria-selected="String(dpRange ? (!!dpFrom && d.iso >= dpFrom && d.iso <= dpTo) : d.iso === dpValue)"
+                :aria-disabled="dpAllowed(d.iso) ? null : 'true'" :aria-current="d.iso === dpToday ? 'date' : null"
+                :aria-label="dpLabel(d.iso)" :class="dpCls(d)" x-text="d.day"
+                x-on:click="dpPick(d)" x-on:mouseenter="dpHover = d.iso"></span>
+            </template>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+</div>

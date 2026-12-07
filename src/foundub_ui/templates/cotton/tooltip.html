@@ -1,0 +1,43 @@
+{% comment %}
+@component tooltip
+@group Overlays
+@summary A short explanation on any trigger, shown on hover and on keyboard focus, hidden on Escape and on blur; it follows its trigger when the page scrolls. It opens in the top layer (popover API) with fixed positioning, so an `overflow-hidden` card, a scrolling table or an open dialog never clips it. It flips below when there is no room above and stays inside the viewport. The trigger gets `aria-describedby`; a trigger that is not focusable is made focusable. For the "i" after a block title use `<c-info>`, which is built on this. Motion: `data-motion="tip"`: a short fade in and out.
+@prop text: the tooltip text; or use the `tip` slot for rich text
+@prop placement: top | bottom = top (flips when there is no room)
+@prop wide: true for a paragraph-sized tip (wider, body size); `<c-info>` uses it. A tooltip never scrolls: it wraps its lines and grows to fit, even inside a table cell that does not wrap
+@prop class: layout only, on the wrapper
+@slot default: the trigger: a button, a link, a chip, an icon
+@slot tip: rich content (paragraphs, bold, a link), instead of `text`
+@example On a button and on an icon
+<div class="flex items-center gap-4">
+  <c-tooltip text="Copies the public link to the clipboard"><c-button icon="link">Copy link</c-button></c-tooltip>
+  <c-tooltip text="Available from 01-11-26" placement="bottom"><c-icon name="calendar-clock" label="Availability" class="text-fg-muted" /></c-tooltip>
+</div>
+@example Rich content
+<c-tooltip wide placement="bottom">
+  <c-chip tone="waiting">Manual</c-chip>
+  <c-slot name="tip"><p><b>Added by hand.</b> This candidate did not come from a search, so no match score is computed until you run matching.</p><p class="mt-2">Run it from the vacancy's Matching tab.</p></c-slot>
+</c-tooltip>
+@example Inside an overflow container (not clipped)
+<div class="h-16 max-w-xs overflow-hidden rounded-lg p-3 ring-1 ring-border">
+  <c-tooltip text="This tip escapes the clipped box because it opens in the top layer"><c-button size="sm">Hover me</c-button></c-tooltip>
+</div>
+{% endcomment %}
+<c-vars text="" placement="top" wide="" class="" tip="" />
+<span class="inline-flex {{ class }}"
+  x-data="{ id: 'tip-' + Math.random().toString(36).slice(2, 9), open: false, timer: null,
+    init() { const tip = this.$el.querySelector(':scope > [popover]'), f = [...this.$el.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].find(e => !tip.contains(e)) || this.$el; if (f === this.$el) this.$el.tabIndex = 0; f.setAttribute('aria-describedby', this.id) },
+    show() { clearTimeout(this.timer); if (this.open) return; this.$refs.tip.showPopover(); this.open = true; this.place() },
+    hide(now) { clearTimeout(this.timer); this.timer = setTimeout(() => { if (this.open) { this.$refs.tip.hidePopover(); this.open = false } }, now ? 0 : 150) },
+    place() { const r = this.$el.getBoundingClientRect(), t = this.$refs.tip, m = 8, h = t.offsetHeight, w = t.offsetWidth;
+      let top = '{{ placement }}' === 'bottom' ? r.bottom + m : r.top - h - m;
+      if (top < m) top = r.bottom + m; else if (top + h > innerHeight - m) top = Math.max(m, r.top - h - m);
+      t.style.top = top + 'px'; t.style.left = Math.max(m, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - m)) + 'px' } }"
+  @mouseenter="show()" @mouseleave="hide()" @focusin="show()" @focusout="hide(true)"
+  @keydown.escape="if (open) { $event.preventDefault(); $event.stopPropagation(); hide(true) }"
+  @scroll.window.capture="open && place()" @resize.window="open && place()"
+  {{ attrs }}>
+  {{ slot }}
+  <span x-ref="tip" popover="manual" role="tooltip" data-motion="tip" :id="id"
+    class="inset-auto m-0 w-max overflow-visible rounded-lg bg-inverse text-left font-normal whitespace-normal break-words not-italic text-white shadow-lg ring-1 ring-white/10 {% if wide %}max-w-sm px-4 py-3 text-sm/6{% else %}max-w-xs px-2.5 py-1.5 text-xs/5{% endif %}">{% if tip %}{{ tip }}{% else %}{{ text }}{% endif %}</span>
+</span>

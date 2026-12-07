@@ -1,0 +1,84 @@
+{% comment %}
+@component tabs
+@group Navigation
+@summary A row of underline tabs with an optional action at the right end (the vacancy tab row). Three modes, chosen by what the tabs carry. Links: every `<c-tabs.tab>` has an `href`, set `links`, the server marks the current one `active`. Panels: tabs have a `name`, `<c-tabs.panel>`s with the same name sit in the `panels` slot and switch locally. Server: tabs have a `src` and a `target`, one `<c-tabs.panel>` with that id receives the HTML; it dims while loading and says so when loading fails. The active tab is dark text on a primary underline, never a filled tab. Arrow keys, Home and End move between tabs; a panel tab opens on focus, a server tab on Enter. Switching tabs dispatches `ui:tab-shown` (bubbles, `detail.tab` is the name) on the tab that opened, so a panel can load the first time it shows: `hx-trigger="ui:tab-shown from:#matching-tab once"` (replaces Bootstrap's `shown.bs.tab`). Motion: the tab row is `data-motion="tabs"`: one underline slides to the selected tab.
+@prop label: accessible name of the tab row (required)
+@prop links: true when every tab is a link to its own page; renders a <nav> instead of a tablist
+@prop class: layout only (mb-6)
+@slot default: the `<c-tabs.tab>`s
+@slot actions: optional controls at the right end of the row, such as one secondary button
+@slot panels: the `<c-tabs.panel>`s (panel and server modes)
+@example Links, with counts and an action
+<c-tabs label="Vacancy" links>
+  <c-tabs.tab href="#" icon="file-text">Vacancy</c-tabs.tab>
+  <c-tabs.tab href="#" icon="users" count="12" active>Matching</c-tabs.tab>
+  <c-tabs.tab href="#" icon="list-checks" count="4">Preselection</c-tabs.tab>
+  <c-tabs.tab href="#" icon="kanban" count="0">Funnel</c-tabs.tab>
+  <c-tabs.tab icon="users-round" soon reason="The community opens later this year">Community</c-tabs.tab>
+  <c-slot name="actions"><c-button size="sm" icon="upload">Add CV</c-button></c-slot>
+</c-tabs>
+@example Panels, switched locally
+<c-tabs label="Candidate">
+  <c-tabs.tab name="profile" icon="user" active>Profile</c-tabs.tab>
+  <c-tabs.tab name="cv" icon="file-text">CV</c-tabs.tab>
+  <c-tabs.tab name="notes" icon="sticky-note" count="3">Notes</c-tabs.tab>
+  <c-tabs.tab name="history" reason="No contact moments logged yet">History</c-tabs.tab>
+  <c-slot name="panels">
+    <c-tabs.panel name="profile" active class="pt-4">Senior planner in Utrecht, open to a new role from January.</c-tabs.panel>
+    <c-tabs.panel name="cv" class="pt-4">The CV was uploaded on 12-09-26.</c-tabs.panel>
+    <c-tabs.panel name="notes" class="pt-4">Three notes from the intake call.</c-tabs.panel>
+  </c-slot>
+</c-tabs>
+@example Server, loaded into one panel
+<c-tabs label="Activity">
+  <c-tabs.tab name="all" src="/styleguide/" target="#sg-activity" hx-select="#sg-activity > *" active>All</c-tabs.tab>
+  <c-tabs.tab name="mail" src="/styleguide/" target="#sg-activity" hx-select="#sg-activity > *" count="8">Email</c-tabs.tab>
+  <c-tabs.tab name="calls" src="/styleguide/missing/" target="#sg-activity">Calls</c-tabs.tab>
+  <c-slot name="panels">
+    <c-tabs.panel id="sg-activity" class="pt-4"><p>The first tab is rendered by the server. Calls points at a missing page and shows the error state.</p></c-tabs.panel>
+  </c-slot>
+</c-tabs>
+@example Server, busy
+<c-tabs label="Activity, loading">
+  <c-tabs.tab name="all" src="/styleguide/" target="#sg-activity-busy" hx-select="#sg-activity-busy > *" active>All</c-tabs.tab>
+  <c-tabs.tab name="mail" src="/styleguide/" target="#sg-activity-busy" hx-select="#sg-activity-busy > *">Email</c-tabs.tab>
+  <c-slot name="panels">
+    <c-tabs.panel id="sg-activity-busy" busy class="pt-4"><p>Older content stays visible, dimmed, until the new panel arrives.</p></c-tabs.panel>
+  </c-slot>
+</c-tabs>
+{% endcomment %}
+<c-vars label="" links="" class="" actions="" panels="" />
+<div class="{{ class }}" data-tabs-root
+  {% if not links %}x-data="{
+    tab: null, busy: false, failed: false, root: null,
+    init() { this.root = this.$el; const t = this.tabs().find(t => t.getAttribute('aria-selected') === 'true') || this.tabs()[0]; if (t) this.tab = t.dataset.tab; this.busy = !!this.root.querySelector('[role=tabpanel][aria-busy=true]'); this.$watch('tab', v => { const t = this.tabs().find(t => t.dataset.tab === v); if (t) t.dispatchEvent(new CustomEvent('ui:tab-shown', { bubbles: true, detail: { tab: v } })) }); },
+    tabs() { return [...this.root.querySelectorAll('[role=tab]')].filter(t => t.closest('[data-tabs-root]') === this.root) },
+    select(el) { if (el.getAttribute('aria-disabled') !== 'true') this.tab = el.dataset.tab },
+    move(e) {
+      const all = this.tabs().filter(t => t.getAttribute('aria-disabled') !== 'true'), i = all.indexOf(document.activeElement);
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (next === undefined || i < 0) return;
+      e.preventDefault();
+      const t = all[(next + all.length) % all.length];
+      t.focus();
+      if (!t.hasAttribute('hx-get')) this.select(t);
+    },
+    request(e, state) { if (e.target.getAttribute('role') !== 'tab') return; if (state === 'start') { this.busy = true; this.failed = false } else if (state === 'end') { this.busy = false } else { this.busy = false; this.failed = true } },
+    retry() { const t = this.tabs().find(t => t.dataset.tab === this.tab); if (t) htmx.ajax('GET', t.getAttribute('hx-get'), { source: t, target: t.getAttribute('hx-target') }) }
+  }"
+  x-id="['tab', 'panel']"
+  @htmx:before-request="request($event, 'start')"
+  @htmx:after-request="request($event, $event.detail.successful ? 'end' : 'error')"{% endif %}
+  {{ attrs }}>
+  <div class="flex items-end gap-4 border-b border-border">
+    {# A row wider than its container scrolls sideways and fades at the side with more; it never runs past the edge. -mb-px pb-px keeps the underline on the border line inside the clip. #}
+    {# The current tab is brought into view by scrolling the row only: scrollIntoView also scrolls the page, so every htmx swap of a list under its tabs jumped back up to them (#2102). #}
+    <div x-data="uiScrollEdges" x-init="const a = $el.querySelector('[aria-current=page], [aria-selected=true]'); if (a) { const l = a.offsetLeft, r = l + a.offsetWidth; if (l < $el.scrollLeft) $el.scrollLeft = l; else if (r > $el.scrollLeft + $el.clientWidth) $el.scrollLeft = r - $el.clientWidth }" class="scroll-fade-x scrollbar-none -mb-px min-w-0 overflow-x-auto overflow-y-hidden pb-px">
+    {% if links %}<nav aria-label="{{ label }}" data-motion="tabs" class="relative flex w-max items-end gap-5">{% else %}<div role="tablist" aria-label="{{ label }}" data-motion="tabs" class="relative flex w-max items-end gap-5" @keydown="move($event)">{% endif %}
+      {{ slot }}
+    {% if links %}</nav>{% else %}</div>{% endif %}
+    </div>
+    {% if actions %}<div class="ml-auto flex items-center gap-2 pb-2">{{ actions }}</div>{% endif %}
+  </div>
+  {{ panels }}
+</div>

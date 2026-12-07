@@ -1,0 +1,15 @@
+{# The element of <c-button>; private, so button.html can wrap it in a tooltip. #}
+{% if href and not reason %}<a href="{{ href }}"{% else %}<button type="{{ type }}"{% endif %}
+  class="group/button relative inline-flex items-center justify-center gap-2 rounded-lg text-body-strong whitespace-nowrap transition duration-150 ease-out select-none active:not-disabled:not-aria-disabled:scale-98 disabled:cursor-not-allowed disabled:opacity-60
+  {% if size == 'sm' %}h-control-sm {% if icon_only %}w-8{% elif collapse %}w-8{% else %}px-3{% endif %}{% else %}h-control {% if icon_only %}w-9{% elif collapse %}w-9{% else %}px-4{% endif %}{% endif %}
+  {% if variant == 'primary' %}bg-primary text-primary-fg shadow-xs inset-shadow-2xs inset-shadow-white/20 ring-1 ring-inset ring-primary-hover hover:bg-primary-hover active:bg-primary-pressed{% elif variant == 'ghost' %}text-fg-muted hover:bg-hover hover:text-fg active:bg-pressed{% elif variant == 'destructive' %}bg-surface text-danger-fg shadow-xs ring-1 ring-inset ring-border-strong hover:bg-danger-soft hover:ring-danger/20 active:bg-danger-soft{% elif variant == 'soft' %}bg-ai-soft text-ai-fg ring-1 ring-inset ring-ai/20 hover:bg-ai/10 active:bg-ai/15{% elif variant == 'ai' %}bg-ai text-white shadow-xs inset-shadow-2xs inset-shadow-white/20 ring-1 ring-inset ring-ai hover:bg-ai-hover active:bg-ai-pressed{% else %}bg-surface text-fg shadow-xs ring-1 ring-inset ring-border-strong hover:bg-surface-muted hover:ring-border-strong active:bg-neutral-soft{% endif %}
+  {% if busy or reason %}opacity-60 cursor-not-allowed{% else %}cursor-pointer{% endif %} {{ class }}"
+  {% if busy or reason %}aria-disabled="true" x-data @click.prevent.stop{% endif %}
+  {% if busy %}aria-busy="true"{% endif %}
+  {% if icon_only %}aria-label="{{ label }}"{% if not reason %} title="{{ label }}"{% endif %}{% endif %}
+  {{ attrs }}>
+  {% if busy %}<c-spinner :label="label|default:'Busy'" />{% elif brand %}<c-brand-mark :name="brand" />{% elif icon %}<c-icon :name="icon" class="{% if variant == 'ghost' or variant == 'secondary' %}{% if not icon_only %}text-fg-muted transition-colors group-hover/button:text-fg-muted{% endif %}{% endif %}" />{% endif %}
+  {% if collapse %}<span class="sr-only">{{ slot }}</span>{% elif not icon_only %}{{ slot }}{% endif %}
+  {% if badge %}<span class="{% if icon_only or collapse %}absolute -top-1.5 -right-1.5 min-w-5 px-1 text-center shadow-sm ring-2 ring-white{% else %}px-2{% endif %} rounded-full bg-badge text-xs/5 font-semibold text-badge-fg tabular-nums">{{ badge }}</span>{% endif %}
+  {% if dot %}<span aria-hidden="true" class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-white {% if dot == 'waiting' %}bg-waiting{% else %}bg-badge{% endif %}"></span>{% endif %}
+{% if href and not reason %}</a>{% else %}</button>{% endif %}

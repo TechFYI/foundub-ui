@@ -1,0 +1,62 @@
+{% comment %}
+@component tile
+@group Navigation
+@summary A card that is one link to a page, in a grid of its kind: a topic tile (an icon beside the name, one line and a count) or a feature tile (a picture above a label, the title, one line and the way in). The whole tile is the link, through its title, so the keyboard reaches it in one stop. Without a picture a feature tile shows a plain surface with its icon. The picture is cut to the tile from the top left, where a screenshot starts. Approved by the PO on board L1 of the help centre. Motion: `data-motion="enter"`, and it lifts 1px on hover.
+@prop href: the page the tile opens (required)
+@prop title: the name or title, semibold (required)
+@prop text: one line under the title
+@prop meta: a small grey line at the bottom (a count)
+@prop icon: Lucide id; in the tile's tinted square, or on the plain surface of a feature tile without a picture
+@prop tone: primary | blue | violet | amber | sky | zinc = primary; the tint of the icon square
+@prop media: true for a feature tile: the picture on top, the text under it
+@prop image: URL of the picture of a feature tile; empty shows the plain surface with the icon
+@prop action: the words of the way in at the bottom of a feature tile ("Read how it works")
+@prop class: layout only
+@slot label: a chip above the title of a feature tile (New since 24-11-26)
+@example Topic tiles in a grid
+<div class="grid max-w-3xl grid-cols-2 gap-4">
+  <c-tile href="#" icon="rocket" title="Getting started" text="Signing in, finding your way and the screens of every day" meta="13 articles" />
+  <c-tile href="#" icon="user-search" title="Lead Finder" text="Searching, assessing and the Preferred list" meta="8 articles" />
+</div>
+@example Feature tiles, with and without a picture
+<div class="grid max-w-3xl grid-cols-2 gap-4">
+  <c-tile media href="#" image="/static/helpcenter/screenshots/adding-a-candidate/en/add-talent-button.png" icon="users" title="Add a whole stack of CVs" text="Drop the CVs on one page and confirm what Foundub read." action="Read how it works">
+    <c-slot name="label"><c-chip tone="positive">New since 24-11-26</c-chip></c-slot>
+  </c-tile>
+  <c-tile media href="#" icon="plug" title="The ATS link" text="Jobs and candidates come over from your ATS by themselves." action="Read how it works">
+    <c-slot name="label"><c-chip tone="positive">New since 18-11-26</c-chip></c-slot>
+  </c-tile>
+</div>
+@example Title only
+<div class="grid max-w-xs">
+  <c-tile href="#" icon="lightbulb" title="Tips & tricks" />
+</div>
+@example Long title and line
+<div class="grid max-w-xs">
+  <c-tile media href="#" icon="briefcase" title="How do I leave out people whose contract form or rate does not fit the vacancy?" text="Set what a vacancy offers, and Foundub keeps the people it does not fit out of the shortlist, with the reason beside each one." action="Read how it works" />
+</div>
+{% endcomment %}
+<c-vars href title text="" meta="" icon="" tone="primary" media="" image="" action="" class="" label="" />
+{% if media %}
+<article data-motion="enter" class="relative flex flex-col overflow-hidden rounded-xl bg-surface shadow-xs ring-1 ring-border transition hover:-translate-y-px hover:shadow-sm active:translate-y-0 {{ class }}" {{ attrs }}>
+  <div class="flex h-40 shrink-0 items-center justify-center overflow-hidden border-b border-border bg-surface-muted">
+    {% if image %}<img src="{{ image }}" alt="" loading="lazy" class="size-full object-cover object-left-top">
+    {% elif icon %}{% with tile_size='lg' %}{% include "cotton/_icon_tile.html" %}{% endwith %}{% endif %}
+  </div>
+  <div class="flex flex-1 flex-col gap-2 p-card">
+    {% if label %}<div class="flex">{{ label }}</div>{% endif %}
+    <h3 class="text-body-strong text-fg"><a href="{{ href }}" class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus">{{ title }}</a></h3>
+    {% if text %}<p class="line-clamp-2 text-sm text-fg-muted">{{ text }}</p>{% endif %}
+    {% if action %}<span aria-hidden="true" class="mt-auto inline-flex items-center gap-1 pt-1 text-label text-primary">{{ action }}<c-icon name="arrow-right" /></span>{% endif %}
+  </div>
+</article>
+{% else %}
+<article data-motion="enter" class="relative flex items-start gap-3 rounded-xl bg-surface p-card shadow-xs ring-1 ring-border transition hover:-translate-y-px hover:shadow-sm active:translate-y-0 {{ class }}" {{ attrs }}>
+  {% if icon %}{% with tile_size='lg' %}{% include "cotton/_icon_tile.html" %}{% endwith %}{% endif %}
+  <div class="flex min-w-0 flex-col gap-0.5">
+    <h3 class="text-body-strong text-fg"><a href="{{ href }}" class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus">{{ title }}</a></h3>
+    {% if text %}<p class="text-sm text-fg-muted">{{ text }}</p>{% endif %}
+    {% if meta %}<p class="text-caption text-fg-subtle">{{ meta }}</p>{% endif %}
+  </div>
+</article>
+{% endif %}

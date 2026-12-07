@@ -1,0 +1,73 @@
+{% comment %}
+@component status
+@group Data display
+@summary The status or stage of anything: a vacancy, a candidate in a funnel, a client, a campaign, a background run. One mapping (`ui/templatetags/ui_status.py`) gives every value in the product its colour, so "Applied" looks the same on every screen. Tinted background, coloured text and a dot in the hue; a few values carry an icon instead of the dot (Draft, Archived, Paused, Priority). An unmapped value renders neutral, never as an error.
+@prop value: the stored status or stage, as the model holds it ("Pre-selected", "in_conversation", "Long List"); case, spaces, underscores and hyphens do not matter (required)
+@prop kind: optional namespace where a word means something else for one model: vacancy (Draft waits for a check, amber) · ticket (Closed is inert, zinc; the pipeline: In progress "On the board" violet, Fixed sky, On test amber, Released "Live" green) · publish (Draft is unpublished, zinc) · role (recruiter roles: Manager blue, Administrator sky, Recruiter and Member zinc, told apart by the icon) · talent (in the talent pool list Available is green, Funnel violet, Not available red) · temperature (how urgent a vacancy is: hot orange, warm amber, lukewarm blue, cold zinc) · approach (a draft in Approach selected: writing violet, edited amber, approved and queued green, failed red; waiting, skipped and not reachable zinc with their own icon)
+@prop tone: blue | sky | violet | amber | orange | green | red | zinc (green is drawn in primary); forces the hue when the meaning is computed in the view rather than stored
+@prop icon: a Lucide id that replaces the dot
+@prop dot: true renders only the dot in the hue, for a heading that already names the status (a kanban column)
+@prop class: layout only
+@slot default: the label, translated by the page (usually `get_status_display` or a {% trans %}); empty shows the value as given
+@example The hues and what they say
+<div class="flex flex-col gap-2">
+  <div class="flex flex-wrap gap-2"><c-status value="New">New</c-status><c-status value="Sourced">Sourced</c-status><c-status value="Prospect">Prospect</c-status><c-status value="scheduled">Scheduled</c-status><c-status value="Short List">Shortlist</c-status><c-status value="planned">Planned</c-status></div>
+  <div class="flex flex-wrap gap-2"><c-status value="Longlist">Longlist</c-status><c-status value="sent">Sent</c-status></div>
+  <div class="flex flex-wrap gap-2"><c-status value="Pre-selected">Pre-selected</c-status><c-status value="connected">Connected</c-status></div>
+    <div class="flex flex-wrap gap-2"><c-status value="In Progress">In progress</c-status><c-status value="Interview">Interview</c-status><c-status value="running">Running</c-status><c-status value="paused">Paused</c-status></div>
+  <div class="flex flex-wrap gap-2"><c-status value="priority">Priority</c-status><c-status value="follow_up_needed">Follow-up needed</c-status><c-status value="past_due">Past due</c-status></div>
+  <div class="flex flex-wrap gap-2"><c-status value="Applied">Applied</c-status><c-status value="Hired">Hired</c-status><c-status value="client">Client</c-status><c-status value="active">Active</c-status><c-status value="done">Done</c-status></div>
+  <div class="flex flex-wrap gap-2"><c-status value="Closed">Closed</c-status><c-status value="Rejected">Rejected</c-status><c-status value="failed">Failed</c-status></div>
+  <div class="flex flex-wrap gap-2"><c-status value="Archived">Archived</c-status><c-status value="Not Available">Not available</c-status><c-status value="draft">Draft</c-status><c-status value="skipped">Skipped</c-status></div>
+</div>
+@example Vacancy draft (waits for the recruiter's check), a ticket closed and a ticket on its way, an unmapped value, a forced tone
+<div class="flex flex-wrap gap-2">
+  <c-status value="Draft" kind="vacancy">Draft · 2 open</c-status>
+  <c-status value="closed" kind="ticket">Closed</c-status>
+  <c-status value="in_progress" kind="ticket">On the board</c-status>
+  <c-status value="fixed" kind="ticket">Fixed</c-status>
+  <c-status value="on_test" kind="ticket">On test</c-status>
+  <c-status value="Something new" />
+  <c-status value="almost" tone="amber">Almost there</c-status>
+</div>
+@example A draft in Approach selected
+<div class="flex flex-wrap gap-2">
+  <c-status value="pending" kind="approach">Waits for the base</c-status>
+  <c-status value="writing" kind="approach">Writing</c-status>
+  <c-status value="draft" kind="approach">Draft</c-status>
+  <c-status value="edited" kind="approach">Edited</c-status>
+  <c-status value="approved" kind="approach">Approved</c-status>
+  <c-status value="queued" kind="approach">Sends 19-11-26 08:30</c-status>
+  <c-status value="skipped" kind="approach">Skipped</c-status>
+  <c-status value="failed" kind="approach">Failed</c-status>
+  <c-status value="unreachable" kind="approach">Not reachable</c-status>
+</div>
+@example The temperature of a vacancy
+<div class="flex flex-wrap gap-2">
+  <c-status value="hot" kind="temperature">Hot</c-status>
+  <c-status value="warm" kind="temperature">Warm</c-status>
+  <c-status value="lukewarm" kind="temperature">Lukewarm</c-status>
+  <c-status value="cold" kind="temperature">Cold</c-status>
+</div>
+@example Dot only, before a heading
+<div class="flex gap-4"><span class="flex items-center gap-2 font-semibold"><c-status value="Longlist" dot />Longlist</span><span class="flex items-center gap-2 font-semibold"><c-status value="Interview" dot />Interview</span><span class="flex items-center gap-2 font-semibold"><c-status value="Hired" dot />Hired</span></div>
+@example Status | hue
+<table class="text-sm"><tbody>
+<tr><td class="pr-4 font-medium">blue</td><td>New, Unread, Sourced, Prospect, Requested, Submitted, Scheduled, Updated, Shortlist, Planned, Onboarding</td></tr>
+<tr><td class="pr-4 font-medium">sky</td><td>Longlist, Sent, Delivered, Message sent, Approached</td></tr>
+<tr><td class="pr-4 font-medium">violet</td><td>Pre-selected, Connected</td></tr>
+<tr><td class="pr-4 font-medium">amber</td><td>In progress, Interview, In conversation, Pending, Running, Paused, Under review, Rescheduled, Generated, vacancy Draft, Favorite</td></tr>
+<tr><td class="pr-4 font-medium">orange</td><td>Priority, Follow-up needed, Waiting for info, Past due, Partly failed, No rule, Ambiguous</td></tr>
+<tr><td class="pr-4 font-medium">green</td><td>Applied, Hired, Candidate, Client, Active, Published, Completed, Replied, Interested, Ready, Done, Success, Created, Released, Solved, Reviewed</td></tr>
+<tr><td class="pr-4 font-medium">red</td><td>Closed, Rejected, Blocked, Bounced, Failed, Error, Cancelled, Not interested, Do not contact</td></tr>
+<tr><td class="pr-4 font-medium">zinc</td><td>Draft, Read, Archived, Not available, Available, Inactive, Queued, Skipped, Not contacted, No response, Third party, ticket Closed, anything unmapped</td></tr>
+</tbody></table>
+{% endcomment %}
+{% load ui_status %}<c-vars value="" kind="" tone="" icon="" dot="" class="" />
+{% status_tone value kind tone as s %}
+{% if dot %}<span aria-hidden="true" data-status="{{ s.key }}" class="size-2 shrink-0 rounded-full {% if s.tone == 'blue' %}bg-info{% elif s.tone == 'sky' %}bg-early{% elif s.tone == 'violet' %}bg-ai{% elif s.tone == 'amber' %}bg-waiting{% elif s.tone == 'orange' %}bg-priority{% elif s.tone == 'green' %}bg-done{% elif s.tone == 'red' %}bg-danger{% else %}bg-neutral{% endif %} {{ class }}" {{ attrs }}></span>{% else %}
+<span data-status="{{ s.key }}" class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-caption whitespace-nowrap ring-1 ring-inset
+  {% if s.tone == 'blue' %}bg-info-soft text-info-fg ring-info/20{% elif s.tone == 'sky' %}bg-early-soft text-early-fg ring-early/25{% elif s.tone == 'violet' %}bg-ai-soft text-ai-fg ring-ai/20{% elif s.tone == 'amber' %}bg-waiting-soft text-waiting-fg ring-waiting/25{% elif s.tone == 'orange' %}bg-priority-soft text-priority-fg ring-priority/25{% elif s.tone == 'green' %}bg-done-soft text-done-fg ring-done/25{% elif s.tone == 'red' %}bg-danger-soft text-danger-fg ring-danger/20{% else %}bg-neutral-soft text-fg-muted ring-border-strong/25{% endif %} {{ class }}" {{ attrs }}>
+  {% firstof icon s.icon as ic %}{% if ic %}<c-icon :name="ic" />{% else %}<span aria-hidden="true" class="size-1.5 shrink-0 rounded-full {% if s.tone == 'blue' %}bg-info{% elif s.tone == 'sky' %}bg-early{% elif s.tone == 'violet' %}bg-ai{% elif s.tone == 'amber' %}bg-waiting{% elif s.tone == 'orange' %}bg-priority{% elif s.tone == 'green' %}bg-done{% elif s.tone == 'red' %}bg-danger{% else %}bg-neutral{% endif %}"></span>{% endif %}{% if slot.strip %}{{ slot }}{% else %}{{ value }}{% endif %}
+</span>
+{% endif %}

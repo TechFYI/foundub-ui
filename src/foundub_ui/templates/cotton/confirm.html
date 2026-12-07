@@ -1,0 +1,79 @@
+{% comment %}
+@component confirm
+@group Overlays
+@summary Asks before an action that cannot be undone, in the product's own dialog instead of the browser's `confirm()` or `alert()`. Wrap the button: its click is held, the question opens, and on confirm the original click is replayed, so a submit button submits its form (with its name and value), a link navigates and an `hx-post` fires. Cancel is focused first, so Enter never destroys anything by accident. For htmx, `hx-confirm="<question>"` already opens this dialog (`ui/static/ui/confirm.js` listens to `htmx:confirm`); add `data-confirm-title`, `data-confirm-label` and `data-confirm-tone="primary"` on the same element to change its title, button and colour. From a script, `uiConfirm({ title, text, confirm, tone }).then(ok => ...)` replaces `if (!confirm(text)) return;`. Those two need the one `<c-confirm global />` that the layout renders; never place that yourself. Motion: fades in and out like `<c-dialog>` (`data-motion="dialog"`).
+@prop title: the question, text-section (default "Are you sure?")
+@prop text: what will happen, text-sm; say what is lost and what is kept
+@prop confirm: the confirm button's label, a verb (default "Confirm")
+@prop tone: destructive | primary = destructive
+@prop global: renders the shared host for hx-confirm and uiConfirm(); layouts only
+@slot default: the button or link to guard
+@example Guarding a form submit
+<form method="post" action="#">
+  <c-confirm title="Delete this vacancy?" text="Its candidates stay in the talent pool. The match reports are deleted." confirm="Delete vacancy">
+    <c-button type="submit" variant="destructive" icon="trash-2" name="action" value="delete">Delete</c-button>
+  </c-confirm>
+</form>
+@example Primary tone, guarding a link
+<c-confirm title="Send the client report?" text="Bouwbedrijf Jansen receives three profiles by email." confirm="Send report" tone="primary">
+  <c-button href="#" icon="send">Send to client</c-button>
+</c-confirm>
+@example htmx, through hx-confirm
+<c-button hx-get="/healthz/" hx-swap="none" hx-confirm="The candidate is removed from this list. Their profile stays." data-confirm-title="Remove from list?" data-confirm-label="Remove">Remove from list</c-button>
+@example Busy or unavailable: the click is not held
+<div class="flex gap-tight">
+<c-confirm title="Archive this client?" text="Open vacancies are closed." confirm="Archive">
+  <c-button variant="destructive" busy>Archiving</c-button>
+</c-confirm>
+<c-confirm title="Delete this client?" confirm="Delete">
+  <c-button variant="destructive" reason="This client still has two open vacancies">Delete client</c-button>
+</c-confirm>
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars title="" text="" confirm="" tone="destructive" global="" />
+{% if global %}
+<dialog id="ui-confirm" data-motion="dialog" role="alertdialog" aria-labelledby="ui-confirm-title" aria-describedby="ui-confirm-text" x-data
+  data-default-title="{% trans 'Are you sure?' %}" data-default-label="{% trans 'Confirm' %}"
+  class="m-auto w-full max-w-md rounded-2xl bg-surface p-0 text-body text-fg shadow-xl ring-1 ring-border">
+  <div class="flex flex-col gap-tight px-card pt-card pb-card">
+    <h2 id="ui-confirm-title" class="text-section" data-confirm-title></h2>
+    <p id="ui-confirm-text" class="text-fg-muted" data-confirm-text></p>
+  </div>
+  <div class="flex items-center justify-end gap-tight border-t border-border bg-surface-muted/60 px-card py-4">
+    <c-button data-dialog-close data-autofocus>{% trans "Cancel" %}</c-button>
+    <c-button variant="destructive" data-confirm-ok="destructive" x-on:click="$el.closest('dialog').close('ok')"><span data-confirm-label></span></c-button>
+    <c-button variant="primary" data-confirm-ok="primary" x-on:click="$el.closest('dialog').close('ok')" hidden><span data-confirm-label></span></c-button>
+  </div>
+</dialog>
+{% else %}
+<div class="contents"
+  x-data="{ ok: false, held: null,
+    hold(e) {
+      if (this.ok || $refs.dlg.contains(e.target)) return;
+      const t = e.target.closest('button, a, [hx-get], [hx-post], [hx-put], [hx-patch], [hx-delete]');
+      if (!t || t.getAttribute('aria-disabled') === 'true') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      this.held = t; $refs.dlg.returnValue = ''; $refs.dlg.showModal();
+    },
+    release() {
+      const t = this.held; this.held = null;
+      if ($refs.dlg.returnValue !== 'ok' || !t) return;
+      this.ok = true; t.click(); this.ok = false;
+    } }"
+  x-on:click.capture="hold($event)">
+  {{ slot }}
+  {% comment %}whitespace-normal text-left: the dialog sits inside its trigger's parent, often a
+  c-table.actions cell that is nowrap and right aligned; the question must not inherit that.{% endcomment %}
+  <dialog x-ref="dlg" data-motion="dialog" role="alertdialog" aria-label="{{ title|default:_('Are you sure?') }}" x-on:close="release()"
+    class="m-auto w-full max-w-md whitespace-normal rounded-2xl bg-surface p-0 text-left text-body text-fg shadow-xl ring-1 ring-border">
+    <div class="flex flex-col gap-tight px-card pt-card pb-card">
+      <h2 class="text-section">{{ title|default:_("Are you sure?") }}</h2>
+      {% if text %}<p class="text-fg-muted">{{ text }}</p>{% endif %}
+    </div>
+    <div class="flex items-center justify-end gap-tight border-t border-border bg-surface-muted/60 px-card py-4">
+      <c-button data-dialog-close data-autofocus>{% trans "Cancel" %}</c-button>
+      <c-button :variant="tone" x-on:click="$refs.dlg.close('ok')">{{ confirm|default:_("Confirm") }}</c-button>
+    </div>
+  </dialog>
+</div>
+{% endif %}

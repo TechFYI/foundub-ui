@@ -1,0 +1,19 @@
+{% comment %}
+@component richtext
+@group Data display
+@summary Formatted text that comes from an editor or from outside: vacancy descriptions (CKEditor), profile texts, imported HTML. Gives headings, lists, links and tables readable defaults through the typography plugin. Only for content; never wrap interface markup in it.
+@prop html: the HTML to show; must already be sanitised server side (it is marked safe here)
+@prop size: sm | base = sm (base for long public reading, e.g. a vacancy page)
+@prop class: layout only (max-w-none to fill the column)
+@slot default: alternatively, the content itself
+@example Vacancy text
+<c-richtext>
+  <h3>What you will do</h3>
+  <p>You lead the <a href="#">recruitment</a> of technical profiles for three regional clients.</p>
+  <ul><li>Run intake meetings with hiring managers</li><li>Screen and present candidates</li></ul>
+</c-richtext>
+@example Public reading size
+<c-richtext size="base"><p>We are looking for a planner who keeps calm when the schedule changes twice a day.</p></c-richtext>
+{% endcomment %}
+<c-vars html="" size="sm" class="" />
+<div class="prose prose-zinc {% if size == 'sm' %}prose-sm{% endif %} prose-a:text-primary {{ class }}" {{ attrs }}>{% if html %}{{ html|safe }}{% else %}{{ slot }}{% endif %}</div>

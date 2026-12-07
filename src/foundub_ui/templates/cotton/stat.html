@@ -1,0 +1,104 @@
+{% comment %}
+@component stat
+@group Data display
+@summary One number with its label: a KPI on the dashboard, a stage count on a vacancy. The label, the value with an optional unit, and one line under it: either a change against a period (green up, red down) or a meta fact. With `href` the whole tile links to the list behind the number. Busy shows a pulsing bar where the value goes; an error says what failed and keeps the label, so the row of tiles keeps its shape. Motion: the value is `data-motion="count"`: an integer counts up once when it appears.
+@prop label: what is counted (required)
+@prop icon: optional Lucide id, shown in a tinted tile above the label
+@prop status: a status value (c-status) the number counts, e.g. a funnel stage; its colour dot before the label
+@prop tone: primary | blue | violet | amber | sky | zinc = primary; the tint of the icon tile. A hue for recognition only: it says nothing about good or bad
+@prop value: the number; empty shows `empty` instead (0 is a value and shows)
+@prop unit: a unit after the value (h, %, days)
+@prop delta: the change, already formatted ("+12% vs last month")
+@prop trend: up | down | flat = flat; colours the delta and picks its icon (up is good)
+@prop meta: a grey fact under the value, when there is no delta; wraps to at most two lines
+@prop href: makes the whole tile a link
+@prop surface: white | panel = white (panel is the grey tile for inside a card)
+@prop selected: true for a tile used as a filter whose list shows under it (the Daily start, flow 11): a ring in the primary colour; give it `href` too, and `aria-current` follows
+@prop highlight: true marks the one tile that needs attention now (an interview that is planned): a green tint, label and meta in green
+@prop busy: true while the value loads
+@prop error: what went wrong and what to do, shown instead of the value
+@prop empty: text when there is no value yet = "No data yet"
+@prop bind: an Alpine expression the value follows live, for a page that redraws from polled JSON (the TV boards); replaces `value`
+@prop bind_meta: an Alpine expression for the grey line under the value; replaces `meta`
+@prop class: layout only (grid placement)
+@slot footer: under the value and its line: a `c-progress` against a target and at most one more line of text. The tile stays one block, so a figure with a bar never needs a card around it
+@example Values, delta up and down, meta, link
+<div class="grid grid-cols-4 gap-4">
+  <c-stat label="Open vacancies" value="24" delta="+3 this week" trend="up" href="#jobs" />
+  <c-stat label="Placements" value="6" delta="-2 vs last month" trend="down" />
+  <c-stat label="Time to hire" value="31" unit="days" meta="Median over 90 days" />
+  <c-stat label="Stuck in interview" value="0" meta="Longer than 14 days" surface="panel" />
+</div>
+@example With icon tiles
+<div class="grid grid-cols-4 gap-4">
+  <c-stat label="Open vacancies" value="24" icon="briefcase" meta="3 new this week" />
+  <c-stat label="Applications" value="66" icon="inbox" tone="blue" meta="12 unread" />
+  <c-stat label="In interview" value="9" icon="calendar" tone="violet" />
+  <c-stat label="Waiting on the client" value="4" icon="hourglass" tone="amber" />
+</div>
+@example A stage count with its status dot
+<div class="grid grid-cols-4 gap-4">
+  <c-stat label="Longlist" value="12" status="longlist" surface="panel" />
+  <c-stat label="Shortlist" value="5" status="shortlist" surface="panel" />
+  <c-stat label="Interview" value="3" status="interview" surface="panel" />
+  <c-stat label="Hired" value="1" status="hired" surface="panel" />
+</div>
+@example One tile highlighted
+<div class="grid grid-cols-4 gap-4">
+  <c-stat label="Longlist" value="2" status="longlist" meta="offered to VWS and Aon" />
+  <c-stat label="Interview" value="1" status="interview" meta="Politie Nederland" highlight />
+</div>
+@example Tiles as filters, the first one open
+<div class="grid max-w-3xl grid-cols-3 gap-4">
+  <c-stat label="Hot" value="2" unit="of 10 without an offer" href="#" selected />
+  <c-stat label="Closing today or tomorrow" value="1" unit="of 5 without an offer" href="#" />
+  <c-stat label="On nobody" value="6" unit="open vacancies" href="#" />
+</div>
+@example With a progress bar in the footer
+<div class="grid grid-cols-3 gap-4">
+  <c-stat label="Offered" value="7" unit="of 12" href="#">
+    <c-slot name="footer">
+      <c-progress value="58" marker="64" label="Offered" bare marker_label="Where an even month would have you today" />
+      <p class="text-fg-muted">3 went out with a match report</p>
+    </c-slot>
+  </c-stat>
+  <c-stat label="Intakes held" value="2" meta="No target">
+    <c-slot name="footer"><p class="text-fg-muted">2 planned · 0 to go · 0 cancelled</p></c-slot>
+  </c-stat>
+</div>
+@example Busy, error, empty
+<div class="grid grid-cols-3 gap-4">
+  <c-stat label="Open vacancies" busy />
+  <c-stat label="Placements" error="Could not load · refresh the page" />
+  <c-stat label="Time to hire" meta="Shows after the first hire" />
+</div>
+@example Live, bound to Alpine state
+<div x-data="{ n: 12 }" class="grid grid-cols-3 gap-4">
+  <c-stat label="Longlist this week" bind="n" unit="of 40" bind_meta="Math.round(n / 40 * 100) + '% of the team target'" />
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars icon="" status="" tone="primary" label="" value="" unit="" delta="" trend="flat" meta="" href="" surface="white" highlight="" selected="" busy="" error="" empty="" bind="" bind_meta="" class="" footer="" />
+{% if href %}<a href="{{ href }}" {% if selected %}aria-current="true"{% endif %}{% else %}<div{% endif %}
+  class="flex min-w-0 flex-col gap-1 rounded-xl p-card {% if selected %}ring-2 ring-primary{% else %}ring-1{% endif %} {% if highlight %}bg-done-soft ring-done/25{% elif surface == 'panel' %}bg-surface-muted ring-border{% elif selected %}bg-surface shadow-xs{% else %}bg-surface shadow-xs ring-border{% endif %} {% if href %}transition-shadow hover:shadow-sm{% if not selected %} hover:ring-border{% endif %}{% endif %} {{ class }}"
+  {% if busy %}aria-busy="true"{% endif %} {{ attrs }}>
+  {% if icon %}<span class="mb-2 flex">{% include "cotton/_icon_tile.html" %}</span><span class="line-clamp-2 text-label {% if highlight %}text-done-fg{% else %}text-fg-muted{% endif %}">{{ label }}</span>
+  {% elif status %}<span class="flex items-center gap-tight"><c-status :value="status" dot /><span class="line-clamp-2 text-label {% if highlight %}text-done-fg{% else %}text-fg-muted{% endif %}">{{ label }}</span></span>
+  {% else %}<span class="line-clamp-2 text-label {% if highlight %}text-done-fg{% else %}text-fg-muted{% endif %}">{{ label }}</span>{% endif %}
+  {% if busy %}
+    <span role="status" class="flex h-8 items-center"><span aria-hidden="true" class="block h-6 w-16 animate-pulse rounded bg-track"></span><span class="sr-only">{% trans "Loading" %}</span></span>
+  {% elif error %}
+    <span role="alert" class="flex items-center gap-1 text-label text-danger-fg"><c-icon name="triangle-alert" />{{ error }}</span>
+  {% elif bind %}
+    <span class="flex items-baseline gap-1"><span class="text-number text-fg tabular-nums" x-text="{{ bind }}"></span>{% if unit %}<span class="text-sm text-fg-muted">{{ unit }}</span>{% endif %}</span>
+  {% elif value == "" %}
+    <span class="flex h-8 items-center text-sm text-fg-muted">{% if empty %}{{ empty }}{% else %}{% trans "No data yet" %}{% endif %}</span>
+  {% else %}
+    <span class="flex items-baseline gap-1"><span class="text-number text-fg tabular-nums" data-motion="count">{{ value }}</span>{% if unit %}<span class="text-sm text-fg-muted">{{ unit }}</span>{% endif %}</span>
+  {% endif %}
+  {% if not busy and not error %}
+    {% if delta %}<span class="inline-flex items-center gap-1 text-label {% if trend == 'up' %}text-primary{% elif trend == 'down' %}text-danger-fg{% else %}text-fg-muted{% endif %}">{% if trend == 'up' %}<c-icon name="trending-up" />{% elif trend == 'down' %}<c-icon name="trending-down" />{% endif %}{{ delta }}</span>
+    {% elif bind_meta %}<span class="line-clamp-2 text-label text-fg-muted" x-text="{{ bind_meta }}"></span>
+    {% elif meta %}<span class="line-clamp-2 text-label {% if highlight %}text-done-fg{% else %}text-fg-muted{% endif %}">{{ meta }}</span>{% endif %}
+  {% endif %}
+  {% if footer and not busy and not error %}<div class="mt-2 flex flex-col gap-2">{{ footer }}</div>{% endif %}
+{% if href %}</a>{% else %}</div>{% endif %}

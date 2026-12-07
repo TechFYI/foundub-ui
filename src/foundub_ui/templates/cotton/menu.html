@@ -1,0 +1,100 @@
+{% comment %}
+@component menu
+@group Navigation
+@summary A list of actions behind one button: the row kebab, the "More" menu, the user menu. Built on the native popover API like `<c-popover>`, so it sits in the top layer and is never clipped by a card's `overflow`; Esc and a click outside close it, Arrow Up and Down, Home and End move between items, choosing an item closes it and focus returns to the opener. Without a `trigger` slot it renders a kebab icon button; a custom trigger is a `<c-button popovertarget="<id>">`. Replaces Bootstrap's dropdown. Rich content (a filter panel, a short form) is a `<c-popover>`, not a menu. Motion: `data-motion="pop"`: fades in with 4px from the trigger, fades out on close.
+@prop id: the menu id that the opener's `popovertarget` names (required)
+@prop label: accessible name of the default kebab button and of the menu; defaults to "More actions"
+@prop size: md | sm = md, size of the default kebab button (sm in table rows)
+@prop align: start | end = end (the menu lines up with the left or right edge of its opener)
+@prop src: URL whose HTML becomes the items the first time the menu opens (htmx, once), for a menu repeated on every row of a long list: the page carries only the button. Skeleton lines while it loads; when it fails the menu says so and offers to try again
+@prop select: CSS selector of the part of the `src` response to use, when it returns a whole page
+@prop class: layout only, on the wrapper
+@slot default: `<c-menu.item>`, `<c-menu.header>` and `<c-menu.divider>`
+@slot trigger: optional custom opener, a `<c-button>` with `popovertarget` set to the menu id
+@example Row kebab, inside a clipped card
+<div class="flex items-center justify-between overflow-hidden rounded-xl border border-border bg-surface p-4">
+  <span>Jan de Vries · Senior planner</span>
+  <c-menu id="sg-menu-row" size="sm" label="Actions for Jan de Vries">
+    <c-menu.header>Jan de Vries</c-menu.header>
+    <c-menu.item icon="file-text" href="#">Open profile</c-menu.item>
+    <c-menu.item icon="send">Approach</c-menu.item>
+    <c-menu.item icon="copy">Duplicate</c-menu.item>
+    <c-menu.divider />
+    <c-menu.item icon="ban" tone="destructive">Blacklist</c-menu.item>
+  </c-menu>
+</div>
+@example Custom trigger, aligned to the start
+<c-menu id="sg-menu-sort" align="start" label="Sort by">
+  <c-slot name="trigger"><c-button icon="arrow-up-down" popovertarget="sg-menu-sort">Sort by score</c-button></c-slot>
+  <c-menu.item selected>Score</c-menu.item>
+  <c-menu.item>Distance</c-menu.item>
+  <c-menu.item>Date added</c-menu.item>
+</c-menu>
+@example Items loaded when it opens, and when loading fails
+<div class="flex gap-4">
+  <c-menu id="sg-menu-lazy" src="/styleguide/" select="#sg-menu-states > *" label="Vacancy actions, loaded on open" />
+  <c-menu id="sg-menu-lazy-fail" src="/styleguide/missing/" label="Vacancy actions that fail to load" />
+</div>
+@example Unavailable items say why
+<c-menu id="sg-menu-states" label="Vacancy actions">
+  <c-menu.item icon="share-2">Share with client</c-menu.item>
+  <c-menu.item icon="sparkles" reason="Add at least three criteria first">Generate report</c-menu.item>
+  <c-menu.divider />
+  <c-menu.item icon="archive" tone="destructive" reason="Close the open applications first">Archive vacancy</c-menu.item>
+</c-menu>
+{% endcomment %}
+{% load i18n %}<c-vars id label="" size="md" align="end" src="" select="" class="" trigger="" />
+<div class="inline-flex {{ class }}">
+  {% if trigger %}{{ trigger }}{% else %}<c-button icon_only icon="ellipsis" :size="size" popovertarget="{{ id }}" aria-haspopup="menu" label="{% if label %}{{ label }}{% else %}{% trans 'More actions' %}{% endif %}" />{% endif %}
+  <div id="{{ id }}" popover role="menu" data-motion="pop" aria-label="{% if label %}{{ label }}{% else %}{% trans 'More actions' %}{% endif %}"
+    class="inset-auto m-0 min-w-52 max-w-full overflow-y-auto overflow-x-hidden overscroll-contain whitespace-normal rounded-xl bg-surface p-1 text-body text-fg shadow-lg ring-1 ring-border"
+    x-data="{
+      opener() { return document.querySelector('[popovertarget={{ id }}]') },
+      items() { return [...this.$el.querySelectorAll('[role^=menuitem]:not([aria-disabled=true])')] },
+      // Scrolling inside the menu is not a reason to place it again: place()
+      // lifts the height cap to measure, which throws the menu back to its top,
+      // so a long menu (the Preselection row) could never be scrolled down.
+      place() {
+        const t = this.opener();
+        if (!t || !this.$el.matches(':popover-open')) return;
+        // Measure the natural height: a cap from an earlier call would otherwise
+        // read as fitting, and the menu would grow back past the window on scroll.
+        this.$el.style.maxHeight = '';
+        const r = t.getBoundingClientRect(), p = this.$el.getBoundingClientRect(), gap = 4, edge = 8;
+        let left = '{{ align }}' === 'start' ? r.left : r.right - p.width;
+        left = Math.max(edge, Math.min(left, innerWidth - p.width - edge));
+        // Below the opener; above when below is too small and above has more room;
+        // capped to the room on the chosen side and scrolling, as c-popover does.
+        const below = innerHeight - edge - (r.bottom + gap), above = r.top - gap - edge;
+        let top = r.bottom + gap, room = below;
+        if (p.height > below && above > below) { room = above; top = Math.max(edge, r.top - gap - Math.min(p.height, above)); }
+        if (p.height > room) this.$el.style.maxHeight = Math.max(96, room) + 'px';
+        this.$el.style.left = left + 'px'; this.$el.style.top = top + 'px';
+      },
+      move(e) {
+        const all = this.items(), i = all.indexOf(document.activeElement);
+        const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
+        if (next === undefined || !all.length) return;
+        e.preventDefault();
+        all[(next + all.length) % all.length].focus();
+      }
+    }"
+    x-on:toggle="const open = $event.newState === 'open'; opener()?.setAttribute('aria-expanded', open); if (open) { {% if src %}const lazy = $el.querySelector('[data-menu-src]'); if (lazy) htmx.trigger(lazy, 'ui:menu-open');{% endif %} place(); items()[0]?.focus() }"
+    x-on:keydown="move($event)"
+    x-on:click="const it = $event.target.closest('[role^=menuitem]'); if (it && it.getAttribute('aria-disabled') !== 'true') $el.hidePopover()"
+    x-on:focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget) && $event.relatedTarget !== opener()) $el.hidePopover()"
+    x-on:resize.window="place()" x-on:scroll.window.capture.passive="$el.contains($event.target) || place()"
+    {% if src %}x-on:htmx:after-settle="place(); items()[0]?.focus()"{% endif %}
+    {{ attrs }}>
+    {% if src %}
+    <div data-menu-src hx-get="{{ src }}" hx-trigger="ui:menu-open once, ui:retry" hx-target="this" hx-swap="outerHTML" {% if select %}hx-select="{{ select }}"{% endif %}
+      x-data="{ failed: false }" x-on:htmx:response-error.camel="failed = true" x-on:htmx:send-error.camel="failed = true">
+      <div x-show="!failed" class="px-3 py-2"><c-skeleton count="2" /></div>
+      <div x-show="failed" x-cloak role="alert" class="flex flex-col gap-2 px-3 py-2">
+        <span class="text-danger-fg">{% trans "The actions could not be loaded." %}</span>
+        <c-button size="sm" icon="rotate-cw" @click.stop="failed = false; htmx.trigger($el.closest('[data-menu-src]'), 'ui:retry')">{% trans "Try again" %}</c-button>
+      </div>
+    </div>
+    {% else %}{{ slot }}{% endif %}
+  </div>
+</div>

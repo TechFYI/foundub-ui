@@ -1,0 +1,82 @@
+{% comment %}
+@component pagination
+@group Navigation
+@summary Page navigation under a list, from a Django `page_obj`. Range on the left ("26–50 of 236") with a Rows per page select next to it (once there are more than 10 rows; the choice is saved on the person's profile and every table follows it), previous and next with page numbers on the right, long runs folded to an ellipsis. Every link keeps the current query string, so filters and sorting survive paging; only `page` changes. With one page it shows the range only, with no results it renders nothing (the list says it is empty). The current page is white with a hairline, never a green fill. With `target` the pages load through htmx into that element and the address bar follows; the control dims while a page loads.
+@prop page_obj: the Django Page (required); its paginator's per_page is the selected rows per page
+(rows per page: 10, 15, 20, 25, 50 or 100, ui.paging.PAGE_SIZES; the view paginates with `ui.paging.page_size(request)`)
+@prop url: the path to page through; empty means the current page
+@prop querystring: extra parameters to keep, urlencoded, for when there is no request in the context; `page` is added after them
+@prop param: the page parameter = page; give a second pager on the same page its own (lists_page)
+@prop target: CSS selector to load the new page into through htmx (#id)
+@prop busy: true renders the loading state from the server
+@prop label: accessible name; defaults to "Pagination"
+@prop class: layout only (mt-4)
+@example Middle page
+<c-pagination :page_obj="{'number': 5, 'has_previous': True, 'previous_page_number': 4, 'has_next': True, 'next_page_number': 6, 'start_index': 101, 'end_index': 125, 'paginator': {'num_pages': 10, 'count': 236, 'page_range': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}" />
+@example First page
+<c-pagination :page_obj="{'number': 1, 'has_previous': False, 'has_next': True, 'next_page_number': 2, 'start_index': 1, 'end_index': 25, 'paginator': {'num_pages': 10, 'count': 236, 'page_range': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}" />
+@example Last page, few pages
+<c-pagination :page_obj="{'number': 3, 'has_previous': True, 'previous_page_number': 2, 'has_next': False, 'start_index': 51, 'end_index': 60, 'paginator': {'num_pages': 3, 'count': 60, 'page_range': [1, 2, 3]}}" />
+@example One page
+<c-pagination :page_obj="{'number': 1, 'has_previous': False, 'has_next': False, 'start_index': 1, 'end_index': 7, 'paginator': {'num_pages': 1, 'count': 7, 'page_range': [1]}}" />
+@example Loaded through htmx, busy
+<c-pagination target="#sg-list" busy :page_obj="{'number': 2, 'has_previous': True, 'previous_page_number': 1, 'has_next': True, 'next_page_number': 3, 'start_index': 26, 'end_index': 50, 'paginator': {'num_pages': 4, 'count': 98, 'page_range': [1, 2, 3, 4]}}" />
+@example A second pager on the page, with its own parameter
+<c-pagination param="runs_page" :page_obj="{'number': 2, 'has_previous': True, 'previous_page_number': 1, 'has_next': False, 'start_index': 26, 'end_index': 31, 'paginator': {'num_pages': 2, 'count': 31, 'page_range': [1, 2]}}" />
+@example Empty (renders nothing)
+<c-pagination :page_obj="{'number': 1, 'has_previous': False, 'has_next': False, 'start_index': 0, 'end_index': 0, 'paginator': {'num_pages': 1, 'count': 0, 'page_range': [1]}}" />
+{% endcomment %}
+{% load i18n %}<c-vars page_obj url="" querystring="" param="" target="" busy="" label="" class="" />
+{% with p=page_obj n=page_obj.number last=page_obj.paginator.num_pages total=page_obj.paginator.count %}
+{% if total %}
+<nav aria-label="{% if label %}{{ label }}{% else %}{% trans 'Pagination' %}{% endif %}"
+  class="flex w-full flex-wrap items-center justify-between gap-4 transition-opacity aria-busy:pointer-events-none aria-busy:opacity-60 {{ class }}"
+  {% if busy %}aria-busy="true"{% endif %}
+  {% if target %}x-data="{ busy: {% if busy %}true{% else %}false{% endif %} }" :aria-busy="busy ? 'true' : 'false'"
+  @htmx:before-request="busy = true" @htmx:after-request="busy = false"
+  hx-target="{{ target }}" hx-swap="innerHTML" hx-push-url="true"{% endif %} {{ attrs }}>
+  <div class="flex flex-wrap items-center gap-4">
+    <p class="text-fg-muted tabular-nums">{% blocktrans with start=p.start_index end=p.end_index %}{{ start }} to {{ end }} of {{ total }}{% endblocktrans %}</p>
+    {% comment %} Rows per page: sets ?per_page=, which ui.paging.page_size saves on the person's profile, so every table follows. Shown once there is more than the smallest page. {% endcomment %}
+    {% if request and total > 10 %}
+    <form method="get" action="{{ url }}" class="flex items-center gap-2" x-data @change="$el.requestSubmit()"
+      {% if target %}hx-get="{{ url }}" hx-target="{{ target }}" hx-swap="innerHTML" hx-push-url="true"{% endif %}>
+      {% for key, values in request.GET.lists %}{% if key != 'per_page' and key != 'page' and key != param %}{% for v in values %}<input type="hidden" name="{{ key }}" value="{{ v }}">{% endfor %}{% endif %}{% endfor %}
+      <label for="per-page-{{ param|default:'page' }}" class="text-fg-muted">{% trans "Rows per page" %}</label>
+      <c-form.select size="sm" name="per_page" id="per-page-{{ param|default:'page' }}" value="{{ p.paginator.per_page }}" class="w-20">
+        {# The choices of ui.paging.PAGE_SIZES. #}
+        {% with per=p.paginator.per_page %}<option value="10"{% if per == 10 %} selected{% endif %}>10</option><option value="15"{% if per == 15 %} selected{% endif %}>15</option><option value="20"{% if per == 20 %} selected{% endif %}>20</option><option value="25"{% if per == 25 %} selected{% endif %}>25</option><option value="50"{% if per == 50 %} selected{% endif %}>50</option><option value="100"{% if per == 100 %} selected{% endif %}>100</option>{% endwith %}
+      </c-form.select>
+    </form>
+    {% endif %}
+  </div>
+  {% if last > 1 %}
+  <div class="flex items-center gap-1">
+    {% with base="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-label tabular-nums transition-colors" %}
+    {% if p.has_previous %}
+      <c-pagination._link :page="p.previous_page_number" :url="url" :querystring="querystring" :param="param" :target="target" rel="prev" aria-label="{% trans 'Previous page' %}" title="{% trans 'Previous page' %}"><c-icon name="chevron-left" /></c-pagination._link>
+    {% else %}
+      <span class="{{ base }} border-transparent text-fg-subtle" aria-disabled="true" title="{% trans 'This is the first page' %}"><c-icon name="chevron-left" /></span>
+    {% endif %}
+    {% for i in p.paginator.page_range %}
+      {% if i == 1 or i == last or i >= n|add:-1 and i <= n|add:1 or i == 2 and n == 4 or i == last|add:-1 and n == last|add:-3 %}
+        {% if i == n %}
+          <span aria-current="page" class="{{ base }} border-border bg-surface text-fg shadow-xs">{{ i }}</span>
+        {% else %}
+          <c-pagination._link :page="i" :url="url" :querystring="querystring" :param="param" :target="target" aria-label="{% blocktrans %}Page {{ i }}{% endblocktrans %}">{{ i }}</c-pagination._link>
+        {% endif %}
+      {% elif i == 2 or i == last|add:-1 %}
+        <span class="inline-flex h-8 min-w-8 items-center justify-center text-fg-muted" aria-hidden="true">…</span>
+      {% endif %}
+    {% endfor %}
+    {% if p.has_next %}
+      <c-pagination._link :page="p.next_page_number" :url="url" :querystring="querystring" :param="param" :target="target" rel="next" aria-label="{% trans 'Next page' %}" title="{% trans 'Next page' %}"><c-icon name="chevron-right" /></c-pagination._link>
+    {% else %}
+      <span class="{{ base }} border-transparent text-fg-subtle" aria-disabled="true" title="{% trans 'This is the last page' %}"><c-icon name="chevron-right" /></span>
+    {% endif %}
+    {% endwith %}
+  </div>
+  {% endif %}
+</nav>
+{% endif %}
+{% endwith %}

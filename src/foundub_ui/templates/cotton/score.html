@@ -1,0 +1,60 @@
+{% comment %}
+@component score
+@group Recruitment
+@summary The score chip: a bare number, coloured by its band, nothing else on it. The band is decided here and only here: 80 and up green, 65 to 79 amber, 50 to 64 orange, under 50 red. Never pass a colour. Clicking it opens the report, everywhere it appears; it is an extra route, never a replacement for the visible Match report button in the row. Without a score yet it renders a neutral chip saying so; while the score is being computed it shows a spinner. Motion: `data-motion="count"`: the percentage counts up once when it appears.
+@prop score: the number, 0 to 100, as computed by the engine (never written by the AI). Rounded to a whole number here; empty or None means no score yet
+@prop kind: match | signal = match. signal is the Lead Finder wording: it only changes the accessible name and tooltip, never the number or the colour
+@prop href: link to the report; renders an <a>
+@prop dialog: id of a <dialog> holding the report; renders a button with data-dialog-open
+@prop size: md | sm | lg = md (md sits in a 40px list row, sm on kanban cards and dense rows, lg is the one total at the top of a match or screening report)
+@prop busy: true while the score is being computed
+@prop empty: the label when there is no score = "No score" ("No signal" for kind signal); a search hit says "No report yet", as its design does
+@prop class: layout only
+@example Bands
+<div class="flex flex-wrap items-center gap-2">
+  <c-score score="92" href="#" />
+  <c-score score="79" href="#" />
+  <c-score score="64" href="#" />
+  <c-score score="38" href="#" />
+</div>
+@example Opens a dialog, Lead Finder signal, small
+<div class="flex flex-wrap items-center gap-2">
+  <c-score score="81" dialog="report-demo" />
+  <c-score score="58" kind="signal" href="#" />
+  <c-score score="71" size="sm" href="#" />
+</div>
+@example Not clickable (inside the report itself)
+<c-score score="79" />
+@example Large: the total at the top of a report, every band, busy and no score
+<div class="flex flex-wrap items-center gap-2">
+  <c-score score="92" size="lg" />
+  <c-score score="79" size="lg" />
+  <c-score score="64" size="lg" kind="signal" />
+  <c-score score="0" size="lg" />
+  <c-score busy size="lg" />
+  <c-score size="lg" />
+</div>
+@example No score yet, and busy
+<div class="flex flex-wrap items-center gap-2">
+  <c-score />
+  <c-score kind="signal" />
+  <c-score busy />
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars score="" kind="match" href="" dialog="" size="md" busy="" class="" empty="" />
+{% with n=score|floatformat:0|add:0 %}
+{% if busy %}
+<span class="inline-flex items-center justify-center rounded-md bg-neutral-soft text-fg-muted {% if size == 'sm' %}h-7 min-w-11 px-2{% elif size == 'lg' %}h-14 min-w-20 px-4{% else %}h-10 min-w-14 px-3{% endif %} {{ class }}" role="status" aria-busy="true" title="{% trans 'Scoring' %}" {{ attrs }}>
+  <c-icon name="loader-circle" class="animate-spin" /><span class="sr-only">{% trans "Scoring" %}</span>
+</span>
+{% elif n == "" %}
+<span class="inline-flex items-center justify-center rounded-md bg-surface ring-1 ring-inset ring-border text-label text-fg-muted whitespace-nowrap {% if size == 'sm' %}h-7 min-w-11 px-2{% elif size == 'lg' %}h-14 min-w-20 px-4{% else %}h-10 min-w-14 px-3{% endif %} {{ class }}" {{ attrs }}>{% if empty %}{{ empty }}{% elif kind == 'signal' %}{% trans "No signal" %}{% else %}{% trans "No score" %}{% endif %}</span>
+{% else %}
+{% if kind == 'signal' %}{% blocktrans asvar label with n=n %}Signal {{ n }}% · open the screening report{% endblocktrans %}{% else %}{% blocktrans asvar label with n=n %}Match {{ n }}% · open the match report{% endblocktrans %}{% endif %}
+{% if href %}<a href="{{ href }}"{% elif dialog %}<button type="button" data-dialog-open="{{ dialog }}"{% else %}<span{% endif %}
+  class="inline-flex items-center justify-center rounded-md {% if size == 'lg' %}text-number{% else %}text-body-strong{% endif %} tabular-nums whitespace-nowrap {% if size == 'sm' %}h-7 min-w-11 px-2{% elif size == 'lg' %}h-14 min-w-20 px-4{% else %}h-10 min-w-14 px-3{% endif %}
+  {% if n >= 80 %}bg-done-soft text-done-fg ring-1 ring-inset ring-done/15{% elif n >= 65 %}bg-waiting-soft text-waiting-fg ring-1 ring-inset ring-waiting/20{% elif n >= 50 %}bg-priority-soft text-priority-fg ring-1 ring-inset ring-priority/20{% else %}bg-danger-soft text-danger-fg ring-1 ring-inset ring-danger/15{% endif %}
+  {% if href or dialog %}cursor-pointer hover:underline{% endif %} {{ class }}"
+  {% if href or dialog %}aria-label="{{ label }}" title="{{ label }}"{% endif %} data-motion="count" {{ attrs }}>{{ n }}%{% if href %}</a>{% elif dialog %}</button>{% else %}</span>{% endif %}
+{% endif %}
+{% endwith %}

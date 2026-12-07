@@ -1,0 +1,73 @@
+{% comment %}
+@component form.editor
+@group Forms
+@summary Formatted text: bold, italic, underline and lists, typed straight into the box. Making lines a list drops the numbers or dashes typed by hand ("1. ", "2) ", "- ", "• "), so a list never reads "1. 1.". Replaces CKEditor and Quill for the short formatted fields of a letter or a template. It is a plain form field: the HTML is kept in a hidden textarea with the field's `name`, updated on every keystroke, so it submits with a normal post, with `new FormData(form)` and with htmx, and needs no script on submit. The box takes the HTML it is given as is, so pass only HTML the server already trusts or sanitised; the server sanitises what it stores. Same ring, radius and states as c-form.textarea.
+@prop name: the form field name, on the hidden textarea
+@prop id: element id of the editable box; c-form.field's `for` points at it
+@prop value: the current HTML
+@prop height: sm | md | lg = md (minimum height: 4, 6 or 16 lines; the box grows with its content)
+@prop headings: true adds Heading, Subheading and Paragraph to the toolbar (h2, h3, p), for a long document with sections such as the General Terms (#2053, L3). The server keeps h2 to h4 only where it sanitises with them
+@prop label: accessible name of the box when there is no c-form.field around it
+@prop invalid: true paints the error state
+@prop describedby: ids of the help and error text
+@prop disabled: true shows the text without letting it change and drops the toolbar
+@prop class: layout only
+@slot (none) other attributes (x-model, hx-*) pass to the hidden textarea, which fires `input` on every change
+@example Default, with a value
+<div class="grid max-w-2xl gap-3">
+  <c-form.field label="Message" for="ex-editor-msg">
+    <c-form.editor id="ex-editor-msg" name="ex_message" value="<p>Dear <strong>Anna</strong>,</p><ul><li>Start on Monday</li><li>Bring your ID</li></ul>" />
+  </c-form.field>
+</div>
+@example Empty and small, large
+<div class="grid max-w-2xl gap-3">
+  <c-form.field label="Subject" for="ex-editor-sub"><c-form.editor id="ex-editor-sub" name="ex_subject" height="sm" /></c-form.field>
+  <c-form.field label="Closing text" for="ex-editor-foot"><c-form.editor id="ex-editor-foot" name="ex_footer" height="lg" /></c-form.field>
+</div>
+@example With headings, for a long document
+<div class="grid max-w-2xl gap-3">
+  <c-form.field label="Text" for="ex-editor-doc"><c-form.editor id="ex-editor-doc" name="ex_doc" height="lg" headings value="<h2>Article 1. General</h2><ol><li>These terms apply to every offer.</li><li>Foundub offers recruitment software.</li></ol>" /></c-form.field>
+</div>
+@example Error and disabled
+<div class="grid max-w-2xl gap-3">
+  <c-form.field label="Message" for="ex-editor-bad" error="Write the message before you send it."><c-form.editor id="ex-editor-bad" name="ex_bad" height="sm" invalid describedby="ex-editor-bad-error" /></c-form.field>
+  <c-form.field label="Signed text" for="ex-editor-off"><c-form.editor id="ex-editor-off" name="ex_off" height="sm" value="<p>Signed by the client, cannot be edited.</p>" disabled /></c-form.field>
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars name="" id="" value="" height="md" headings="" label="" invalid="" describedby="" disabled="" class="" />
+<div x-data="{
+    sync() { const html = $refs.area.innerHTML.trim(); $refs.field.value = (html === '<br>' || html === '<p><br></p>') ? '' : html; $refs.field.dispatchEvent(new Event('input', { bubbles: true })) },
+    cmd(name, value = null) { $refs.area.focus(); const list = name === 'insertOrderedList' || name === 'insertUnorderedList'; const at = list ? this.caret() : null; document.execCommand(name, false, value); if (list) this.tidyLists(at); this.sync() },
+    caret() { const sel = window.getSelection(); if (!sel.rangeCount || !sel.isCollapsed || !$refs.area.contains(sel.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents($refs.area); r.setEnd(sel.anchorNode, sel.anchorOffset); return r.toString().length },
+    tidyLists(at) {
+      const area = $refs.area;
+      area.querySelectorAll(':is(p, h2, h3, h4) > :is(ol, ul)').forEach(list => { const block = list.parentElement; const rest = [...block.childNodes].filter(n => n !== list && n.nodeName !== 'BR' && !(n.nodeType === 3 && !n.textContent.trim())); if (rest.length) block.after(list); else block.replaceWith(list) });
+      if (area.querySelector(':scope > :is(p, h2, h3, h4, ol, ul)')) { let run = []; const wrap = () => { while (run.length && run[run.length - 1].nodeName === 'BR') run.pop().remove(); if (run.some(n => n.nodeType !== 3 || n.textContent.trim())) { const p = document.createElement('p'); run[0].before(p); run.forEach(n => p.append(n)) } run = [] }; [...area.childNodes].forEach(n => { if (n.nodeType === 1 && /^(P|H2|H3|H4|OL|UL|DIV|BLOCKQUOTE)$/.test(n.nodeName)) wrap(); else run.push(n) }); wrap() }
+      let keep = null;
+      if (at !== null) { const walk = document.createTreeWalker(area, NodeFilter.SHOW_TEXT); let seen = 0, t; while ((t = walk.nextNode())) { if (seen + t.length >= at) { keep = { node: t, offset: at - seen }; break } seen += t.length } }
+      area.querySelectorAll('li').forEach(li => { const re = li.parentElement && li.parentElement.tagName === 'OL' ? /^\s*\d+[.)]\s+/ : /^\s*[-•–]\s+/; let n = li.firstChild; while (n && n.nodeType === 1 && n.tagName !== 'OL' && n.tagName !== 'UL') n = n.firstChild; if (!n || n.nodeType !== 3) return; const text = n.textContent.replace(re, ''); if (text === n.textContent) return; const cut = n.textContent.length - text.length; n.textContent = text; if (keep && keep.node === n) keep.offset = Math.max(0, keep.offset - cut) });
+      if (keep) window.getSelection().collapse(keep.node, Math.min(keep.offset, keep.node.length))
+    } }"
+  class="overflow-hidden rounded-lg bg-surface shadow-xs ring-1 ring-inset {% if invalid %}ring-danger/60 focus-within:ring-danger focus-within:outline-3 focus-within:outline-danger/15{% elif disabled %}ring-border{% else %}ring-border-strong focus-within:ring-focus focus-within:outline-3 focus-within:outline-focus/20{% endif %} {{ class }}">
+  {% if not disabled %}
+  <div role="toolbar" aria-label="{% trans 'Formatting' %}" {% if id %}aria-controls="{{ id }}"{% endif %} class="flex flex-wrap gap-1 border-b border-border bg-surface-muted p-1">
+    {% if headings %}
+    <c-button size="sm" variant="ghost" icon_only icon="heading-2" label="{% trans 'Heading' %}" @mousedown.prevent @click="cmd('formatBlock', 'h2')" />
+    <c-button size="sm" variant="ghost" icon_only icon="heading-3" label="{% trans 'Subheading' %}" @mousedown.prevent @click="cmd('formatBlock', 'h3')" />
+    <c-button size="sm" variant="ghost" icon_only icon="pilcrow" label="{% trans 'Paragraph' %}" @mousedown.prevent @click="cmd('formatBlock', 'p')" />
+    {% endif %}
+    <c-button size="sm" variant="ghost" icon_only icon="bold" label="{% trans 'Bold' %}" @mousedown.prevent @click="cmd('bold')" />
+    <c-button size="sm" variant="ghost" icon_only icon="italic" label="{% trans 'Italic' %}" @mousedown.prevent @click="cmd('italic')" />
+    <c-button size="sm" variant="ghost" icon_only icon="underline" label="{% trans 'Underline' %}" @mousedown.prevent @click="cmd('underline')" />
+    <c-button size="sm" variant="ghost" icon_only icon="list" label="{% trans 'Bulleted list' %}" @mousedown.prevent @click="cmd('insertUnorderedList')" />
+    <c-button size="sm" variant="ghost" icon_only icon="list-ordered" label="{% trans 'Numbered list' %}" @mousedown.prevent @click="cmd('insertOrderedList')" />
+    <c-button size="sm" variant="ghost" icon_only icon="remove-formatting" label="{% trans 'Clear formatting' %}" @mousedown.prevent @click="cmd('removeFormat')" />
+  </div>
+  {% endif %}
+  <div x-ref="area" {% if id %}id="{{ id }}"{% endif %} role="textbox" aria-multiline="true" {% if label %}aria-label="{{ label }}"{% endif %}
+    {% if disabled %}contenteditable="false" aria-disabled="true"{% else %}contenteditable="true"{% endif %}
+    {% if invalid %}aria-invalid="true"{% endif %}{% if describedby %} aria-describedby="{{ describedby }}"{% endif %}
+    class="prose prose-sm prose-zinc max-w-none px-3 py-2 text-fg focus:outline-none {% if height == 'sm' %}min-h-24{% elif height == 'lg' %}min-h-96{% else %}min-h-36{% endif %} {% if disabled %}bg-surface-muted text-fg-muted{% endif %}"
+    @input="sync()" @blur="sync()">{{ value|safe }}</div>
+  <textarea x-ref="field" {% if name %}name="{{ name }}"{% endif %} hidden {% if disabled %}disabled{% endif %} {{ attrs }}>{{ value }}</textarea>
+</div>

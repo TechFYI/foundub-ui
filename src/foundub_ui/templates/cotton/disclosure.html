@@ -1,0 +1,24 @@
+{% comment %}
+@component disclosure
+@group Layout
+@summary A question or heading that opens to show its answer. Entries stack with a hairline between them, so a list of them sits in a `<c-card variant="flush">`. Built on the native <details>: a FAQ entry, an optional explanation, a fold of extra settings. Closed by default, the chevron turns when it opens, keyboard and screen readers work without script. For content that should always be visible use a section; for a choice between views use tabs.
+@prop title: the line that is always visible and opens the rest (required)
+@prop open: true renders it open
+@prop class: layout only
+@slot default: what opens, one or two paragraphs
+@example FAQ entries
+<c-card variant="flush" class="max-w-xl">
+  <c-disclosure title="Why do I sometimes get only a few strong matches?">The matcher is strict: every must-have needs to be met for a high score.</c-disclosure>
+  <c-disclosure title="Is the same candidate scored again every time?" open>No. Scores are calculated once and stored per vacancy.</c-disclosure>
+</c-card>
+@example Empty answer
+<c-disclosure title="Nothing to add yet" class="max-w-xl" />
+{% endcomment %}
+<c-vars title="" open="" class="" />
+<details class="group border-b border-border last:border-b-0 {{ class }}" {% if open %}open{% endif %} {{ attrs }}>
+  <summary class="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-semibold text-fg hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
+    <span class="min-w-0 flex-1">{{ title }}</span>
+    <c-icon name="chevron-down" class="text-fg-subtle transition-transform group-open:rotate-180" />
+  </summary>
+  <div class="px-4 pb-4 text-fg-muted">{{ slot }}</div>
+</details>

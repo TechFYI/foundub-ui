@@ -1,0 +1,71 @@
+{% comment %}
+@component progress
+@group Feedback
+@summary How far a known task has come: an import, an upload, a scoring run. With no `value` it is indeterminate: the task runs but its length is unknown. The fill width is set through the `--progress` custom property, the one inline style the guard allows, because a server value cannot be a class.
+@prop value: 0 to 100; leave empty for indeterminate
+@prop label: what is progressing, shown above the bar and used as its accessible name
+@prop meta: short text under the bar, for example "34 of 120 candidates · about 2 minutes left"
+@prop tone: primary | waiting | danger | ai = primary (danger only for a run that failed part way)
+@prop show_value: true prints the percentage next to the label
+@prop bare: true hides the label (it stays the accessible name); for a bar inside a table cell
+@prop bind: an Alpine expression (0 to 100) the bar follows live, for a page that redraws from polled JSON (the TV boards); replaces `value`
+@prop marker: 0 to 100, a tick across the bar at that point: where the bar should be by now (an even month's pace on My performance, flow 11). Static bars only
+@prop marker_label: what the tick means, read out and shown on hover ("Where an even month would have you today")
+@prop bind_tone: an Alpine expression giving one of the tones; the fill colour follows it live (on track green, behind amber)
+@prop class: layout only (w-full, max-w-md)
+@example Determinate, with label and value
+<c-progress value="40" label="Importing leads" show_value meta="48 of 120 leads · about 2 minutes left" class="max-w-md" />
+@example Indeterminate (running, length unknown)
+<c-progress label="Scoring candidates" meta="This usually takes under a minute" class="max-w-md" />
+@example Tones
+<div class="max-w-md space-y-4">
+  <c-progress value="100" label="Upload complete" show_value />
+  <c-progress value="60" tone="waiting" label="Waiting for the client" />
+  <c-progress value="75" tone="ai" label="Generating report" show_value />
+  <c-progress value="30" tone="danger" label="Import stopped" meta="36 of 120 imported · the rest failed. Retry from the import page." />
+</div>
+@example Live, bound to Alpine state
+<div x-data="{ pct: 35 }" class="max-w-md space-y-2">
+  <c-progress bind="pct" bind_tone="pct >= 50 ? 'primary' : 'waiting'" label="Longlist this week" />
+  <c-button size="sm" x-on:click="pct = (pct + 20) % 120">Add progress</c-button>
+</div>
+@example With a pace marker (ahead of it, behind it)
+<div class="max-w-md space-y-4">
+  <c-progress value="62" marker="59" label="Offered · 31 of 50" marker_label="Where an even month would have you today" meta="2 ahead of pace" />
+  <c-progress value="40" marker="59" tone="waiting" label="Intakes · 6 of 15" marker_label="Where an even month would have you today" meta="3 behind" />
+</div>
+@example Bare bar (inside a table cell)
+<c-progress value="20" label="Profile complete" bare class="w-32" />
+{% endcomment %}
+<c-vars value="" label="" meta="" tone="primary" show_value="" bare="" bind="" bind_tone="" marker="" marker_label="" class="" />
+<div class="{{ class }}" {{ attrs }}>
+  {% if label and show_value and not bare %}
+  <div class="mb-1 flex items-baseline justify-between gap-3 text-sm">
+    <span class="font-medium text-fg-muted">{{ label }}</span>
+    {% if bind %}<span class="tabular-nums text-fg-muted" x-text="Math.round(({{ bind }}) || 0) + '%'"></span>{% elif value != '' %}<span class="tabular-nums text-fg-muted">{{ value }}%</span>{% endif %}
+  </div>
+  {% elif label and not bare %}
+  <div class="mb-1 text-label text-fg-muted">{{ label }}</div>
+  {% endif %}
+  {% if bind %}
+  <div role="progressbar" aria-valuemin="0" aria-valuemax="100" x-bind:aria-valuenow="Math.round({{ bind }})" {% if label %}aria-label="{{ label }}"{% endif %}
+       class="h-2 w-full overflow-hidden rounded-full bg-hover">
+    <div class="h-full w-(--progress) rounded-full transition-all {% if not bind_tone %}{% if tone == 'waiting' %}bg-waiting{% elif tone == 'danger' %}bg-danger{% elif tone == 'ai' %}bg-ai{% else %}bg-primary{% endif %}{% endif %}"
+      x-bind:style="'--progress: ' + Math.max(0, Math.min(100, ({{ bind }}) || 0)) + '%'"
+      {% if bind_tone %}x-bind:class="{ 'bg-waiting': ({{ bind_tone }}) === 'waiting', 'bg-danger': ({{ bind_tone }}) === 'danger', 'bg-ai': ({{ bind_tone }}) === 'ai', 'bg-primary': ['waiting', 'danger', 'ai'].indexOf({{ bind_tone }}) === -1 }"{% endif %}></div>
+  </div>
+  {% else %}
+  {% if marker != '' %}<div class="relative">{% endif %}
+  <div role="progressbar" aria-valuemin="0" aria-valuemax="100" {% if value != '' %}aria-valuenow="{{ value }}"{% endif %} {% if label %}aria-label="{{ label }}"{% endif %}
+       {% if marker != '' and marker_label %}aria-description="{{ marker_label }}: {{ marker }}%"{% endif %}
+       class="h-2 w-full overflow-hidden rounded-full bg-hover">
+    <div class="h-full rounded-full
+      {% if tone == 'waiting' %}bg-waiting{% elif tone == 'danger' %}bg-danger{% elif tone == 'ai' %}bg-ai{% else %}bg-primary{% endif %}
+      {% if value == '' %}w-full animate-pulse opacity-40{% else %}w-(--progress) transition-all{% endif %}"
+      {% if value != '' %}style="--progress: {{ value }}%"{% endif %}></div>
+  </div>
+  {% if marker != '' %}<span aria-hidden="true" {% if marker_label %}title="{{ marker_label }}"{% endif %} class="absolute -top-1 -bottom-1 left-(--marker) w-0.5 -translate-x-1/2 rounded-full bg-fg" style="--marker: {{ marker }}%"></span>
+  </div>{% endif %}
+  {% endif %}
+  {% if meta %}<p class="mt-1 text-sm text-fg-muted">{{ meta }}</p>{% endif %}
+</div>

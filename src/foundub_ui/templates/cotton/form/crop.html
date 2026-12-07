@@ -1,0 +1,65 @@
+{% comment %}
+@component form.crop
+@group Forms
+@summary An image upload that is cropped to a fixed shape before it is sent: a logo, a banner, a square icon. It is a c-form.dropzone; once an image is chosen it shows the image with a crop frame of the given `aspect` (Cropper.js, loaded on first use). When the surrounding form is submitted, the chosen file is replaced by the cropped PNG and the form posts normally, so the view reads it as an ordinary upload. Without a chosen image the form posts as it is.
+@prop name: the form field name (required)
+@prop id: element id = the name
+@prop aspect: width divided by height of the crop frame, e.g. 6 for a 6:1 logo, 1 for a square = 1
+@prop filename: name of the cropped file that is posted = cropped.png
+@prop accepted: allowed types in words, shown in the box = nothing; e.g. "PNG or JPG · max 2 MB"
+@prop max_mb: largest file in MB that is accepted; empty for no limit
+@prop title: the line in the box = "Drop an image here or click to browse"
+@prop current: name of the image already stored, shown as the current file
+@prop current_url: link to that image
+@prop error: what went wrong and what to do (server side)
+@prop required: true marks it required
+@prop disabled: true blocks it
+@prop class: layout only
+@example Empty, a 6:1 logo
+<form class="max-w-xl"><c-form.crop name="ex_crop_logo" aspect="6" accepted="PNG or JPG · max 2 MB" max_mb="2" /></form>
+@example With the current image
+<form class="max-w-xl"><c-form.crop name="ex_crop_icon" aspect="1" accepted="PNG or JPG" current="icon-acme.png" current_url="#" /></form>
+@example Error and disabled
+<div class="grid max-w-xl gap-4">
+  <c-form.crop name="ex_crop_err" aspect="6" accepted="PNG or JPG" error="The image could not be read. Save it as PNG and choose it again." />
+  <c-form.crop name="ex_crop_off" aspect="6" accepted="PNG or JPG" disabled />
+</div>
+{% endcomment %}
+{% load i18n static %}
+{% trans "Drop an image here or click to browse" as default_title %}{% trans "The image could not be cropped. Choose it again, or try another file." as msg_fail %}
+<c-vars name="" id="" aspect="1" filename="cropped.png" accepted="" max_mb="" title="" current="" current_url="" error="" required="" disabled="" class="" />
+<div class="flex flex-col gap-3 {{ class }}"
+     x-data="{
+       cropper: null, src: '', sending: false,
+       lib: '{% static 'foundub_ui/vendor/cropper.min.js' %}', css: '{% static 'foundub_ui/vendor/cropper.min.css' %}',
+       load() {
+         if (window.Cropper) return Promise.resolve();
+         if (!document.querySelector('link[data-cropper]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = this.css; l.dataset.cropper = '1'; document.head.appendChild(l) }
+         return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = this.lib; s.onload = ok; s.onerror = fail; document.head.appendChild(s) });
+       },
+       pick(e) {
+         const f = e.target.files && e.target.files[0];
+         if (this.cropper) { this.cropper.destroy(); this.cropper = null }
+         if (!f || !f.type.startsWith('image/')) { this.src = ''; return }
+         const r = new FileReader();
+         r.onload = () => { this.src = r.result; this.$nextTick(() => this.load().then(() => { this.cropper = new Cropper(this.$refs.img, { aspectRatio: {{ aspect }}, viewMode: 1, autoCropArea: 1, responsive: true }) }).catch(() => uiToast('{{ msg_fail|escapejs }}', 'danger'))) };
+         r.readAsDataURL(f);
+       },
+       submit(e) {
+         if (!this.cropper || this.sending) return;
+         e.preventDefault();
+         const input = this.$el.querySelector('input[type=file]'), form = e.target;
+         this.cropper.getCroppedCanvas().toBlob(blob => {
+           if (!blob) { uiToast('{{ msg_fail|escapejs }}', 'danger'); return }
+           const dt = new DataTransfer(); dt.items.add(new File([blob], '{{ filename|escapejs }}', { type: 'image/png' }));
+           input.files = dt.files; this.sending = true; form.submit();
+         }, 'image/png');
+       },
+       init() { const form = this.$el.closest('form'); if (form) form.addEventListener('submit', e => this.submit(e)) },
+     }"
+     @change="pick($event)">
+  <c-form.dropzone :name="name" :id="id" accept="image/*" :accepted="accepted" :max_mb="max_mb" title="{% firstof title default_title %}" :current="current" :current_url="current_url" :error="error" :required="required" :disabled="disabled" />
+  <div x-show="src" x-cloak class="overflow-hidden rounded-lg bg-neutral-soft ring-1 ring-border">
+    <img x-ref="img" :src="src" alt="{% trans 'Crop preview' %}" class="block max-h-96 max-w-full">
+  </div>
+</div>

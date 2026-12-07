@@ -1,0 +1,51 @@
+{% comment %}
+@component table.bulk-bar
+@group Lists and tables
+@summary What you can do with the ticked rows. Sits in the `bulk` slot of a `c-table` with `selectable`, takes the place of the toolbar as soon as one row is ticked and goes away when none are: the count, the actions as small buttons, and Clear selection. Bulk buttons are submit buttons of the form around the table (`name="action" value="archive"`), so the ticked ids post with them; an htmx button posts them with `hx-include="closest form"`. A destructive bulk action asks first (a `c-dialog`), and the result comes back as a toast.
+@prop label: the count text with `{n}` for the number = "{n} selected"
+@prop compact: true for a narrow pane (the Inbox list, #1844): one line, Clear selection as an x with its name as the tooltip, so ticking a row never makes the bar taller than the toolbar it replaces
+@prop class: layout only
+@slot default: the bulk actions, `c-button size="sm"`
+@example In a table (tick a row)
+<form method="post" action="#">
+<c-table caption="Leads" selectable>
+  <c-slot name="toolbar"><span class="font-semibold text-fg">Lead list · Utrecht</span></c-slot>
+  <c-slot name="bulk">
+    <c-table.bulk-bar>
+      <c-button size="sm" type="submit" name="action" value="outreach" icon="send">Add to outreach</c-button>
+      <c-button size="sm" type="submit" name="action" value="remove" variant="destructive" icon="trash-2">Remove</c-button>
+    </c-table.bulk-bar>
+  </c-slot>
+  <c-slot name="head"><c-table.head><c-table.select all /><c-table.th>Lead</c-table.th><c-table.th>Company</c-table.th></c-table.head></c-slot>
+  <c-table.row><c-table.select value="11" label="Select Mohamed Bakkali" /><c-table.cell>Mohamed Bakkali</c-table.cell><c-table.cell>Coolblue</c-table.cell></c-table.row>
+  <c-table.row><c-table.select value="12" label="Select Lisa Vermeulen" /><c-table.cell>Lisa Vermeulen</c-table.cell><c-table.cell>ING</c-table.cell></c-table.row>
+</c-table>
+</form>
+@example Already showing (two rows ticked on load)
+<c-table caption="Leads" selectable>
+  <c-slot name="bulk">
+    <c-table.bulk-bar label="{n} leads selected">
+      <c-button size="sm" icon="send">Add to outreach</c-button>
+    </c-table.bulk-bar>
+  </c-slot>
+  <c-slot name="head"><c-table.head><c-table.select all /><c-table.th>Lead</c-table.th></c-table.head></c-slot>
+  <c-table.row><c-table.select value="21" label="Select Mohamed Bakkali" checked /><c-table.cell>Mohamed Bakkali</c-table.cell></c-table.row>
+  <c-table.row><c-table.select value="22" label="Select Lisa Vermeulen" checked /><c-table.cell>Lisa Vermeulen</c-table.cell></c-table.row>
+  <c-table.row><c-table.select value="23" label="Select Tom Hendriks" /><c-table.cell>Tom Hendriks</c-table.cell></c-table.row>
+</c-table>
+@example Compact, in a narrow pane
+<div class="max-w-sm" x-data="{ selected: ['1', '2'] }">
+  <c-table.bulk-bar compact>
+    <c-button size="sm" icon="archive">Archive</c-button>
+    <c-button size="sm" variant="destructive" icon="trash-2">Delete</c-button>
+  </c-table.bulk-bar>
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars label="" compact="" class="" />
+{% if label %}{% firstof label as text %}{% else %}{% trans "{n} selected" as text %}{% endif %}
+<div x-show="selected.length" x-cloak role="region" aria-label="{% trans 'Bulk actions' %}" class="flex flex-1 {% if compact %}flex-nowrap gap-2{% else %}flex-wrap gap-3{% endif %} items-center min-w-0 {{ class }}" {{ attrs }}>
+  <span class="{% if compact %}shrink-0 {% endif %}font-semibold text-fg" aria-live="polite" x-text="'{{ text|escapejs }}'.replace('{n}', selected.length)"></span>
+  <div class="flex {% if compact %}min-w-0 flex-nowrap{% else %}flex-wrap{% endif %} items-center gap-2">{{ slot }}</div>
+  {% if compact %}<c-tooltip text="{% trans 'Clear selection' %}" class="ml-auto"><c-button size="sm" variant="ghost" icon_only icon="x" label="{% trans 'Clear selection' %}" @click="selected = []" /></c-tooltip>
+  {% else %}<c-button size="sm" variant="ghost" class="ml-auto" @click="selected = []">{% trans "Clear selection" %}</c-button>{% endif %}
+</div>

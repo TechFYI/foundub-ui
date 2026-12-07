@@ -1,0 +1,54 @@
+{% comment %}
+@component mail-preview
+@group Data display
+@summary An email someone received, as evidence for what the product did with it: who sent it, the subject, a one-line summary, and the full text behind "View full email" so the page stays short. For the Action Center queues and log, and anywhere a decision rests on an incoming email. The body is shown as text with its line breaks, never as HTML; each web address in it is a link to the complete address.
+@prop from: the sender; empty shows "unknown"
+@prop subject: the subject line; empty shows "(no subject)"
+@prop summary: one or two sentences about the email (the AI summary); empty shows a hint to open the full email. Leave out with `compact`
+@prop body: the full text, passed through the project's own mail cleaning (a view or a filter) before it is passed in, so no tracking links or spacer characters reach the box; empty shows "(empty email)"
+@prop compact: true shows only the subject as the link that opens the rest, for a table cell
+@prop open: true shows the full text at once, without the summary and the toggle, for one message in a conversation
+@prop chat: true for a chat message (LinkedIn, InMail, WhatsApp, #1844): no Subject line, and an empty one reads "(empty message)". Use with `open`
+@prop class: layout only
+@example Default
+<div class="max-w-md">
+  <c-mail-preview from="j.bakker@bouwbedrijf-jansen.nl" subject="Re: Senior projectleider" summary="The client wants to invite Anna de Vries for a second interview." body="Hoi, we willen Anna graag uitnodigen voor een tweede gesprek. Kan zij volgende week dinsdag?" />
+</div>
+@example Open, one message in a conversation
+<div class="max-w-md"><c-mail-preview open from="Sanne de Vries" subject="Re: Project Controller" body="Interested, available from 1 December. Can talk Thursday after 15:00." /></div>
+@example Missing fields
+<div class="max-w-md"><c-mail-preview /></div>
+@example A chat message, open
+<div class="max-w-md"><c-mail-preview open chat from="Menno van de Zande" body="Sounds interesting. Can you mail me the vacancy?" /></div>
+@example Compact, in a table cell
+<c-mail-preview compact from="planning@example.com" subject="Kandidaat afgewezen voor Data engineer" body="Helaas past de kandidaat niet in het team." />
+{% endcomment %}
+{% load i18n ui_mail %}<c-vars from="" subject="" summary="" body="" compact="" open="" chat="" class="" />
+<div class="flex min-w-0 flex-col gap-1 {{ class }}" {{ attrs }}>
+  {% if not compact and not open %}
+  <p><span class="font-semibold">{% trans "From:" %}</span> {% if from %}{{ from }}{% else %}{% trans "unknown" %}{% endif %}</p>
+  <p><span class="font-semibold">{% trans "Subject:" %}</span> {% if subject %}{{ subject }}{% else %}{% trans "(no subject)" %}{% endif %}</p>
+  <p class="text-fg-muted">{% if summary %}{{ summary }}{% else %}{% trans "(no summary available · view the full email)" %}{% endif %}</p>
+  {% endif %}
+  {% if open %}
+  <div class="max-h-96 max-w-2xl overflow-y-auto rounded-lg bg-surface-muted p-3 text-fg-muted ring-1 ring-border wrap-anywhere">
+    <p><span class="font-semibold">{% trans "From:" %}</span> {{ from }}</p>
+    {% if not chat %}<p><span class="font-semibold">{% trans "Subject:" %}</span> {{ subject }}</p>{% endif %}
+    <hr class="my-2 border-border">
+    <div class="whitespace-pre-wrap">{% if body %}{{ body|mail_links }}{% elif chat %}{% trans "(empty message)" %}{% else %}{% trans "(empty email)" %}{% endif %}</div>
+  </div>
+  {% else %}
+  <details class="group">
+    <summary class="inline-flex cursor-pointer list-none items-center gap-1 font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+      {% if compact %}{% if subject %}{{ subject|truncatechars:40 }}{% else %}{% trans "(no subject)" %}{% endif %}{% else %}{% trans "View full email" %}{% endif %}
+      <c-icon name="chevron-down" class="transition-transform group-open:rotate-180" />
+    </summary>
+    <div class="mt-2 max-h-96 max-w-2xl overflow-y-auto rounded-lg bg-surface-muted p-3 text-fg-muted ring-1 ring-border wrap-anywhere">
+      <p><span class="font-semibold">{% trans "From:" %}</span> {{ from }}</p>
+      <p><span class="font-semibold">{% trans "Subject:" %}</span> {{ subject }}</p>
+      <hr class="my-2 border-border">
+      <div class="whitespace-pre-wrap">{% if body %}{{ body|mail_links }}{% else %}{% trans "(empty email)" %}{% endif %}</div>
+    </div>
+  </details>
+  {% endif %}
+</div>

@@ -1,0 +1,36 @@
+{% comment %}
+@component drawer
+@group Overlays
+@summary A side panel from the right, full height, with the same behaviour as `<c-dialog>` (it is that dialog in drawer layout): opens with `data-dialog-open="<id>"` or `showModal()`, closes on Esc, the close button and the scrim, dispatches `ui:dialog-open`, and loads its body with htmx when `src` is set. For work beside a list: a profile, an activity log, a campaign step's settings. Replaces the Bootstrap offcanvas, the `modal-dialog-slideout` and the six dark campaign panels (`email`, `whatsapp`, `linkedin`, `sms`, `delay`, `trigger`), which become one light drawer each. Motion: slides in from the right and out again (`data-motion="drawer"` on the dialog), without fading the panel and without delaying close().
+@prop id: the drawer id that openers point at (required)
+@prop title: the heading, text-section
+@prop width: md | wide = md (w-96, or max-w-2xl for a profile panel)
+@prop src: URL whose HTML fills the body on every open (htmx)
+@prop src_once: true fetches `src` on the first open only
+@prop class: layout only
+@slot default: the body; scrolls on its own
+@slot info: one `i` beside the title
+@slot heading: replaces the title text, for a person's avatar and name
+@slot footer: buttons only
+@example Default, with footer
+<c-button data-dialog-open="sg-drawer">Email step</c-button>
+<c-drawer id="sg-drawer" title="Email step">
+  <c-slot name="info"><c-info label="About the email step" text="Sent from your own mailbox. A reply stops the campaign for this candidate." /></c-slot>
+  <p>Sent on day 3 when the candidate has not replied.</p>
+  <c-slot name="footer"><c-button data-dialog-close>Cancel</c-button><c-button variant="primary" data-dialog-close>Save step</c-button></c-slot>
+</c-drawer>
+@example Wide, for a profile
+<c-button data-dialog-open="sg-drawer-wide">Open profile</c-button>
+<c-drawer id="sg-drawer-wide" title="Mila Kok" width="wide">
+  <p>Projectleider bouw · Amersfoort · 19,6 km</p>
+</c-drawer>
+@example Loaded on open, and failing
+<div class="flex gap-tight">
+  <c-button data-dialog-open="sg-drawer-src">Load the activity</c-button>
+  <c-button data-dialog-open="sg-drawer-err">Open a drawer that fails</c-button>
+</div>
+<c-drawer id="sg-drawer-src" title="Activity" src="/healthz/" />
+<c-drawer id="sg-drawer-err" title="Activity" src="/styleguide/does-not-exist/" />
+{% endcomment %}
+<c-vars id title="" width="md" src="" src_once="" class="" info="" heading="" footer="" />
+<c-dialog layout="drawer" :id="id" :title="title" :width="width" :src="src" :src_once="src_once" :class="class" :attrs="attrs"><c-slot name="info">{{ info }}</c-slot><c-slot name="heading">{{ heading }}</c-slot><c-slot name="footer">{{ footer }}</c-slot>{{ slot }}</c-dialog>

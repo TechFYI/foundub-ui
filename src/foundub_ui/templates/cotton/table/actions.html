@@ -1,0 +1,34 @@
+{% comment %}
+@component table.actions
+@group Lists and tables
+@summary The action column: right aligned and as wide as its widest row, on one line, so the column edge stands still from row to row whatever the buttons say. Small buttons (`size="sm"`), at most one labelled action plus a `c-menu` kebab. Give the header the same width with `head`, which renders an empty header cell named "Actions" for screen readers. A candidate row keeps its visible Match report or Generate report button here. A click in this cell never triggers the row's `href`.
+@prop valign: middle | top = middle; top aligns the cell to the top of the row, as on `c-table.cell`
+@prop width: the column width as a Tailwind width class = w-px (shrinks to the widest row). Only a `fixed` table needs a real width (w-40), the same value on the header and every row
+@prop head: true renders the header cell instead of a body cell
+@prop class: layout only
+@slot default: the buttons, in the order they appear from left to right
+@example Buttons of different widths line up on the right
+<c-table caption="Candidates">
+  <c-slot name="head"><c-table.head><c-table.th>Candidate</c-table.th><c-table.actions head /></c-table.head></c-slot>
+  <c-table.row>
+    <c-table.cell>Sanne de Wit</c-table.cell>
+    <c-table.actions><c-button size="sm" variant="ai" icon="sparkles" href="#">Match report</c-button><c-menu id="sg-act-1" size="sm" label="Actions for Sanne de Wit"><c-menu.item icon="send">Approach</c-menu.item><c-menu.item icon="ban" tone="destructive">Blacklist</c-menu.item></c-menu></c-table.actions>
+  </c-table.row>
+  <c-table.row>
+    <c-table.cell>Pieter Jansen</c-table.cell>
+    <c-table.actions><c-button size="sm" variant="ai" icon="sparkles">Generate report</c-button><c-menu id="sg-act-2" size="sm" label="Actions for Pieter Jansen"><c-menu.item icon="send">Approach</c-menu.item></c-menu></c-table.actions>
+  </c-table.row>
+  <c-table.row>
+    <c-table.cell>Lisa Vermeulen</c-table.cell>
+    <c-table.actions><c-button size="sm" reason="This candidate has no CV yet">Generate report</c-button><c-menu id="sg-act-3" size="sm" label="Actions for Lisa Vermeulen"><c-menu.item icon="send">Approach</c-menu.item></c-menu></c-table.actions>
+  </c-table.row>
+</c-table>
+{% endcomment %}
+{% load i18n %}<c-vars width="w-px" valign="middle" head="" class="" />
+{% if head %}
+<th scope="col" class="{{ width }} whitespace-nowrap h-10 border-b border-border bg-surface-muted px-4 py-2 {{ class }}" {{ attrs }}><span class="sr-only">{% trans "Actions" %}</span></th>
+{% else %}
+<td class="{{ width }} whitespace-nowrap px-4 py-2 text-right {% if valign == 'top' %}align-top{% else %}align-middle{% endif %} {{ class }}" data-no-row-click {{ attrs }}>
+  <div class="flex items-center justify-end gap-2">{{ slot }}</div>
+</td>
+{% endif %}

@@ -1,0 +1,60 @@
+{% comment %}
+@component state
+@group Feedback
+@summary The empty, busy, error and forbidden pattern: one block, centred, with a glyph, a title, one or two sentences and the way forward. A screen is not finished until all three of empty, busy and error are decided. Empty says what will appear here and how to get it. Busy says what is happening and, when known, how long it takes. Error says what went wrong and what the user can do about it; it always has an action, or says who can help. Use `compact` inside a card, a table cell or a drawer, the default on a page of its own.
+@prop kind: empty | busy | error | forbidden = empty
+@prop title: one short line (required)
+@prop text: one or two sentences; or use the default slot for richer text
+@prop eta: busy only, how long it usually takes ("Usually under a minute")
+@prop icon: Lucide id; defaults per kind (inbox, spinner, triangle-alert, lock)
+@prop compact: true for the small version inside a card, table or drawer
+@prop class: layout only
+@slot default: text, when `text` is not enough
+@slot action: the way forward: one primary `<c-button>`, at most one secondary
+@example Empty (page)
+<c-state title="No vacancies yet" text="A vacancy you add or import from the client's site appears here, with its candidates.">
+  <c-slot name="action"><c-button variant="primary" icon="plus">Add vacancy</c-button><c-button icon="download">Import</c-button></c-slot>
+</c-state>
+@example Busy (page)
+<c-state kind="busy" title="Scoring 120 candidates" text="You can leave this page; the scores appear when they are ready." eta="Usually under two minutes" />
+@example Error (page)
+<c-state kind="error" title="The candidate list could not be loaded" text="The server did not answer in time. Your filters are kept.">
+  <c-slot name="action"><c-button variant="primary" icon="rotate-cw">Try again</c-button></c-slot>
+</c-state>
+@example Forbidden (page)
+<c-state kind="forbidden" title="This vacancy belongs to another team" text="Ask its owner to add you, or go back to your own vacancies.">
+  <c-slot name="action"><c-button href="#" icon="arrow-left">My vacancies</c-button></c-slot>
+</c-state>
+@example Compact, inside a card
+<div class="grid max-w-3xl gap-4 md:grid-cols-3">
+  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact title="No notes yet" text="Notes you add after a call show here.">
+    <c-slot name="action"><c-button size="sm" icon="plus">Add note</c-button></c-slot>
+  </c-state></div>
+  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact kind="busy" title="Loading the timeline" /></div>
+  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact kind="error" title="Timeline unavailable" text="Reload the page; if it stays, tell support.">
+    <c-slot name="action"><c-button size="sm" icon="rotate-cw">Reload</c-button></c-slot>
+  </c-state></div>
+</div>
+@example Empty because of a filter
+<c-state compact icon="search-x" title="No candidates match these filters" text="Remove a filter to see more.">
+  <c-slot name="action"><c-button size="sm" variant="ghost">Clear filters</c-button></c-slot>
+</c-state>
+{% endcomment %}
+<c-vars kind="empty" title="" text="" eta="" icon="" compact="" class="" action="" />
+<div {% if kind == 'busy' %}role="status" aria-live="polite" aria-busy="true"{% elif kind == 'error' %}role="alert"{% endif %}
+     class="flex flex-col items-center text-center {% if compact %}px-4 py-8{% else %}px-6 py-12{% endif %} {{ class }}" {{ attrs }}>
+  <div class="grid shrink-0 place-items-center ring-1 ring-inset {% if compact %}mb-3 size-10 rounded-lg{% else %}mb-4 size-12 rounded-xl{% endif %}
+    {% if kind == 'error' %}bg-danger-soft text-danger ring-danger/15{% else %}bg-surface text-fg-muted shadow-xs ring-border{% endif %}">
+    {% if kind == 'busy' and not icon %}{% if compact %}<c-spinner size="md" class="text-fg-muted" :label="title" />{% else %}<c-spinner size="lg" class="text-fg-muted" :label="title" />{% endif %}
+    {% else %}{% with sz=compact|yesno:"size-5,size-6" %}
+      {% if icon %}<c-icon :name="icon" class="{{ sz }}" />
+      {% elif kind == 'error' %}<c-icon name="triangle-alert" class="{{ sz }}" />
+      {% elif kind == 'forbidden' %}<c-icon name="lock" class="{{ sz }}" />
+      {% else %}<c-icon name="inbox" class="{{ sz }}" />{% endif %}
+    {% endwith %}{% endif %}
+  </div>
+  <h3 class="{% if compact %}text-body-strong{% else %}text-section{% endif %} text-fg">{{ title }}</h3>
+  {% if text or slot %}<div class="mt-1 max-w-prose text-sm {% if compact %}text-fg-muted{% else %}text-fg-muted{% endif %}">{% if text %}<p>{{ text }}</p>{% endif %}{{ slot }}</div>{% endif %}
+  {% if eta %}<p class="mt-2 text-sm text-fg-muted">{{ eta }}</p>{% endif %}
+  {% if action %}<div class="{% if compact %}mt-4{% else %}mt-6{% endif %} flex flex-wrap justify-center gap-2">{{ action }}</div>{% endif %}
+</div>

@@ -1,0 +1,6 @@
+{% comment %}Private to <c-pagination>: one page link. Not a component of its own, so no doc block (the catalogue skips files starting with an underscore).{% endcomment %}
+{% load ui_query %}<c-vars page url="" querystring="" param="" target="" class="" />
+{% if param and param != "page" and request %}{% url_replace request param page as own_qs %}{% endif %}
+<a href="{{ url }}{% if own_qs %}?{{ own_qs }}{% elif querystring %}?{{ querystring }}&page={{ page }}{% elif request %}{% querystring request.GET page=page %}{% else %}?page={{ page }}{% endif %}"
+  {% if target %}hx-get="{{ url }}{% if own_qs %}?{{ own_qs }}{% elif querystring %}?{{ querystring }}&page={{ page }}{% elif request %}{% querystring request.GET page=page %}{% else %}?page={{ page }}{% endif %}"{% endif %}
+  class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-transparent px-2 text-label tabular-nums text-fg-muted transition-colors hover:bg-hover hover:text-fg {{ class }}" {{ attrs }}>{{ slot }}</a>

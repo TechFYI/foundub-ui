@@ -1,0 +1,114 @@
+{% comment %}
+The Foundations of the styleguide: colour tokens and the palette behind them
+(ui/palette.py), text styles, space, layout, radius and shadow (ui/foundations.py).
+All of it is read from ui/tailwind/app.css, so this page cannot drift from the theme.
+{% endcomment %}
+<section id="colours" x-show="!q || 'colours colors tokens palette'.includes(q.toLowerCase())"
+         class="mb-6 scroll-mt-6 rounded-xl bg-surface shadow-xs ring-1 ring-border">
+  <header class="border-b border-divider px-card pt-card pb-4">
+    <h3 class="text-section">Colours</h3>
+    <p class="mt-2 max-w-3xl text-fg-muted">Use the tokens, never the palette: <code>bg-surface</code>, <code>text-fg-muted</code>, <code>ring-border</code>, <code>bg-danger-soft text-danger-fg</code>. Each token names a job and points at one palette value, so a colour changes in one place. Any other colour class does not compile and fails <code>ui.tests</code>. Under each swatch: what it points at, and its contrast on white.</p>
+  </header>
+  <div class="border-b border-divider px-card py-4">
+    <div class="mb-3 text-overline uppercase text-fg-muted">Which colour does which job</div>
+    <ul class="grid grid-cols-1 gap-x-8 gap-y-2 lg:grid-cols-2">
+      {% for j in jobs %}
+        <li class="flex items-center gap-3">
+          {% if j.fg %}
+            <span class="flex h-control w-56 shrink-0 items-center rounded-lg bg-(--ground) px-3 text-(--ink) ring-1 ring-inset ring-border"
+                  style="--ground: {{ j.ground.value }}; --ink: {{ j.fg.value }}">{{ j.sample }}</span>
+          {% else %}
+            <span class="h-control w-56 shrink-0 rounded-lg bg-(--ground) ring-1 ring-inset ring-border" style="--ground: {{ j.ground.value }}"></span>
+          {% endif %}
+          <span class="min-w-0">
+            <span class="block text-body-strong text-fg">{{ j.job }}</span>
+            <code class="block text-xs text-fg-muted">{{ j.classes }}</code>
+            <span class="block text-xs text-fg-muted tabular-nums">{% if j.fg %}{{ j.fg.name }} {{ j.fg.shade.hex }} on {% endif %}{{ j.ground.name }} {{ j.ground.shade.hex }}</span>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% for group, toks in tokens %}
+    <div class="border-b border-divider px-card py-4">
+      <div class="mb-3 text-overline uppercase text-fg-muted">{{ group }}</div>
+      <ul class="grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-3 2xl:grid-cols-4">
+        {% for t in toks %}
+          <li class="flex items-start gap-3">
+            <span class="size-10 shrink-0 rounded-lg bg-(--swatch) ring-1 ring-inset ring-border" style="--swatch: {{ t.value }}"></span>
+            <span class="min-w-0">
+              <code class="text-body-strong text-fg">{{ t.name }}</code>
+              <span class="block text-fg-muted">{{ t.meaning }}</span>
+              <span class="block text-xs text-fg-muted tabular-nums">{{ t.source }} · {{ t.shade.hex }} · {{ t.shade.on_white }}:1</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+  <div class="px-card py-4">
+    <div class="mb-1 text-overline uppercase text-fg-muted">The palette behind the tokens</div>
+    <p class="mb-3 text-xs text-fg-muted">Raw scales in <code>ui/tailwind/app.css</code>. They make no classes; a token points at them. Hover a swatch for its value and contrast on white and on zinc-950.</p>
+    <div class="flex flex-col gap-2">
+      {% for f in palette %}
+        <div class="flex items-center gap-4">
+          <span class="w-40 shrink-0"><code class="text-body-strong text-fg">{{ f.name }}</code> <span class="text-xs text-fg-muted">{{ f.meaning }}</span></span>
+          <span class="flex flex-1 gap-1">
+            {% for sh in f.shades %}
+              <span class="flex h-8 min-w-0 flex-1 items-end rounded-md bg-(--swatch) px-1 text-xs ring-1 ring-inset ring-border {% if sh.ink == 'white' %}text-white{% else %}text-fg{% endif %}"
+                    style="--swatch: {{ sh.value }}" title="{{ sh.token }} · {{ sh.hex }} · {{ sh.on_white }} on white · {{ sh.on_dark }} on zinc-950">{{ sh.token|cut:f.name|cut:"-" }}</span>
+            {% endfor %}
+          </span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="typography" x-show="!q || 'typography type text font'.includes(q.toLowerCase())"
+         class="mb-6 scroll-mt-6 rounded-xl bg-surface shadow-xs ring-1 ring-border">
+  <header class="border-b border-divider px-card pt-card pb-4">
+    <h3 class="text-section">Typography</h3>
+    <p class="mt-2 max-w-3xl text-fg-muted">Inter, one named style per role. <code>text-sm</code> and <code>text-xs</code> stay as plain sizes; anything with a role is a style, and <code>ui.tests</code> fails on any larger size class.</p>
+  </header>
+  <ul class="divide-y divide-divider">
+    {% for s in text_styles %}
+      <li class="grid grid-cols-1 gap-2 px-card py-4 md:grid-cols-3 md:gap-6">
+        <span class="text-{{ s.name }} text-fg md:col-span-2 {% if s.name == 'overline' %}uppercase{% endif %}{% if s.name == 'number' %}tabular-nums{% endif %}">{% if s.name == 'number' %}1,284{% else %}{{ s.label }} · Senior planner in Utrecht{% endif %}</span>
+        <span class="text-fg-muted"><code class="text-body-strong text-fg">text-{{ s.name }}</code> · <span class="tabular-nums">{{ s.spec }}</span><span class="block">{{ s.use }}</span></span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section id="spacing" x-show="!q || 'spacing space margins padding layout width radius shadow'.includes(q.toLowerCase())"
+         class="mb-6 scroll-mt-6 rounded-xl bg-surface shadow-xs ring-1 ring-border">
+  <header class="border-b border-divider px-card pt-card pb-4">
+    <h3 class="text-section">Spacing, layout, radius and shadow</h3>
+    <p class="mt-2 max-w-3xl text-fg-muted">The distances a screen is built on. Each token works with <code>p</code>, <code>px</code>, <code>m</code>, <code>gap</code> and <code>h</code> (<code>px-card</code>, <code>gap-stack</code>, <code>h-control</code>). Tailwind's 4px scale covers the rest.</p>
+  </header>
+  <ul class="divide-y divide-divider">
+    {% for s in spaces %}
+      <li class="flex items-center gap-4 px-card py-2">
+        <code class="w-32 shrink-0 text-body-strong text-fg">{{ s.name }}</code>
+        <span class="w-12 shrink-0 text-fg-muted tabular-nums">{{ s.px }}px</span>
+        <span class="w-16 shrink-0"><span class="block h-3 w-(--bar) rounded-sm bg-accent" style="--bar: {{ s.px }}px"></span></span>
+        <span class="text-fg-muted">{{ s.use }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  <div class="grid grid-cols-1 gap-6 border-t border-divider px-card py-4 lg:grid-cols-3">
+    <div>
+      <div class="mb-2 text-overline uppercase text-fg-muted">Page width</div>
+      <ul class="flex flex-col gap-2">{% for n in layouts %}<li><code class="text-body-strong text-fg">{{ n.cls }}</code> <span class="text-fg-muted">{{ n.use }}</span></li>{% endfor %}</ul>
+    </div>
+    <div>
+      <div class="mb-2 text-overline uppercase text-fg-muted">Radius</div>
+      <ul class="flex flex-col gap-2">{% for n in radii %}<li class="flex items-center gap-3"><span class="size-8 shrink-0 bg-neutral-soft ring-1 ring-inset ring-border {{ n.cls }}"></span><span><code class="text-body-strong text-fg">{{ n.cls }}</code> <span class="text-fg-muted">{{ n.use }}</span></span></li>{% endfor %}</ul>
+    </div>
+    <div>
+      <div class="mb-2 text-overline uppercase text-fg-muted">Shadow</div>
+      <ul class="flex flex-col gap-3">{% for n in shadows %}<li class="flex items-center gap-3"><span class="size-8 shrink-0 rounded-lg bg-surface ring-1 ring-border {{ n.cls }}"></span><span><code class="text-body-strong text-fg">{{ n.cls }}</code> <span class="text-fg-muted">{{ n.use }}</span></span></li>{% endfor %}</ul>
+    </div>
+  </div>
+</section>
