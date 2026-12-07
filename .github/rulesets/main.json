@@ -2,7 +2,7 @@
   "_comment": [
     "Branch ruleset for main. Apply with `just branch-rules main` (creates it, or updates the one with the same name).",
     "Nobody deletes or force-pushes the branch. A commit reaches it through a pull request.",
-    "Required checks are the jobs of .github/workflows/pr-checks.yml: commitlint, types (ty), annotations (ruff ANN) and tests.",
+    "Required checks are the jobs of .github/workflows/pr-checks.yml: commitlint, types (ty), annotations (ruff ANN) and tests (Python 3.14 and 3.15).",
     "Rename a job there and this list must follow. Apply the ruleset only after the first release is merged: it needs an approving review."
   ],
   "name": "Main",
@@ -37,7 +37,8 @@
           { "context": "Commitlint (PR commits)", "integration_id": 15368 },
           { "context": "Types (ty)", "integration_id": 15368 },
           { "context": "Annotations (ruff ANN)", "integration_id": 15368 },
-          { "context": "Tests", "integration_id": 15368 }
+          { "context": "Tests (3.14)", "integration_id": 15368 },
+          { "context": "Tests (3.15)", "integration_id": 15368 }
         ]
       }
     }
