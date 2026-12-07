@@ -1,0 +1,97 @@
+{% comment %}
+@component chart.bars
+@group Data display
+@summary One figure per week as bars, side by side, so a week that fell away shows at a glance (How did the weeks go on My performance and Team performance). One figure at a time, picked in a segmented control above the bars; each bar takes the colour of its stage, the same hue as c-status. A dashed line shows what a week needs to make the month, and a finished week under it says by how much. The running week is drawn lighter with "running", a week still to come as a dashed outline, and a chosen week (Week view) carries a ring. The line is worked out, never stored, and a figure without a target has none. Drawn as inline SVG by Alpine, no chart library. `data` is a dict: `{"series": [{"key", "label", "status", "values": [n or null], "needed": [n or null], "needed_label", "part": [n], "part_status", "part_label"}], "bars": [{"label", "sub", "state": done | running | future, "chosen": bool}], "selected": key}`. An optional `part` marks the share of each bar that reached a further stage (of the requests that came in, the ones filled: client reports), drawn from the foot of the bar in the colour of `part_status`, with its number inside and `part_label` in the legend. Empty (every value 0) says so instead of drawing nothing.
+@prop data: the chart as a dict, passed with `:data` (required)
+@prop id: element id, unique on the page; the data lands in a json_script under `<id>-data` (required)
+@prop label: accessible name of the chart and of the figure picker (required)
+@prop empty: text when there is nothing to draw = "Nothing moved in these weeks"
+@prop per: the legend text of a bar = "per week"; "Came in" when a bar is a month of requests
+@prop class: layout only
+@example Offers per week against what a week needs, week 48 running
+<c-chart.bars id="ex-chart-bars" label="Week by week" class="max-w-3xl" :data="{'selected': 'offered', 'bars': [{'label': 'wk 45', 'sub': '2 – 8 Nov', 'state': 'done'}, {'label': 'wk 46', 'sub': '9 – 15 Nov', 'state': 'done'}, {'label': 'wk 47', 'sub': '16 – 22 Nov', 'state': 'done'}, {'label': 'wk 48', 'sub': '23 – 29 Nov', 'state': 'running'}, {'label': 'wk 49', 'sub': '30 Nov', 'state': 'future'}], 'series': [{'key': 'offered', 'label': 'Offered', 'status': 'longlist', 'values': [9, 6, 11, 2, None], 'needed': [9, 9, 9, 9, 2], 'needed_label': 'needed for the month: 9 a week'}, {'key': 'intakes', 'label': 'Intakes held', 'status': 'interview', 'values': [2, 1, 3, 1, None], 'needed': [3, 3, 3, 3, 1], 'needed_label': 'needed for the month: 3 a week'}, {'key': 'rejected', 'label': 'Rejected', 'status': 'rejected', 'values': [3, 2, 3, 1, None], 'needed': [None, None, None, None, None], 'needed_label': ''}]}" />
+@example Week view, the chosen week highlighted
+<c-chart.bars id="ex-chart-bars-week" label="The last 8 weeks" class="max-w-3xl" :data="{'selected': 'offered', 'bars': [{'label': 'wk 40', 'state': 'done'}, {'label': 'wk 41', 'state': 'done'}, {'label': 'wk 42', 'state': 'done'}, {'label': 'wk 43', 'state': 'done'}, {'label': 'wk 44', 'state': 'done'}, {'label': 'wk 45', 'state': 'done'}, {'label': 'wk 46', 'state': 'done', 'chosen': True}, {'label': 'wk 47', 'state': 'done'}], 'series': [{'key': 'offered', 'label': 'Offered', 'status': 'longlist', 'values': [8, 10, 7, 9, 12, 9, 5, 11], 'needed': [9, 9, 9, 9, 9, 9, 9, 9], 'needed_label': 'needed for the month: 9 a week'}]}" />
+@example Empty
+<c-chart.bars id="ex-chart-bars-empty" label="Week by week" class="max-w-3xl" :data="{'selected': 'offered', 'bars': [{'label': 'wk 45', 'state': 'done'}, {'label': 'wk 46', 'state': 'done'}], 'series': [{'key': 'offered', 'label': 'Offered', 'status': 'longlist', 'values': [0, 0], 'needed': [None, None], 'needed_label': ''}]}" />
+@example Requests per month, the filled part marked
+<c-chart.bars id="ex-chart-bars-part" label="Came in per month" per="Came in" class="max-w-3xl" :data="{'selected': 'came_in', 'bars': [{'label': 'Jun', 'state': 'done'}, {'label': 'Jul', 'state': 'done'}, {'label': 'Aug', 'state': 'done'}, {'label': 'Sep', 'state': 'done'}, {'label': 'Oct', 'state': 'done'}, {'label': 'Nov', 'state': 'running'}], 'series': [{'key': 'came_in', 'label': 'Came in', 'status': 'longlist', 'values': [88, 102, 97, 131, 109, 124], 'needed': [None, None, None, None, None, None], 'needed_label': '', 'part': [5, 7, 4, 9, 6, 6], 'part_status': 'hired', 'part_label': 'of which filled'}]}" />
+{% endcomment %}
+{% load i18n %}<c-vars data="" id="" label="" empty="" per="" class="" />
+{% trans "running" as t_running %}{% trans "to come" as t_future %}{% trans "{n} under" as t_under %}
+{% with jid=id|add:"-data" %}{{ data|json_script:jid }}{% endwith %}
+<div id="{{ id }}" class="flex flex-col gap-3 {{ class }}" {{ attrs }}
+  data-t-running="{{ t_running }}" data-t-future="{{ t_future }}" data-t-under="{{ t_under }}"
+  x-data="{
+    d: JSON.parse(document.getElementById('{{ id }}-data').textContent),
+    pick: '',
+    init() { this.pick = this.d.selected || (this.d.series[0] || {}).key },
+    get s() { return this.d.series.find(x => x.key === this.pick) || this.d.series[0] },
+    get top() { const s = this.s; if (!s) return 0; return Math.max(0, ...s.values.filter(v => v !== null), ...(s.needed || []).filter(v => v !== null)) },
+    get scale() { const t = this.top; if (t <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(t))); return Math.ceil(t / p * 2) / 2 * p },
+    get empty() { const s = this.s; return !s || !s.values.some(v => v) },
+    width: 980, h: 220,
+    get slot() { return this.width / Math.max(1, this.d.bars.length) },
+    y(v) { return this.h - v / this.scale * this.h },
+    fill: { preselected: 'fill-ai', longlist: 'fill-early', shortlist: 'fill-info', interview: 'fill-waiting', hired: 'fill-done', rejected: 'fill-danger' },
+    get every() { const n = this.d.bars.length; return n > 26 ? 4 : (n > 13 ? 2 : 1) },
+    // Alpine's <template> cannot live inside an <svg>, so the bars are written as markup into
+    // one <g>, as on c-chart.lines. Every value is a number, a class above or a translated word.
+    svg() {
+      const s = this.s, el = this.$root.dataset, w = this.slot, bw = w * 0.7, out = [];
+      if (!s) return '';
+      for (const v of [0, this.scale / 2, this.scale]) {
+        out.push('<line x1=\'0\' x2=\'' + (w * this.d.bars.length) + '\' y1=\'' + this.y(v) + '\' y2=\'' + this.y(v) + '\' class=\'' + (v ? 'stroke-border' : 'stroke-border-strong') + '\'></line>');
+        out.push('<text x=\'-8\' y=\'' + (this.y(v) + 4) + '\' text-anchor=\'end\' font-size=\'12\' class=\'fill-fg-subtle\'>' + v + '</text>');
+      }
+      this.d.bars.forEach((b, i) => {
+        const x = i * w + (w - bw) / 2, cx = i * w + w / 2, v = s.values[i], need = (s.needed || [])[i];
+        if (b.state === 'future') {
+          const fh = need ? this.h - this.y(need) : 0;
+          if (fh) out.push('<rect x=\'' + x + '\' y=\'' + this.y(need) + '\' width=\'' + bw + '\' height=\'' + fh + '\' rx=\'6\' fill=\'none\' class=\'stroke-border-strong\' stroke-dasharray=\'4 4\'></rect>');
+          out.push('<text x=\'' + cx + '\' y=\'' + ((need ? this.y(need) : this.h) - 8) + '\' text-anchor=\'middle\' font-size=\'12\' class=\'fill-fg-subtle\'>' + el.tFuture + '</text>');
+        } else if (v !== null && v !== undefined) {
+          const top = this.y(v);
+          out.push('<rect x=\'' + x + '\' y=\'' + top + '\' width=\'' + bw + '\' height=\'' + (this.h - top) + '\' rx=\'6\' class=\'' + (this.fill[s.status] || 'fill-neutral') + (b.chosen ? ' stroke-fg' : '') + '\'' + (b.chosen ? ' stroke-width=\'2.5\'' : '') + (b.state === 'running' ? ' opacity=\'0.45\'' : '') + '></rect>');
+          out.push('<text x=\'' + cx + '\' y=\'' + (top - 8) + '\' text-anchor=\'middle\' font-size=\'15\' font-weight=\'600\' class=\'fill-fg\'>' + v + '</text>');
+          const part = (s.part || [])[i];
+          if (part) {
+            const ptop = this.y(Math.min(part, v));
+            out.push('<rect x=\'' + x + '\' y=\'' + ptop + '\' width=\'' + bw + '\' height=\'' + (this.h - ptop) + '\' rx=\'6\' class=\'' + (this.fill[s.part_status] || 'fill-neutral') + '\'' + (b.state === 'running' ? ' opacity=\'0.6\'' : '') + '></rect>');
+            if (this.h - ptop >= 18) out.push('<text x=\'' + cx + '\' y=\'' + (this.h - 6) + '\' text-anchor=\'middle\' font-size=\'12\' font-weight=\'600\' class=\'fill-fg\'>' + part + '</text>');
+          }
+          let note = '', tone = 'fill-fg-muted', weight = '';
+          if (b.state === 'running') note = el.tRunning;
+          else if (need && v < need) { note = el.tUnder.replace('{n}', Math.round(need - v)); tone = 'fill-waiting-fg'; weight = ' font-weight=\'600\'' }
+          if (note) out.push('<text x=\'' + cx + '\' y=\'' + (top - 26) + '\' text-anchor=\'middle\' font-size=\'12\'' + weight + ' class=\'' + tone + '\'>' + note + '</text>');
+        }
+        if (need) out.push('<line x1=\'' + (i * w) + '\' x2=\'' + ((i + 1) * w) + '\' y1=\'' + this.y(need) + '\' y2=\'' + this.y(need) + '\' class=\'stroke-fg\' stroke-width=\'1.5\' stroke-dasharray=\'6 5\'></line>');
+        if (i % this.every === 0 || b.chosen) {
+          out.push('<text x=\'' + cx + '\' y=\'' + (this.h + 20) + '\' text-anchor=\'middle\' font-size=\'13\' font-weight=\'600\' class=\'' + (b.state === 'future' ? 'fill-fg-subtle' : 'fill-fg') + '\'>' + b.label + '</text>');
+          if (b.sub && this.every === 1) out.push('<text x=\'' + cx + '\' y=\'' + (this.h + 36) + '\' text-anchor=\'middle\' font-size=\'12\' class=\'fill-fg-muted\'>' + b.sub + '</text>');
+        }
+      });
+      return out.join('');
+    },
+  }">
+  {% if data.series|length > 1 %}
+  <c-segmented label="{{ label }}">
+    {% for s in data.series %}<c-segmented.option name="{{ id }}-pick" value="{{ s.key }}" selected="{% if s.key == data.selected %}1{% endif %}" x-on:change="pick = $event.target.value">{{ s.label }}</c-segmented.option>{% endfor %}
+  </c-segmented>
+  {% endif %}
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-label text-fg-muted">
+    <span class="flex items-center gap-2"><span aria-hidden="true" class="size-3 rounded-sm" x-bind:class="{ 'bg-ai': s.status === 'preselected', 'bg-early': s.status === 'longlist', 'bg-info': s.status === 'shortlist', 'bg-waiting': s.status === 'interview', 'bg-done': s.status === 'hired', 'bg-danger': s.status === 'rejected' }"></span>{% if per %}{{ per }}{% else %}{% trans "per week" %}{% endif %}</span>
+    <span class="flex items-center gap-2" x-show="s && s.part_label"><span aria-hidden="true" class="size-3 rounded-sm" x-bind:class="{ 'bg-ai': s.part_status === 'preselected', 'bg-early': s.part_status === 'longlist', 'bg-info': s.part_status === 'shortlist', 'bg-waiting': s.part_status === 'interview', 'bg-done': s.part_status === 'hired', 'bg-danger': s.part_status === 'rejected' }"></span><span x-text="s && s.part_label"></span></span>
+    <span class="flex items-center gap-2" x-show="s && s.needed_label"><span aria-hidden="true" class="w-6 border-t-2 border-dashed border-fg"></span><span x-text="s && s.needed_label"></span></span>
+  </div>
+  <template x-if="empty">
+    <p class="rounded-lg bg-surface-muted px-card py-6 text-center text-sm text-fg-muted">{% if empty %}{{ empty }}{% else %}{% trans "Nothing moved in these weeks" %}{% endif %}</p>
+  </template>
+  <template x-if="!empty">
+    <div class="pl-8">
+      <svg role="img" aria-label="{{ label }}" viewBox="0 0 980 260" class="w-full overflow-visible">
+        <g x-html="svg()"></g>
+      </svg>
+    </div>
+  </template>
+</div>

@@ -1,0 +1,60 @@
+{% comment %}
+@component form.input
+@group Forms
+@summary The one single-line text control: text, email, number, url, password, tel. White with a hairline ring, h-control, rounded-lg, text-sm. Focus turns the ring primary with a soft halo; an error turns the ring red, and the message under it comes from c-form.field. Put it inside c-form.field so it gets a label.
+@prop type: text | email | number | url | password | tel | date | datetime-local | time = text
+@prop name: the form field name
+@prop id: element id; c-form.field's `for` points at it
+@prop value: current value
+@prop placeholder: an example of the value, never the label and never an instruction
+@prop icon: Lucide id shown inside, before the text
+@prop trailing: true keeps room at the end for a button or icon laid over it (c-form.search)
+@prop reveal: true on a password field adds an eye button at the end that shows the password while typing and hides it again (the sign-in page)
+@prop size: md | sm | lg = md (sm h-control-sm, inside table rows and toolbars; lg for the one search a page is built around, Support)
+@prop invalid: true paints the error state; pair it with `error` on c-form.field
+@prop warn: true paints it amber: a value that is missing and matters, which you may still leave empty (the talent review's missing telephone). Never for an error
+@prop describedby: ids of the help and error text (c-form.auto fills it)
+@prop disabled: true greys it out and blocks input
+@prop readonly: true shows the value without letting it change
+@prop required: true marks it required for the browser and assistive tech
+@prop class: layout only (w-full, max-w-prose), set on the wrapper
+@slot (none) every other attribute (hx-*, x-model, autocomplete, min, max, step) passes to the <input>
+@example Types
+<div class="grid gap-3 max-w-md">
+  <c-form.input name="ex_name" placeholder="Anna de Vries" />
+  <c-form.input type="email" name="ex_email" value="anna@example.com" />
+  <c-form.input type="number" name="ex_hours" value="32" min="0" max="40" />
+  <c-form.input type="url" name="ex_site" placeholder="https://" />
+  <c-form.input type="password" name="ex_password" value="secret-value" />
+  <c-form.input type="password" name="ex_password_reveal" value="secret-value" reveal />
+  <c-form.input type="tel" name="ex_phone" placeholder="+31 6 1234 5678" />
+</div>
+@example With icon, small
+<div class="grid gap-3 max-w-md">
+  <c-form.input name="ex_city" icon="map-pin" placeholder="Utrecht" />
+  <c-form.input name="ex_rate" icon="euro" size="sm" value="85" />
+</div>
+@example Error, disabled, read-only
+<div class="grid gap-3 max-w-md">
+  <c-form.input type="email" name="ex_bad" value="anna@" invalid />
+  <c-form.input type="tel" name="ex_warn" placeholder="missing, they cannot be called" warn />
+  <c-form.input name="ex_off" value="Synced from LinkedIn" disabled />
+  <c-form.input name="ex_ro" value="VAC-2026-0412" readonly />
+</div>
+{% endcomment %}
+<c-vars type="text" name="" id="" value="" placeholder="" icon="" trailing="" reveal="" size="md" invalid="" warn="" describedby="" disabled="" readonly="" required="" class="" />
+{% load i18n %}<span class="relative flex items-center {{ class }}"{% if reveal %} x-data="{ shown: false }"{% endif %}>
+  {% if icon %}<span class="pointer-events-none absolute {% if size == 'sm' %}left-2.5{% elif size == 'lg' %}left-5{% else %}left-3{% endif %} flex text-fg-subtle"><c-icon :name="icon" /></span>{% endif %}
+  <input type="{{ type }}"{% if name %} name="{{ name }}"{% endif %}{% if id %} id="{{ id }}"{% endif %}{% if value is not None and value != '' %} value="{{ value }}"{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+    class="block w-full min-w-0 border-0 {% if size == 'lg' %}rounded-xl text-section font-normal{% else %}rounded-lg text-sm/6{% endif %} text-fg shadow-xs ring-1 ring-inset placeholder:text-fg-subtle transition-shadow focus:outline-3 focus:outline-offset-0
+      {% if size == 'sm' %}h-control-sm {% if icon %}pl-8{% else %}pl-2.5{% endif %} {% if trailing or reveal %}pr-8{% else %}pr-2.5{% endif %}{% elif size == 'lg' %}h-14 {% if icon %}pl-12{% else %}pl-5{% endif %} {% if trailing or reveal %}pr-12{% else %}pr-5{% endif %}{% else %}h-control {% if icon %}pl-9{% else %}pl-3{% endif %} {% if trailing or reveal %}pr-9{% else %}pr-3{% endif %}{% endif %}
+      {% if invalid %}bg-surface ring-danger/60 focus:ring-danger focus:outline-danger/15{% elif warn %}bg-waiting-soft ring-waiting/40 focus:ring-waiting focus:outline-waiting/20{% else %}bg-surface ring-border-strong hover:ring-border-strong focus:ring-focus focus:outline-focus/20{% endif %}
+      disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted disabled:shadow-none disabled:ring-border read-only:bg-surface-muted read-only:shadow-none"
+    {% if invalid %}aria-invalid="true"{% endif %}{% if describedby %} aria-describedby="{{ describedby }}"{% endif %}
+    {% if disabled %}disabled{% endif %} {% if readonly %}readonly{% endif %} {% if required %}required{% endif %}
+    {% if reveal %}x-bind:type="shown ? 'text' : 'password'" {% endif %}{{ attrs }}>
+  {% if reveal %}{% trans "Show password" as reveal_show %}{% trans "Hide password" as reveal_hide %}
+  <button type="button" @click="shown = !shown" x-bind:aria-pressed="shown" x-bind:aria-label="shown ? '{{ reveal_hide|escapejs }}' : '{{ reveal_show|escapejs }}'" aria-label="{{ reveal_show }}" class="absolute {% if size == 'sm' %}right-1.5{% else %}right-2{% endif %} flex cursor-pointer rounded-md p-1 text-fg-subtle hover:text-fg-muted">
+    <span x-show="!shown" class="flex"><c-icon name="eye" /></span><span x-show="shown" x-cloak class="flex"><c-icon name="eye-off" /></span>
+  </button>{% endif %}
+</span>

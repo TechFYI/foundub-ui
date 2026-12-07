@@ -1,0 +1,38 @@
+{% comment %}
+@component chip
+@group Data display
+@summary A compact label: status, tag, origin. Tinted background, coloured text. Pick the tone by what it says, not by taste.
+@prop tone: neutral | positive | waiting | client | ai | danger | low | id = neutral (id: a record number, sky with mono numerals, so an ID is found at a glance and never mistaken for a status; a status is <c-status>)
+@prop on_panel: true for a white chip on a tinted panel; gets a hairline
+@prop icon: optional Lucide id
+@prop icon_trailing: optional Lucide id after the text, for a chip that opens something (a chevron-down on the availability chip of c-form.date)
+@prop remove: accessible name of a small x button at the end ("Remove Utrecht"); the button carries data-chip-remove, and a script or an Alpine handler on the chip decides what removing does
+@slot default: the text, at most three words
+@example Tones
+<div class="flex flex-wrap gap-2">
+  <c-chip>Draft</c-chip>
+  <c-chip tone="positive">Hired</c-chip>
+  <c-chip tone="waiting">Awaiting reply</c-chip>
+  <c-chip tone="client">Client</c-chip>
+  <c-chip tone="ai" icon="sparkles">AI suggestion</c-chip>
+  <c-chip tone="danger">Blacklisted</c-chip>
+  <c-chip tone="low">Low potential</c-chip>
+  <c-chip tone="id">ID 3834</c-chip>
+</div>
+@example Removable (a filter or a tag)
+<div class="flex flex-wrap gap-2">
+  <c-chip remove="Remove Utrecht">Utrecht</c-chip>
+  <c-chip remove="Remove Available now" x-data @click="if ($event.target.closest('[data-chip-remove]')) $el.remove()">Available now</c-chip>
+</div>
+@example With a trailing icon (a chip that opens a panel)
+<div class="flex flex-wrap gap-2">
+  <c-chip tone="positive" icon="clock" icon_trailing="chevron-down">available 1 November</c-chip>
+</div>
+@example On a panel
+<div class="bg-surface-muted p-3 rounded-xl"><c-chip on_panel>Added yourself</c-chip></div>
+{% endcomment %}
+<c-vars tone="neutral" on_panel="" icon="" icon_trailing="" remove="" class="" />
+<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-caption whitespace-nowrap
+  ring-1 ring-inset {% if on_panel %}bg-surface text-fg-muted ring-border{% elif tone == 'positive' %}bg-done-soft text-done-fg ring-done/20{% elif tone == 'waiting' %}bg-waiting-soft text-waiting-fg ring-waiting/20{% elif tone == 'client' %}bg-info-soft text-info-fg ring-info/15{% elif tone == 'ai' or tone == 'low' %}bg-ai-soft text-ai-fg ring-ai/15{% elif tone == 'danger' %}bg-danger-soft text-danger-fg ring-danger/15{% elif tone == 'id' %}bg-early-soft font-mono text-early-fg ring-early/20{% else %}bg-surface-muted text-fg-muted ring-border-strong/20{% endif %} {{ class }}" {{ attrs }}>
+  {% if icon %}<c-icon :name="icon" />{% endif %}{{ slot }}{% if icon_trailing %}<c-icon :name="icon_trailing" />{% endif %}{% if remove %}<button type="button" data-chip-remove class="-mr-0.5 flex cursor-pointer rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus" aria-label="{{ remove }}" title="{{ remove }}"><c-icon name="x" /></button>{% endif %}
+</span>

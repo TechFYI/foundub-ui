@@ -1,0 +1,45 @@
+{% comment %}
+@component form.checkbox
+@group Forms
+@summary One box, ticked or not. The accent colour when on (the token for a checked control, which a tenant theme keeps at 3:1 on white, so a white or very light brand colour still shows it), a minus when part of a group is on. For an on/off setting that takes effect at once, use c-form.toggle instead.
+@prop name: the form field name
+@prop value: the submitted value = on
+@prop id: element id
+@prop label: the text beside the box;  or use the slot
+@prop checked: true ticks it
+@prop indeterminate: true shows the minus ("some of these"); for a select-all box
+@prop invalid: true paints the error state (an unticked required box)
+@prop describedby: ids of the help and error text
+@prop disabled: true blocks it
+@prop required: true marks it required
+@prop class: layout only
+@slot default: the label, when it needs markup (a link to the terms)
+@example States
+<div class="grid gap-2">
+  <c-form.checkbox name="ex_a" label="Open to work" />
+  <c-form.checkbox name="ex_b" label="Willing to relocate" checked />
+  <c-form.checkbox name="ex_all" label="Select all 24 candidates" indeterminate />
+</div>
+@example Error and disabled
+<div class="grid gap-2">
+  <c-form.checkbox name="ex_terms" required invalid>I agree to the <a href="#" class="text-primary underline">processing terms</a></c-form.checkbox>
+  <c-form.checkbox name="ex_off" label="Synced from the ATS" checked disabled />
+  <c-form.checkbox name="ex_off2" label="Not available on this plan" disabled />
+</div>
+@example Without a visible label
+<c-form.checkbox name="ex_row" value="412" aria-label="Select Anna de Vries" />
+{% endcomment %}
+<c-vars name="" value="on" id="" label="" checked="" indeterminate="" invalid="" describedby="" disabled="" required="" class="" />
+<label class="inline-flex items-start gap-2 text-sm {% if disabled %}cursor-not-allowed text-fg-subtle{% else %}cursor-pointer text-fg{% endif %} {{ class }}">
+  <span class="relative flex h-lh shrink-0 items-center">
+    <input type="checkbox"{% if name %} name="{{ name }}"{% endif %} value="{{ value }}"{% if id %} id="{{ id }}"{% endif %}
+      class="peer size-4 appearance-none rounded-sm border bg-surface shadow-xs transition-colors checked:border-accent checked:bg-accent indeterminate:border-accent indeterminate:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:border-border disabled:bg-neutral-soft disabled:checked:border-border disabled:checked:bg-track {% if invalid %}border-danger/60{% else %}border-border-strong hover:border-border-strong{% endif %} {% if not disabled %}cursor-pointer{% endif %}"
+      {% if checked %}checked{% endif %} {% if indeterminate %}x-data x-init="$el.indeterminate = true"{% endif %}
+      {% if invalid %}aria-invalid="true"{% endif %}{% if describedby %} aria-describedby="{{ describedby }}"{% endif %}
+      {% if disabled %}disabled{% endif %} {% if required %}required{% endif %}
+      {{ attrs }}>
+    <span class="pointer-events-none absolute inset-0 hidden items-center justify-center text-white peer-checked:flex peer-indeterminate:hidden"><c-icon name="check" class="size-3.5" /></span>
+    <span class="pointer-events-none absolute inset-0 hidden items-center justify-center text-white peer-indeterminate:flex"><c-icon name="minus" class="size-3.5" /></span>
+  </span>
+  {% if label or slot %}<span>{{ label }}{{ slot }}</span>{% endif %}
+</label>

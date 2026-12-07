@@ -1,0 +1,64 @@
+{% comment %}
+@component form.combobox
+@group Forms
+@summary Pick one value from a list someone searches: c-form.select with a search field at the top of the list, always. Typing filters the options (group headers stay while one of theirs is left); arrows move, Enter picks, Esc closes. With `src` the options come from the server as you type (250 ms after the last key), with a spinner while it loads, "No matches" when nothing comes back and an error that says what to do when the request fails; a picked server option is added to the hidden select, so it submits like any other. A c-form.select with more than ten options already does this; use the combobox where the list is long by nature or comes from the server. Several values: c-form.tags.
+@prop name: the form field name
+@prop id: id of the hidden select
+@prop value: the selected value
+@prop options: list of (value, label) pairs; or put <option> elements in the slot instead
+@prop placeholder: first, empty option, e.g. "Select vacancy"
+@prop src: URL that answers ?q=<text> with JSON, a list of [value, label] pairs or {value, label} objects
+@prop busy: true shows the list as loading until options arrive
+@prop create_url: URL that adds what is typed in the search field as a new option, for a list that may grow from here (a broker that is not in the list yet). It answers a POST with `name` by JSON {value, label}, 201 when it made one and 200 when the name was there already; a refusal answers {error} with what to do, which becomes the toast. The new option is picked, and a toast says so
+@prop create_label: the text of the add row under the list ("Add a broker that is not in this list")
+@prop create_note: one grey line beside it, what adding does ("It is added to your clients as a broker")
+@prop size: md | sm = md
+@prop invalid: true paints the error state
+@prop describedby: ids of the help and error text
+@prop disabled: true blocks input
+@prop required: true marks it required
+@prop class: layout only
+@slot default: <option> / <optgroup> elements, when `options` is not used
+@example Searching a short list, selected
+<div class="max-w-md">
+  <c-form.combobox name="ex_cb_owner" value="2" placeholder="Select recruiter" :options="[('1', 'John Smith'), ('2', 'Jane Doe'), ('3', 'Mila Jansen')]" />
+</div>
+@example Grouped options in the slot
+<div class="max-w-md">
+  <c-form.combobox name="ex_cb_vacancy" placeholder="Select vacancy">
+    <optgroup label="Acme">
+      <option value="11">Projectleider bouw</option>
+      <option value="12">Werkvoorbereider</option>
+    </optgroup>
+    <optgroup label="Northwind">
+      <option value="21">Planner logistiek</option>
+      <option value="22" disabled>Teamleider · closed</option>
+    </optgroup>
+  </c-form.combobox>
+</div>
+@example Server options: results, nothing found, request failed, loading
+<div class="grid gap-3 max-w-md">
+  <c-form.combobox name="ex_cb_remote" placeholder="Search a client" src='data:application/json,[["1","Acme"],["2","Northwind"],["3","Globex"]]#' />
+  <c-form.combobox name="ex_cb_empty" placeholder="Search a client" src="data:application/json,[]#" />
+  <c-form.combobox name="ex_cb_fail" placeholder="Search a client" src="/styleguide/no-such-endpoint/" />
+  <c-form.combobox name="ex_cb_busy" placeholder="Search a client" busy />
+</div>
+@example With a row that adds what is typed
+<div class="max-w-md">
+  <c-form.combobox name="ex_cb_broker" value="direct" create_url="/styleguide/no-such-endpoint/" create_label="Add a broker that is not in this list" create_note="It is added to your clients as a broker">
+    <option value="direct">Direct, no broker</option>
+    <optgroup label="Brokers">
+      <option value="1">Circle8</option>
+      <option value="2">HeadFirst Group</option>
+      <option value="3">Magnit Global</option>
+    </optgroup>
+  </c-form.combobox>
+</div>
+@example Error and disabled
+<div class="grid gap-3 max-w-md">
+  <c-form.combobox name="ex_cb_bad" placeholder="Select vacancy" invalid required :options="[('1', 'Projectleider bouw')]" />
+  <c-form.combobox name="ex_cb_off" value="1" disabled :options="[('1', 'Projectleider bouw')]" />
+</div>
+{% endcomment %}
+<c-vars name="" id="" value="" options="" placeholder="" src="" busy="" create_url="" create_label="" create_note="" size="md" invalid="" describedby="" disabled="" required="" class="" />
+<c-form.select searchable="true" :name="name" :id="id" :value="value" :options="options" :placeholder="placeholder" :src="src" :busy="busy" :create_url="create_url" :create_label="create_label" :create_note="create_note" :size="size" :invalid="invalid" :describedby="describedby" :disabled="disabled" :required="required" :class="class" :attrs="attrs">{{ slot }}</c-form.select>

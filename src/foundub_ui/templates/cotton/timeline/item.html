@@ -1,0 +1,93 @@
+{% comment %}
+@component timeline.item
+@group Recruitment
+@summary One event on the activity timeline, always the same shape: time on the left, a type icon, the fact and its result on one line, and a fixed BY column on the right saying who did it (a person, Automatic with its sub-source, or the client). A manual entry gets the phone icon and an amber Manual chip; no tint on the row, the chip says it. A bulk event names its count and folds the people behind it. A row with a `detail` slot shows a block under the fact line (a mail, as `c-mail-preview`); `unread` puts the row on the info tint until the reader opens what it points at. Sits inside `<c-timeline.day>`.
+@prop time: the time, already formatted (14:05)
+@prop icon: Lucide id for the event type = activity
+@prop tone: neutral | positive | waiting | client | danger | ai = neutral (the icon tile only; colour says what kind of event)
+@prop fact: what happened, semibold (required)
+@prop result: the outcome, regular, after a ·
+@prop href: link on the fact (the candidate, the vacancy)
+@prop fact_person: a colleague the fact names, shown after the fact with their avatar (Action assigned to · Fleur Vermeer); every colleague's name comes with an avatar
+@prop manual: true for an entry a person typed in (phone icon, amber chip)
+@prop by: person | automatic | client = automatic
+@prop by_name: the person or client name
+@prop by_sub: the sub-source under Automatic (Lead Finder, Careers page, Outreach)
+@prop by_photo: the person's photo for the BY avatar
+@prop count: for a bulk event, how many items the `items` slot lists
+@prop unread: true for a row the reader has not opened yet: the row sits on the info tint (a mail reply nobody read, #1507)
+@slot items: the folded list of a bulk event, one <li> per item
+@slot links: links after the result, such as the document and the match report recorded with an offer; each a c-link
+@slot detail: a block under the fact line, such as the mail a row is about (a c-mail-preview with its chips and buttons)
+@example Person, automatic, client
+<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+  <c-timeline.item time="14:05" icon="send" tone="positive" fact="Approached Sanne de Wit" result="Reply received" href="#" by="person" by_name="Jane Doe" />
+  <c-timeline.item time="11:30" icon="sparkles" tone="ai" fact="Match report generated" result="79%" by="automatic" by_sub="Matching" />
+  <c-timeline.item time="09:12" icon="building-2" tone="client" fact="Client rejected Pieter Jansen" result="Salary too high" by="client" by_name="Ministerie van VWS" />
+</ul>
+@example Manual entry
+<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+  <c-timeline.item time="16:40" manual fact="Called Mohamed Bakkali" result="Interested, call back Monday" by="person" by_name="Lisa Vermeulen" />
+</ul>
+@example A colleague named in the fact
+<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+  <c-timeline.item time="10:39" icon="user-check" fact="Action assigned to" fact_person="Fleur Vermeer" result="call about the offer, deadline 14-10-26" by="person" by_name="Lisa Vermeulen" />
+</ul>
+@example Bulk event, folded
+<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+  <c-timeline.item time="08:00" icon="users" fact="Added to the shortlist" result="3 candidates" count="3" by="automatic" by_sub="Lead Finder">
+    <c-slot name="items"><li>Sanne de Wit</li><li>Pieter Jansen</li><li>Eva Dijkstra</li></c-slot>
+  </c-timeline.item>
+</ul>
+@example Danger, no result, long fact
+<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+  <c-timeline.item time="10:02" icon="ban" tone="danger" fact="Blacklisted Tom Hendriks for every vacancy at this client after the second no-show" by="person" by_name="John Smith" />
+</ul>
+@example A mail reply, unread, with the mail in the detail slot
+<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+  <c-timeline.item time="10:42" icon="reply" fact="Sanne de Wit replied" result="interested, CV attached" by="automatic" by_sub="Mail reply" unread>
+    <c-slot name="detail">
+      <div class="flex flex-col gap-2">
+        <div class="flex flex-wrap items-center gap-2"><c-status value="new">New</c-status><c-chip icon="paperclip">CV attached</c-chip></div>
+        <c-mail-preview from="sanne.dewit@example.com" subject="Re: Project Controller at Van Dijk Bouw" summary="Interested, available from 1 December, attached her CV." body="Hi Jane, thanks for thinking of me. I am interested and available from 1 December. My CV is attached." />
+      </div>
+    </c-slot>
+  </c-timeline.item>
+  <c-timeline.item time="09:05" icon="mail" fact="Mail to Sanne de Wit" result="Project Controller at Van Dijk Bouw" by="person" by_name="Jane Doe">
+    <c-slot name="detail"><c-mail-preview from="jane@northwind.example" subject="Project Controller at Van Dijk Bouw" body="Hi Sanne, I came across your profile and think this role could be a good next step." /></c-slot>
+  </c-timeline.item>
+</ul>
+{% endcomment %}
+{% load i18n %}<c-vars time="" icon="activity" tone="neutral" fact="" fact_person="" result="" href="" manual="" by="automatic" by_name="" by_sub="" by_photo="" count="" unread="" class="" items="" links="" detail="" />
+<li class="flex items-start gap-3 px-4 py-3 border-b border-border last:border-b-0 {% if unread %}bg-info-soft{% endif %} {{ class }}" {{ attrs }}>
+  <span class="w-12 shrink-0 pt-1.5 text-fg-muted tabular-nums">{{ time }}</span>
+  <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg
+    {% if manual or tone == 'waiting' %}bg-waiting-soft text-waiting-fg{% elif tone == 'positive' %}bg-primary-soft text-primary{% elif tone == 'client' %}bg-info-soft text-info-fg{% elif tone == 'danger' %}bg-danger-soft text-danger-fg{% elif tone == 'ai' %}bg-ai-soft text-ai-fg{% else %}bg-surface text-fg-muted shadow-xs ring-1 ring-border{% endif %}">
+    {% if manual %}<c-icon name="phone" />{% else %}<c-icon :name="icon" />{% endif %}
+  </span>
+  <div class="min-w-0 flex-1 pt-1.5">
+    {% if href %}<a href="{{ href }}" class="font-semibold text-fg hover:underline">{{ fact }}</a>{% else %}<span class="font-semibold text-fg">{{ fact }}</span>{% endif %}{% if fact_person %} <span class="inline-flex items-center gap-1 align-middle font-semibold text-fg"><c-avatar :recruiter="fact_person" :name="fact_person" size="xs" />{{ fact_person }}</span>{% endif %}{% if result %}<span class="text-fg-muted"> · </span><span class="text-fg-muted">{{ result }}</span>{% endif %}{% if links %} <span class="inline-flex flex-wrap items-center gap-x-3">{{ links }}</span>{% endif %}
+    {% if manual %}<c-chip tone="waiting" class="ml-2">{% trans "Manual" %}</c-chip>{% endif %}
+    {% if items %}
+    <details class="mt-1 group">
+      <summary class="cursor-pointer font-semibold text-primary hover:underline">{% blocktrans count n=count|add:0 %}Show {{ n }} item{% plural %}Show all {{ n }}{% endblocktrans %}</summary>
+      <ul class="mt-1 pl-4 list-disc text-fg-muted">{{ items }}</ul>
+    </details>
+    {% endif %}
+    {% if detail %}<div class="mt-2">{{ detail }}</div>{% endif %}
+  </div>
+  <div class="flex min-h-8 w-48 min-w-0 shrink-0 items-center justify-end gap-2 text-right">
+    {% if by == 'person' %}
+      <span class="truncate font-semibold text-fg-muted">{{ by_name }}</span>
+      <c-avatar :name="by_name" :photo="by_photo" size="sm" />
+    {% elif by == 'client' %}
+      <span class="truncate font-semibold text-fg-muted">{{ by_name }}</span>
+      <c-chip tone="client">{% trans "Client" %}</c-chip>
+    {% else %}
+      <span class="flex flex-col items-end min-w-0">
+        <span class="font-semibold text-fg-muted">{% trans "Automatic" %}</span>
+        {% if by_sub %}<span class="truncate font-medium text-fg-muted">{{ by_sub }}</span>{% endif %}
+      </span>
+    {% endif %}
+  </div>
+</li>

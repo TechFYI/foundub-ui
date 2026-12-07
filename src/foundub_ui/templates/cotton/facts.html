@@ -1,0 +1,46 @@
+{% comment %}
+@component facts
+@group Data display
+@summary Read-only facts as label and value pairs: the job facts on a vacancy, the contact details of a source. A real <dl> in a grid of one to four columns; the label is a short grey line, the value under it in body text. An empty value shows `empty` ("Not given") in grey instead of dashes, so a missing fact reads as missing and not as data. For facts that can be edited in place use a form; for numbers that matter on their own use c-stat.
+@prop items: a list of (label, value) pairs; or put c-facts.item children in the slot
+@prop cols: 1 | 2 | 3 | 4 = 3, columns from sm up (one column on a phone); ignored by inline
+@prop layout: stacked | inline = stacked. inline puts the label beside its value, all labels in one column as wide as the longest, for a few short facts in a narrow space (a kanban card)
+@prop empty: text for an empty value = "Not given"
+@prop class: layout only
+@slot default: c-facts.item entries, when a value needs markup (a link, chips)
+@example Three columns, one value empty
+<c-facts :items="[('Location', 'Utrecht'), ('Hours per week', '32 to 40'), ('Employment type', 'Freelance'), ('Career level', ''), ('Language', 'Dutch')]" />
+@example Two columns, with markup in a value
+<c-facts cols="2" class="max-w-xl">
+  <c-facts.item label="Vacancy URL"><c-link href="https://example.com/job" external>example.com/job</c-link></c-facts.item>
+  <c-facts.item label="Platform">Striive</c-facts.item>
+  <c-facts.item label="Reference code" />
+</c-facts>
+@example Inline, on a card
+<div class="w-72 rounded-lg bg-surface p-3 ring-1 ring-border">
+  <c-facts layout="inline" :items="[('ID', '3502'), ('Closing date', '21-07-27'), ('Client offer', ''), ('Attached', '2')]" empty="Not known" />
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars items="" cols="3" layout="" empty="" class="" />
+{% trans "Not given" as not_given %}
+{% if layout == 'inline' %}
+<dl class="grid grid-cols-label gap-x-3 gap-y-1 {{ class }}" data-facts-inline {{ attrs }}>
+  {% for label, value in items %}
+  <div class="col-span-2 grid grid-cols-subgrid">
+    <dt class="text-fg-muted">{{ label }}</dt>
+    <dd class="min-w-0 break-words tabular-nums {% if value or value == 0 %}text-fg{% else %}text-fg-muted{% endif %}">{% if value or value == 0 %}{{ value }}{% else %}{% firstof empty not_given %}{% endif %}</dd>
+  </div>
+  {% endfor %}
+  {{ slot }}
+</dl>
+{% else %}
+<dl class="grid gap-x-6 gap-y-4 {% if cols == '1' or cols == 1 %}{% elif cols == '2' or cols == 2 %}sm:grid-cols-2{% elif cols == '4' or cols == 4 %}sm:grid-cols-2 lg:grid-cols-4{% else %}sm:grid-cols-3{% endif %} {{ class }}" {{ attrs }}>
+  {% for label, value in items %}
+  <div class="min-w-0">
+    <dt class="font-medium text-fg-muted">{{ label }}</dt>
+    <dd class="mt-1 break-words {% if value or value == 0 %}text-fg{% else %}text-fg-muted{% endif %}">{% if value or value == 0 %}{{ value }}{% else %}{% firstof empty not_given %}{% endif %}</dd>
+  </div>
+  {% endfor %}
+  {{ slot }}
+</dl>
+{% endif %}

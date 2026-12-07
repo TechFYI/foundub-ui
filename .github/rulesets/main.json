@@ -1,0 +1,45 @@
+{
+  "_comment": [
+    "Branch ruleset for main. Apply with `just branch-rules main` (creates it, or updates the one with the same name).",
+    "Nobody deletes or force-pushes the branch. A commit reaches it through a pull request.",
+    "Required checks are the jobs of .github/workflows/pr-checks.yml: commitlint, types (ty), annotations (ruff ANN) and tests.",
+    "Rename a job there and this list must follow. Apply the ruleset only after the first release is merged: it needs an approving review."
+  ],
+  "name": "Main",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [
+    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request" }
+  ],
+  "conditions": {
+    "ref_name": { "include": ["refs/heads/main"], "exclude": [] }
+  },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false,
+        "allowed_merge_methods": ["merge"]
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          { "context": "Commitlint (PR commits)", "integration_id": 15368 },
+          { "context": "Types (ty)", "integration_id": 15368 },
+          { "context": "Annotations (ruff ANN)", "integration_id": 15368 },
+          { "context": "Tests", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}

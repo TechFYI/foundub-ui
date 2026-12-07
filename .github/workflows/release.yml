@@ -1,0 +1,92 @@
+name: Release
+
+# On every push to main, release-please reads the Conventional Commits since the last
+# release and keeps one release PR open: the next version (fix = patch, feat = minor,
+# breaking = major), the CHANGELOG.md entry and the version in pyproject.toml. Merging
+# that PR tags vX.Y.Z and creates the GitHub Release; the publish job then builds the
+# sdist and wheel and uploads them to Google Artifact Registry.
+#
+# Tagging and the changelog need no GCP. The publish job is off until the repository
+# variable PUBLISH_ENABLED is 'true'. Set that up first: an Artifact Registry Python repository,
+# a Workload Identity provider for this repository and a service account with
+# roles/artifactregistry.writer on it, then the variables below.
+#
+# Repository variables (Settings > Secrets and variables > Actions > Variables), none of
+# them secret:
+#   PUBLISH_ENABLED  'true' turns the publish job on
+#   GCP_PROJECT   the project that holds the Artifact Registry repository
+#   AR_LOCATION   its location, default europe-west4
+#   AR_REPO       the Python repository, default foundub-ui
+#   WIF_PROVIDER  the Workload Identity provider resource name for this repository
+#   PUBLISH_SA    the service account the provider impersonates (role
+#                 roles/artifactregistry.writer on that repository)
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write # mint the OIDC token for Workload Identity Federation
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.rp.outputs.release_created }}
+      tag: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true' && vars.PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+      AR_LOCATION: ${{ vars.AR_LOCATION || 'europe-west4' }}
+      AR_REPO: ${{ vars.AR_REPO || 'foundub-ui' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
+
+      - name: Check the publish variables are set
+        run: |
+          for v in GCP_PROJECT WIF_PROVIDER PUBLISH_SA; do
+            case $v in
+              GCP_PROJECT) val="${{ vars.GCP_PROJECT }}" ;;
+              WIF_PROVIDER) val="${{ vars.WIF_PROVIDER }}" ;;
+              PUBLISH_SA) val="${{ vars.PUBLISH_SA }}" ;;
+            esac
+            if [ -z "$val" ]; then echo "::error::repository variable $v is not set"; exit 1; fi
+          done
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --quiet build twine
+          python -m build
+          python -m twine check dist/*
+
+      - name: Authenticate to GCP (Workload Identity Federation, keyless)
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.PUBLISH_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Upload to Artifact Registry
+        run: |
+          TOKEN="$(gcloud auth print-access-token)"
+          python -m twine upload \
+            --repository-url "https://${AR_LOCATION}-python.pkg.dev/${GCP_PROJECT}/${AR_REPO}/" \
+            --username oauth2accesstoken --password "$TOKEN" \
+            dist/*

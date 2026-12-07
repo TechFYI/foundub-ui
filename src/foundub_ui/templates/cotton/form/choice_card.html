@@ -1,0 +1,40 @@
+{% comment %}
+@component form.choice-card
+@group Forms
+@summary One option of a single choice, drawn as a card: for choices that need more than a label to decide (a plan with its price and features). It is a real radio, so it submits with the form and arrow keys move between the cards of one `name`. Selected is an accent ring on a white card, never a green fill (accent, not primary: a tenant's primary may be white, the accent keeps 3:1 on white). Put a set in a grid inside c-form.field with `group` so they share a legend.
+@prop name: the form field name, the same for every card in the set
+@prop value: the submitted value of this option
+@prop id: element id of the radio
+@prop title: the option's name, semibold (required)
+@prop icon: a Lucide icon id before the title, for a set people recognise by its mark (LinkedIn, Indeed)
+@prop meta: one line under the title, such as the price
+@prop checked: true selects it
+@prop disabled: true blocks it
+@prop class: layout only (grid placement)
+@slot default: what the option includes, text-sm; a short list or one sentence
+@example A set of plans
+<div class="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Plan">
+  <c-form.choice-card name="ex_plan" value="starter" title="Starter" meta="EUR 249 per user per month" checked>
+    <p>For teams that select candidates themselves.</p>
+  </c-form.choice-card>
+  <c-form.choice-card name="ex_plan" value="pro" title="Pro" meta="EUR 349 per user per month">
+    <ul class="list-disc pl-4"><li>AI matching</li><li>Outreach campaigns</li></ul>
+  </c-form.choice-card>
+  <c-form.choice-card name="ex_plan" value="ent" title="Enterprise" meta="On request" disabled>
+    <p>Talk to us first.</p>
+  </c-form.choice-card>
+</div>
+{% endcomment %}
+<c-vars name="" value="" id="" title="" icon="" meta="" checked="" disabled="" class="" />
+<label class="relative flex flex-col gap-2 rounded-xl bg-surface p-4 text-sm shadow-xs ring-1 ring-border transition has-checked:bg-primary-soft/40 has-checked:ring-2 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus {% if disabled %}cursor-not-allowed opacity-60{% else %}cursor-pointer hover:ring-fg/20{% endif %} {{ class }}">
+  <span class="flex items-start justify-between gap-3">
+    <span class="flex min-w-0 flex-col gap-1">
+      <span class="flex items-center gap-2 font-semibold text-fg">{% if icon %}<c-icon name="{{ icon }}" class="text-fg-muted" />{% endif %}{{ title }}</span>
+      {% if meta %}<span class="font-medium text-fg-muted">{{ meta }}</span>{% endif %}
+    </span>
+    <input type="radio"{% if name %} name="{{ name }}"{% endif %} value="{{ value }}"{% if id %} id="{{ id }}"{% endif %}
+      class="peer mt-0.5 size-4 shrink-0 appearance-none rounded-full border border-fg/20 bg-surface checked:border-4 checked:border-accent focus-visible:outline-none"
+      {% if checked %}checked{% endif %} {% if disabled %}disabled{% endif %} {{ attrs }}>
+  </span>
+  {% if slot %}<div class="text-fg-muted">{{ slot }}</div>{% endif %}
+</label>

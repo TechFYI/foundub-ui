@@ -1,0 +1,65 @@
+{% comment %}
+@component timeline.timeline
+@group Recruitment
+@summary The activity timeline, on a white card: days of events, then the system noise folded behind one line: everything is logged, the screen shows what matters now. It owns its three states: empty says what will appear and offers the way forward, busy shows the row shapes, error says what failed, that nothing is lost, and retries in place. An htmx container that loads the timeline renders `<c-timeline.timeline state="busy" />` as its first content. Replaces `activitylogger/partials/_timeline*.html`.
+@prop state: empty | busy | error, empty for the list itself
+@prop empty_title: = "Nothing has happened here yet"
+@prop empty_body: = "As soon as candidates are matched, approached or reply, it appears here on its own."
+@prop error_body: = "Nothing is lost. Try again, or reload the page if it keeps failing."
+@prop retry_url: URL the Try again button reloads the timeline from (htmx, replaces this card)
+@prop folded_count: how many system events the `folded` slot holds
+@prop folded_label: replaces the fold's line, for a fold that holds something else than system events ("Show 12 older events")
+@prop class: layout only
+@slot default: the `<c-timeline.day>` blocks
+@slot folded: system events, `<c-timeline.item>` rows, hidden until opened
+@slot actions: buttons for the empty state, at most two, never a dead end
+@example With days and folded system events
+<c-timeline.timeline folded_count="2">
+  <c-timeline.day label="Today">
+    <c-timeline.item time="14:05" icon="send" tone="positive" fact="Approached Sanne de Wit" result="Reply received" href="#" by="person" by_name="Jane Doe" />
+    <c-timeline.item time="11:20" manual fact="Called Mohamed Bakkali" result="Call back Monday" by="person" by_name="Lisa Vermeulen" />
+  </c-timeline.day>
+  <c-timeline.day label="02-10-26">
+    <c-timeline.item time="09:12" icon="building-2" tone="client" fact="Client rejected Pieter Jansen" result="Salary too high" by="client" by_name="Ministerie van VWS" />
+  </c-timeline.day>
+  <c-slot name="folded">
+    <c-timeline.item time="08:00" icon="refresh-cw" fact="Profile refreshed" by="automatic" by_sub="Lead Finder" />
+    <c-timeline.item time="07:58" icon="map-pin" fact="Distance computed" result="21 km" by="automatic" by_sub="Geocoding" />
+  </c-slot>
+</c-timeline.timeline>
+@example Empty, with the way forward
+<c-timeline.timeline state="empty">
+  <c-slot name="actions">
+    <c-button variant="primary" href="#">Find candidates</c-button>
+    <c-button href="#">Log a contact moment</c-button>
+  </c-slot>
+</c-timeline.timeline>
+@example Busy
+<c-timeline.timeline state="busy" />
+@example Error, with retry
+<c-timeline.timeline state="error" retry_url="/activity-logs/timeline/?period=30" />
+{% endcomment %}
+{% load i18n %}<c-vars state="" empty_title="" empty_body="" error_body="" retry_url="" folded_count="" folded_label="" class="" folded="" actions="" />
+<div class="bg-surface rounded-xl ring-1 ring-border shadow-xs {{ class }}" data-timeline {% if state == 'busy' %}aria-busy="true"{% endif %} {{ attrs }}>
+  {% if state == 'empty' %}
+  {% trans "Nothing has happened here yet" as d_empty_title %}{% trans "As soon as candidates are matched, approached or reply, it appears here on its own." as d_empty_body %}{% firstof empty_title d_empty_title as t_title %}{% firstof empty_body d_empty_body as t_text %}
+  <c-state kind="empty" icon="history" compact :title="t_title" :text="t_text">
+    {% if actions %}<c-slot name="action">{{ actions }}</c-slot>{% endif %}
+  </c-state>
+  {% elif state == 'busy' %}
+  <c-skeleton shape="rows" count="4" class="px-4" label="{% trans 'Loading activity' %}" />
+  {% elif state == 'error' %}
+  {% trans "Activity could not be loaded" as d_error_title %}{% trans "Nothing is lost. Try again, or reload the page if it keeps failing." as d_error_body %}{% firstof error_body d_error_body as t_text %}
+  <c-state kind="error" compact :title="d_error_title" :text="t_text">
+    {% if retry_url %}<c-slot name="action"><c-button size="sm" icon="rotate-cw" hx-get="{{ retry_url }}" hx-target="closest [data-timeline]" hx-swap="outerHTML">{% trans "Try again" %}</c-button></c-slot>{% endif %}
+  </c-state>
+  {% else %}
+  {{ slot }}
+  {% if folded %}
+  <details class="border-t border-dashed border-border px-4 py-2">
+    <summary class="cursor-pointer font-semibold text-fg-muted hover:text-fg">{% if folded_label %}{{ folded_label }}{% else %}{% blocktrans count n=folded_count|add:0 %}{{ n }} system event hidden · Show{% plural %}{{ n }} system events hidden · Show{% endblocktrans %}{% endif %}</summary>
+    <ul class="mt-2 -mx-4 border-t border-border">{{ folded }}</ul>
+  </details>
+  {% endif %}
+  {% endif %}
+</div>

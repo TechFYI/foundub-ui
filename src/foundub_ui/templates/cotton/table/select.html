@@ -1,0 +1,29 @@
+{% comment %}
+@component table.select
+@group Lists and tables
+@summary The selection checkbox of a row, in its own narrow first column, and with `all` the select-all box in the header. Only inside a `c-table` with `selectable`: the boxes share its selection, select all ticks every enabled row and shows a minus when only some are ticked, and `c-table.bulk-bar` shows the count. The row box submits as `name=value` with the surrounding form, so a bulk action posts the ticked ids. Built on `c-form.checkbox`.
+@prop value: the row id that is submitted (required on a row)
+@prop name: the form field name = selected
+@prop label: accessible name, naming the row ("Select Sanne de Wit"); defaults to "Select row"
+@prop checked: true ticks it on load
+@prop disabled: true when this row cannot be part of a bulk action
+@prop all: true renders the header select-all box instead of a row box
+@prop class: layout only
+@example Row boxes and select all: one ticked, one disabled
+<c-table caption="Leads" selectable>
+  <c-slot name="head"><c-table.head><c-table.select all /><c-table.th>Lead</c-table.th></c-table.head></c-slot>
+  <c-table.row><c-table.select value="a" label="Select Mohamed Bakkali" checked /><c-table.cell>Mohamed Bakkali</c-table.cell></c-table.row>
+  <c-table.row><c-table.select value="b" label="Select Lisa Vermeulen" /><c-table.cell>Lisa Vermeulen</c-table.cell></c-table.row>
+  <c-table.row><c-table.select value="c" label="Select Tom Hendriks" disabled /><c-table.cell>Tom Hendriks <c-chip tone="danger">Blacklisted</c-chip></c-table.cell></c-table.row>
+</c-table>
+{% endcomment %}
+{% load i18n %}<c-vars value="" name="selected" label="" checked="" disabled="" all="" class="" />
+{% if all %}
+<th scope="col" class="w-12 h-10 border-b border-border bg-surface-muted py-2 pl-4 pr-0 align-middle {{ class }}" {{ attrs }}>
+  <c-form.checkbox aria-label="{% trans 'Select all rows' %}" x-bind:checked="all()" x-effect="$el.indeterminate = some()" @change="toggleAll($event.target.checked)" ::disabled="boxes().length === 0" />
+</th>
+{% else %}
+<td class="w-12 py-3 pl-4 pr-0 align-middle {{ class }}" data-no-row-click {{ attrs }}>
+  <c-form.checkbox :name="name" :value="value" :checked="checked" :disabled="disabled" data-row-select x-model="selected" aria-label="{% if label %}{{ label }}{% else %}{% trans 'Select row' %}{% endif %}" />
+</td>
+{% endif %}

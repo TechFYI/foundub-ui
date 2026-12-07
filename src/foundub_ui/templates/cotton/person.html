@@ -1,0 +1,45 @@
+{% comment %}
+@component person
+@group Recruitment
+@summary Who someone is, in one block: the avatar, the name in semibold and one meta line (title · company · place) in grey. The name is the link when there is one. Used in candidate rows, kanban cards, the BY column of the timeline and report headers, so a person looks the same everywhere. Inside a kanban card the name and the title wrap to two lines instead of cutting off at one.
+@prop name: full name (required)
+@prop title: job title
+@prop company: employer
+@prop place: city or region
+@prop href: link for the name (profile)
+@prop external: true opens `href` in a new tab, for a profile someone checks without leaving the screen they are on
+@prop dialog: id of a <dialog> the name opens instead of a page
+@prop photo, recruiter, initials, seed, label_color, availability, available_from, availability_text, availability_by, availability_at, open_to_work: passed to c-avatar
+@prop size: md | sm = md (sm is the small avatar for boards and the timeline)
+@prop class: layout only
+@slot default: chips after the name (ID, origin), at most two
+@example Candidate row
+<c-person name="Sanne de Wit" title="Frontend developer" company="Bol" place="Utrecht" href="#" availability="now" availability_by="Jane Doe" availability_at="03-10-26">
+  <c-chip tone="id">ID 4120</c-chip>
+</c-person>
+@example Lead Finder lead, open to work, no link
+<c-person name="Mohamed Bakkali" title="Data engineer" company="Coolblue" place="Rotterdam" open_to_work>
+  <c-chip on_panel>Added yourself</c-chip>
+</c-person>
+@example Small, name only
+<c-person name="Jane Doe" size="sm" />
+@example Small, opens the profile in a new tab
+<c-person name="Fleur Vermeer" size="sm" href="#" external />
+@example Missing data (no title, no company)
+<c-person name="Pieter Jansen" place="Amersfoort" availability="unknown" />
+{% endcomment %}
+<c-vars name="" title="" company="" place="" href="" external="" dialog="" photo="" recruiter="" initials="" seed="" label_color="" availability="" available_from="" availability_text="" availability_by="" availability_at="" open_to_work="" size="md" class="" />
+<div class="flex items-center min-w-0 in-data-kanban-card:items-start {% if size == 'sm' %}gap-2{% else %}gap-3{% endif %} {{ class }}" {{ attrs }}>
+  <c-avatar :name="name" :photo="photo" :recruiter="recruiter" :initials="initials" :seed="seed" :label_color="label_color" :size="size" :availability="availability" :available_from="available_from" :availability_text="availability_text" :availability_by="availability_by" :availability_at="availability_at" :open_to_work="open_to_work" />
+  <div class="min-w-0">
+    <div class="flex items-center gap-2 min-w-0 in-data-kanban-card:items-start">
+      {% if href %}<a href="{{ href }}"{% if external %} target="_blank" rel="noopener"{% endif %} class="font-semibold text-fg truncate in-data-kanban-card:line-clamp-2 in-data-kanban-card:whitespace-normal hover:underline">{{ name }}</a>
+      {% elif dialog %}<button type="button" data-dialog-open="{{ dialog }}" class="font-semibold text-fg truncate in-data-kanban-card:line-clamp-2 in-data-kanban-card:whitespace-normal hover:underline cursor-pointer text-left">{{ name }}</button>
+      {% else %}<span class="font-semibold text-fg truncate in-data-kanban-card:line-clamp-2 in-data-kanban-card:whitespace-normal">{{ name }}</span>{% endif %}
+      {{ slot }}
+    </div>
+    {% if title or company or place %}
+    <div class="text-fg-muted truncate in-data-kanban-card:line-clamp-2 in-data-kanban-card:whitespace-normal">{% if title %}{{ title }}{% endif %}{% if title and company %} · {% endif %}{% if company %}{{ company }}{% endif %}{% if place %}{% if title or company %} · {% endif %}{{ place }}{% endif %}</div>
+    {% endif %}
+  </div>
+</div>

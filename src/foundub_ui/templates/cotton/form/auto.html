@@ -1,0 +1,150 @@
+{% comment %}
+@component form.auto
+@group Forms
+@summary A Django form field, rendered completely: label, the right control for its widget, help and errors. `<c-form.auto :field="form.email" />` replaces `{{ field }}`, `{{ field|add_class:"form-control" }}` and `{% render_field %}` (django-widget-tweaks). It keeps the name, id, value, required, disabled, choices, initial, errors, help text and the widget's own attrs (placeholder, min, max, maxlength, accept). Widgets: TextInput, EmailInput, NumberInput, URLInput, PasswordInput (and any Input with its own input_type), Textarea, Select, SelectMultiple, CheckboxInput, RadioSelect, CheckboxSelectMultiple, DateInput, DateTimeInput, TimeInput, FileInput, ClearableFileInput, HiddenInput. Without `field`, the raw props below draw the same thing. Put form-wide errors above the fields with c-form.errors.
+@prop field: a Django BoundField (form.email)
+@prop widget: without `field`: text | email | number | url | password | tel | textarea | select | selectmultiple | checkbox | radioselect | checkboxselectmultiple | date | datetime | time | file | clearablefile | hidden = text
+@prop name: without `field`: the field name
+@prop id: without `field`: element id = the name
+@prop label: label text; with `field` it overrides field.label
+@prop value: without `field`: the value (a list for selectmultiple)
+@prop options: without `field`: list of (value, label) pairs for the choice widgets
+@prop placeholder: placeholder, or the empty option of a select = "Select"
+@prop help: without `field`: one line of help
+@prop error: without `field`: the error message
+@prop required: without `field`: true marks it required
+@prop disabled: without `field`: true blocks it
+@prop size: md | sm = md, for the single-line controls
+@prop class: layout only, on the field wrapper
+@example Text, email, number, password
+<div class="grid gap-4 max-w-md">
+  <c-form.auto name="ex_a_name" label="Full name" required value="Anna de Vries" />
+  <c-form.auto widget="email" name="ex_a_email" label="Email" help="Used for interview invites" />
+  <c-form.auto widget="number" name="ex_a_hours" label="Hours per week" value="32" />
+  <c-form.auto widget="password" name="ex_a_pw" label="Password" />
+</div>
+@example Choices
+<div class="grid gap-4 max-w-md">
+  <c-form.auto widget="select" name="ex_a_client" label="Client" placeholder="Select client" :options="[('1', 'Acme'), ('2', 'Northwind')]" />
+  <c-form.auto widget="selectmultiple" name="ex_a_skills" label="Skills" :options="[('py', 'Python'), ('dj', 'Django')]" :value="['py']" />
+  <c-form.auto widget="radioselect" name="ex_a_contract" label="Contract" value="perm" :options="[('perm', 'Permanent'), ('temp', 'Temporary')]" />
+  <c-form.auto widget="checkboxselectmultiple" name="ex_a_days" label="Days" :options="[('mon', 'Monday'), ('tue', 'Tuesday')]" />
+  <c-form.auto widget="checkbox" name="ex_a_open" label="Open to work" value="True" />
+</div>
+@example Text area, date, file
+<div class="grid gap-4 max-w-lg">
+  <c-form.auto widget="textarea" name="ex_a_note" label="Note" />
+  <c-form.auto widget="date" name="ex_a_start" label="Start date" value="2026-11-01" />
+  <c-form.auto widget="file" name="ex_a_cv" label="CV" help="PDF or DOCX · max 10 MB" />
+</div>
+@example Errors and disabled
+<div class="grid gap-4 max-w-md">
+  <c-form.auto widget="email" name="ex_a_bad" label="Email" value="anna@" required error="This is not an email address. Enter one like name@company.nl." />
+  <c-form.auto widget="select" name="ex_a_owner" label="Recruiter" required error="Choose who owns this vacancy." :options="[('1', 'John')]" />
+  <c-form.auto name="ex_a_off" label="Source" value="LinkedIn" disabled />
+</div>
+{% endcomment %}
+{% load i18n %}
+<c-vars field="" widget="text" name="" id="" label="" value="" options="" placeholder="" help="" error="" required="" disabled="" size="md" class="" />
+{% if field %}
+  {% firstof field.widget_type as kind %}{% firstof label field.label as f_label %}{% firstof field.help_text as f_help %}{% firstof field.errors|join:" " as f_error %}{% firstof field.auto_id field.html_name as fid %}{% firstof field.html_name as f_name %}
+  {% if field.field.required %}{% firstof "1" as f_required %}{% endif %}{% if field.field.disabled %}{% firstof "1" as f_disabled %}{% endif %}
+  {% firstof field.field.widget.attrs.placeholder placeholder as f_placeholder %}
+{% else %}
+  {% firstof widget as kind %}{% firstof label as f_label %}{% firstof help as f_help %}{% firstof error as f_error %}{% firstof id name as fid %}{% firstof name as f_name %}
+  {% firstof required as f_required %}{% firstof disabled as f_disabled %}{% firstof placeholder as f_placeholder %}
+{% endif %}
+{% if f_error %}{% firstof fid|add:"-error" as describedby %}{% elif f_help %}{% firstof fid|add:"-help" as describedby %}{% endif %}
+{% trans "Select" as select_label %}
+
+{% if kind == 'hidden' %}
+  {% if field %}{{ field }}{% else %}<input type="hidden" name="{{ f_name }}" value="{{ value }}">{% endif %}
+
+{% elif kind == 'checkbox' %}
+  <c-form.field :for="fid" :help="f_help" :error="f_error" :class="class">
+    {% if field %}
+    <c-form.checkbox :attrs="field.subwidgets.0.data.attrs" :name="f_name" :id="fid" :label="f_label" :checked="field.value" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% else %}
+    <c-form.checkbox :name="f_name" :id="fid" :label="f_label" :checked="value" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% endif %}
+  </c-form.field>
+
+{% elif kind == 'radioselect' or kind == 'checkboxselectmultiple' %}
+  <c-form.field :label="f_label" group :help="f_help" :error="f_error" :required="f_required" :class="class">
+    <div class="flex flex-col gap-2">
+      {% if field %}
+        {% for w in field.subwidgets %}
+          {% if kind == 'radioselect' %}<c-form.radio :name="w.data.name" :value="w.data.value" :id="w.id_for_label" :label="w.choice_label" :checked="w.data.selected" :invalid="f_error" :required="f_required" :disabled="f_disabled" />
+          {% else %}<c-form.checkbox :name="w.data.name" :value="w.data.value" :id="w.id_for_label" :label="w.choice_label" :checked="w.data.selected" :invalid="f_error" :disabled="f_disabled" />{% endif %}
+        {% endfor %}
+      {% else %}
+        {% for opt in options %}
+          {% if kind == 'radioselect' %}{% if opt.0|stringformat:'s' == value|stringformat:'s' %}<c-form.radio :name="f_name" :value="opt.0" :label="opt.1" checked :invalid="f_error" :required="f_required" :disabled="f_disabled" />{% else %}<c-form.radio :name="f_name" :value="opt.0" :label="opt.1" :invalid="f_error" :required="f_required" :disabled="f_disabled" />{% endif %}
+          {% elif opt.0 in value %}<c-form.checkbox :name="f_name" :value="opt.0" :label="opt.1" checked :invalid="f_error" :disabled="f_disabled" />
+          {% else %}<c-form.checkbox :name="f_name" :value="opt.0" :label="opt.1" :invalid="f_error" :disabled="f_disabled" />{% endif %}
+        {% endfor %}
+      {% endif %}
+    </div>
+  </c-form.field>
+
+{% elif kind == 'select' %}
+  <c-form.field :label="f_label" :for="fid" :help="f_help" :error="f_error" :required="f_required" :class="class">
+    {% if field %}
+    <c-form.select :attrs="field.field.widget.attrs" :name="f_name" :id="fid" :size="size" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled">
+      {% for w in field.subwidgets %}<option value="{{ w.data.value|default_if_none:'' }}"{% if w.data.selected %} selected{% endif %}>{% if w.data.value == '' or w.data.value is None %}{% firstof f_placeholder select_label %}{% else %}{{ w.choice_label }}{% endif %}</option>{% endfor %}
+    </c-form.select>
+    {% else %}
+    <c-form.select :name="f_name" :id="fid" :value="value" :options="options" placeholder="{% firstof f_placeholder select_label %}" :size="size" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% endif %}
+  </c-form.field>
+
+{% elif kind == 'selectmultiple' %}
+  <c-form.field :label="f_label" :for="fid" :help="f_help" :error="f_error" :required="f_required" :class="class">
+    {% if field %}
+    <c-form.tags :name="f_name" :id="fid" :placeholder="f_placeholder" :invalid="f_error" :describedby="describedby" :disabled="f_disabled">
+      {% for w in field.subwidgets %}<option value="{{ w.data.value }}"{% if w.data.selected %} selected{% endif %}>{{ w.choice_label }}</option>{% endfor %}
+    </c-form.tags>
+    {% else %}
+    <c-form.tags :name="f_name" :id="fid" :value="value" :options="options" :placeholder="f_placeholder" :invalid="f_error" :describedby="describedby" :disabled="f_disabled" />
+    {% endif %}
+  </c-form.field>
+
+{% elif kind == 'textarea' %}
+  <c-form.field :label="f_label" :for="fid" :help="f_help" :error="f_error" :required="f_required" :class="class">
+    {% if field %}
+    <c-form.textarea :attrs="field.subwidgets.0.data.attrs" :name="f_name" :id="fid" :value="field.value" :placeholder="f_placeholder" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% else %}
+    <c-form.textarea :name="f_name" :id="fid" :value="value" :placeholder="f_placeholder" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% endif %}
+  </c-form.field>
+
+{% elif kind == 'date' or kind == 'datetime' or kind == 'time' %}
+  {% if not field %}{% firstof value as f_value %}{% elif not field.value.isoformat %}{% firstof field.value as f_value %}{% elif kind == 'date' %}{% firstof field.value|date:"Y-m-d" as f_value %}{% elif kind == 'datetime' %}{% firstof field.value|date:"Y-m-d\TH:i" as f_value %}{% else %}{% firstof field.value|time:"H:i" as f_value %}{% endif %}
+  <c-form.field :label="f_label" :for="fid" :help="f_help" :error="f_error" :required="f_required" :class="class">
+    {% if field %}
+    <c-form.date :attrs="field.field.widget.attrs" type="{% if kind == 'datetime' %}datetime-local{% else %}{{ kind }}{% endif %}" :name="f_name" :id="fid" :value="f_value" :size="size" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% else %}
+    <c-form.date type="{% if kind == 'datetime' %}datetime-local{% else %}{{ kind }}{% endif %}" :name="f_name" :id="fid" :value="f_value" :size="size" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% endif %}
+  </c-form.field>
+
+{% elif kind == 'file' or kind == 'clearablefile' %}
+  <c-form.field :label="f_label" :for="fid" :error="f_error" :required="f_required" :class="class">
+    {% if field %}
+      {% if kind == 'clearablefile' and field.value and not f_required %}{% firstof f_name|add:"-clear" as clear_name %}{% endif %}
+      {% if field.value %}{% firstof field.value.name as current %}{% firstof field.value.url as current_url %}{% endif %}
+    <c-form.dropzone :name="f_name" :id="fid" :accept="field.field.widget.attrs.accept" :accepted="f_help" :multiple="field.field.widget.allow_multiple_selected" :current="current" :current_url="current_url" :clear_name="clear_name" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% else %}
+    <c-form.dropzone :name="f_name" :id="fid" :accepted="f_help" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% endif %}
+  </c-form.field>
+
+{% else %}
+  <c-form.field :label="f_label" :for="fid" :help="f_help" :error="f_error" :required="f_required" :class="class">
+    {% if field %}
+    <c-form.input :attrs="field.subwidgets.0.data.attrs" type="{% firstof field.field.widget.input_type kind %}" :name="f_name" :id="fid" :value="field.subwidgets.0.data.value" :placeholder="f_placeholder" :size="size" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% else %}
+    <c-form.input :type="kind" :name="f_name" :id="fid" :value="value" :placeholder="f_placeholder" :size="size" :invalid="f_error" :describedby="describedby" :required="f_required" :disabled="f_disabled" />
+    {% endif %}
+  </c-form.field>
+{% endif %}

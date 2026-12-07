@@ -1,0 +1,47 @@
+{% comment %}
+@component toasts
+@group Feedback
+@summary The one place transient feedback appears, bottom right. Already in every layout: never place it yourself. Django messages render here on page load; scripts call `uiToast(text, tone)`, or `uiToast(text, tone, {label, href})` for a toast with one link under its text (the ticket a report created); an htmx response sends the `HX-Trigger` header `{"ui:toast": {"text": "Saved", "tone": "positive"}}`, with an optional `action` of the same shape. A script may give the action `run` (a function) instead of `href`: the button then runs it and closes the toast, for Undo on the moment a reminder is ticked off (FB-DB-02e). Errors stay until closed and say what the user can do; on a page with the report dialog (layouts/app.html) every error toast also offers Report it, which opens that dialog with the failed request already in it. It is a manual popover in the top layer, raised again on every toast, so a toast shows above an open `<c-dialog>` and stays clickable (it used to sit under the modal; 18 Nov 2026). Motion: `data-motion="toasts"`: each toast slides in from the right, slides out when it is dropped, and the others close up.
+@prop (none)
+@example Trigger one
+<c-button onclick="uiToast('Vacancy saved', 'positive')">Show a toast</c-button>
+@example Above an open dialog
+<c-button data-dialog-open="sg-toast-dialog">Open a dialog</c-button>
+<c-dialog id="sg-toast-dialog" title="A dialog">
+  <p>A toast fired from here shows above this dialog.</p>
+  <c-slot name="footer"><c-button onclick="uiToast('This could not be saved. Try again in a moment.', 'danger')">Error toast</c-button></c-slot>
+</c-dialog>
+@example With a link, and an error
+<div class="flex gap-tight">
+  <c-button onclick="uiToast('Report sent · ST-20261009-AB12CD', 'positive', {label: 'Open the ticket', href: '#'})">Toast with a link</c-button>
+  <c-button onclick="uiToast('Saving the vacancy failed. Try again in a moment.', 'danger')">Error toast</c-button>
+</div>
+@example With Undo
+<c-button onclick="uiToast('Done · Call John back', 'neutral', {label: 'Undo', run: function () { uiToast('Back on the list', 'neutral') }})">Toast with Undo</c-button>
+{% endcomment %}{% load i18n %}
+<div popover="manual" x-data="{ items: [], raise() { const r = this.$root; if (r.matches(':popover-open')) r.hidePopover(); r.showPopover() }, push(t) { const id = Date.now() + Math.random(); this.items.push({ id, ...t }); this.raise(); if (t.tone !== 'danger') setTimeout(() => this.drop(id), t.action ? 10000 : 5000) }, drop(id) { const el = [...this.$root.querySelectorAll('[data-toast-id]')].find(e => e.dataset.toastId == id), go = () => { this.items = this.items.filter(i => i.id !== id); if (!this.items.length && this.$root.matches(':popover-open')) this.$root.hidePopover() }; window.uiMotion ? uiMotion.leave(el, go) : go() } }"
+     x-init="{% for m in messages %}push({ text: '{{ m.message|escapejs }}', tone: '{% if m.level_tag == 'error' %}danger{% elif m.level_tag == 'success' %}positive{% elif m.level_tag == 'warning' %}waiting{% else %}neutral{% endif %}' });{% endfor %}"
+     @ui-toast.window="push($event.detail)"
+     class="fixed inset-auto bottom-6 right-6 z-50 m-0 flex flex-col gap-2 overflow-visible border-0 bg-transparent p-0" data-motion="toasts" role="status" aria-live="polite">
+  <template x-for="t in items" :key="t.id">
+    <div class="flex items-start gap-3 rounded-xl bg-surface ring-1 shadow-lg px-4 py-3 max-w-sm" :data-toast-id="t.id"
+         :class="t.tone === 'danger' ? 'ring-danger/20' : 'ring-border'">
+      <span class="mt-1.5 size-2 rounded-full shrink-0"
+            :class="{ 'bg-done': t.tone === 'positive', 'bg-danger': t.tone === 'danger', 'bg-waiting': t.tone === 'waiting', 'bg-neutral': !['positive','danger','waiting'].includes(t.tone) }"></span>
+      <span class="flex flex-1 flex-col gap-2">
+        <span x-text="t.text"></span>
+        <template x-if="(t.action && t.action.label) || (t.tone === 'danger' && window.uiReport)">
+          <span class="flex flex-wrap gap-2">
+            <template x-if="t.action && t.action.label">
+              <c-button size="sm" x-on:click="if (typeof t.action.run === 'function') { t.action.run(); drop(t.id) } else { window.location.assign(t.action.href) }"><span x-text="t.action.label"></span></c-button>
+            </template>
+            <template x-if="!(t.action && t.action.label) && t.tone === 'danger' && window.uiReport">
+              <c-button size="sm" icon="triangle-alert" x-on:click="drop(t.id); window.uiReport.open({ fromToast: t.text })">{% trans "Report it" %}</c-button>
+            </template>
+          </span>
+        </template>
+      </span>
+      <button type="button" class="-m-1 flex cursor-pointer rounded-md p-1 text-fg-subtle transition-colors hover:bg-hover hover:text-fg-muted" @click="drop(t.id)" aria-label="{% trans 'Close' %}"><c-icon name="x" /></button>
+    </div>
+  </template>
+</div>

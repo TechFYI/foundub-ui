@@ -1,0 +1,54 @@
+{% comment %}
+@component form.textarea
+@group Forms
+@summary Multi-line text. Same border, radius, type and states as c-form.input. With `grow` it starts at `rows` and grows with its content instead of scrolling.
+@prop name: the form field name
+@prop id: element id
+@prop value: current text
+@prop placeholder: an example of the text, never an instruction
+@prop rows: starting height in lines = 3
+@prop grow: true grows the box with its content; inside a closed dialog or hidden tab it keeps its `rows` height and measures again when it gets focus
+@prop invalid: true paints the error state
+@prop describedby: ids of the help and error text
+@prop disabled: true blocks input
+@prop readonly: true shows the text without letting it change
+@prop required: true marks it required
+@prop mono: true sets the text in a monospace face, for code, prompt templates and JSON
+@prop max: the most characters the text may have (a LinkedIn invitation note: 300). Shows "n / max" under the box, right-aligned; over it the count and the box turn invalid and the box dispatches `textarea-limit` ({over: true|false}) so the page can turn its submit off with the reason. Typing past it is allowed: the text is the user's. Decided by Rene, 18 Nov 2026 (#1844)
+@prop class: layout only
+@slot (none) other attributes (hx-*, x-model, maxlength) pass to the <textarea>
+@example Default and auto-grow
+<div class="grid gap-3 max-w-lg">
+  <c-form.textarea name="ex_note" placeholder="Called on Monday, prefers hybrid work" />
+  <c-form.textarea name="ex_motivation" grow rows="2" value="Type here and the box grows with the text instead of scrolling." />
+</div>
+@example Error, disabled, read-only
+<div class="grid gap-3 max-w-lg">
+  <c-form.textarea name="ex_bad" value="Too short" invalid />
+  <c-form.textarea name="ex_off" value="Written by the client, cannot be edited here." disabled />
+  <c-form.textarea name="ex_ro" value="Imported from the vacancy text." readonly />
+</div>
+@example Monospace, for a prompt template or JSON
+<div class="grid gap-3 max-w-lg">
+  <c-form.textarea name="ex_schema" mono rows="4" value='{"type": "object", "properties": {"score": {"type": "integer"}}}' />
+</div>
+@example With a maximum and its counter
+<div class="grid max-w-md gap-3">
+  <c-form.textarea name="ex_note" rows="3" max="300" value="Hi Anna, I am looking for a planner in Utrecht and your profile came up. Happy to connect." />
+  <c-form.textarea name="ex_note_over" rows="2" max="40" value="This note is longer than the forty characters it may have." />
+</div>
+{% endcomment %}
+<c-vars name="" id="" value="" placeholder="" rows="3" grow="" invalid="" describedby="" disabled="" readonly="" required="" mono="" max="" class="" />
+{% if max %}<div class="flex flex-col gap-1" x-data="{ n: {{ value|default_if_none:''|length }}, max: {{ max }}, get over() { return this.n > this.max } }"
+  x-init="$watch('over', v => $el.querySelector('textarea').dispatchEvent(new CustomEvent('textarea-limit', { bubbles: true, detail: { over: v } })))"
+  x-on:input="n = $event.target.value.length">{% endif %}
+<textarea{% if name %} name="{{ name }}"{% endif %}{% if id %} id="{{ id }}"{% endif %} rows="{{ rows }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+  class="block w-full min-w-0 rounded-lg border-0 bg-surface px-3 py-2 text-sm/6 text-fg shadow-xs ring-1 ring-inset placeholder:text-fg-subtle transition-shadow focus:outline-3 focus:outline-offset-0
+    {% if grow %}resize-none overflow-hidden{% else %}resize-y{% endif %}{% if mono %} font-mono{% endif %}
+    {% if invalid %}ring-danger/60 focus:ring-danger focus:outline-danger/15{% elif max %}aria-invalid:ring-danger/60 aria-invalid:focus:ring-danger aria-invalid:focus:outline-danger/15 ring-border-strong hover:ring-border-strong focus:ring-focus focus:outline-focus/20{% else %}ring-border-strong hover:ring-border-strong focus:ring-focus focus:outline-focus/20{% endif %}
+    disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted disabled:shadow-none disabled:ring-border read-only:bg-surface-muted read-only:shadow-none {{ class }}"
+  {% if grow %}x-data="{ fit() { if (!$el.offsetParent) { $el.style.height = ''; return } $el.style.height = 'auto'; $el.style.height = ($el.scrollHeight + $el.offsetHeight - $el.clientHeight) + 'px' } }" x-init="$nextTick(() => fit())" @input="fit()" @focus="fit()"{% endif %}
+  {% if invalid %}aria-invalid="true"{% elif max %}x-bind:aria-invalid="over ? 'true' : null"{% endif %}{% if describedby %} aria-describedby="{{ describedby }}"{% endif %}
+  {% if disabled %}disabled{% endif %} {% if readonly %}readonly{% endif %} {% if required %}required{% endif %}
+  {{ attrs }}>{{ value|default_if_none:'' }}</textarea>
+{% if max %}<p class="text-right text-caption tabular-nums" x-bind:class="over ? 'text-danger' : 'text-fg-muted'" aria-live="polite"><span x-text="n">{{ value|default_if_none:''|length }}</span> / {{ max }}</p></div>{% endif %}

@@ -1,0 +1,97 @@
+{% comment %}
+@component list.row
+@group Lists and tables
+@summary One card row of a `c-list`: white, rounded, a hairline ring. Left to right: `start` (a rank or a checkbox), the `leading` identity (a `c-person`, or `title` with a `meta` line under it), the `signal` column (a score), the flexible middle (the default slot: why this row matters, in one or two lines), the `trailing` column (who knows them, a status chip) and the `actions` column, right aligned. Every column except the middle has a fixed width, the same in every row and in the `head` row, so nothing jogs from row to row. With `href` the whole card is one link (the title, or an invisible link over the card when the identity is a `c-person`); buttons, menus, scores and checkboxes in the row stay clickable on their own. On a narrow screen the columns stack.
+@prop title: the main line, semibold; or use the `leading` slot for a person
+@prop meta: the line under the title, zinc-600 (role · company · place)
+@prop href: the page the row opens
+@prop head: true renders the column header row instead of a card (from md up). Give it the same slots as the rows so the columns line up, the labels in them; a slot with a single space keeps a column without a label
+@prop selected: true marks the row as selected (a primary ring)
+@prop tone: default | attention | muted = default (attention is amber tinted, for a row that needs action; muted fades a row marked not relevant)
+@prop leading_width: width of the identity column from md up = md:w-80
+@prop signal_width: width of the signal column = md:w-20
+@prop trailing_width: width of the trailing column = md:w-32
+@prop actions_width: width of the actions column = md:w-64
+@prop class: layout only
+@slot start: a rank number or a `c-form.checkbox`
+@slot leading: the identity, usually a `c-person`; replaces `title` and `meta`
+@slot signal: the fixed column after the identity, usually a `c-score`
+@slot default: the flexible middle: the explanation, one or two lines
+@slot trailing: the fixed column before the actions: chips, an avatar stack
+@slot actions: small buttons and a `c-menu`, right aligned
+@example Candidate rows with a header
+<c-list label="Candidates">
+  <c-slot name="head">
+    <c-list.row head>
+      <c-slot name="start">#</c-slot>
+      <c-slot name="leading">Candidate</c-slot>
+      <c-slot name="signal">Score</c-slot>
+      Why
+      <c-slot name="trailing">Status</c-slot>
+      <c-slot name="actions"> </c-slot>
+    </c-list.row>
+  </c-slot>
+  <c-list.row href="#">
+    <c-slot name="start">1</c-slot>
+    <c-slot name="leading"><c-person name="Sanne de Wit" title="Frontend developer" company="Bol" place="Utrecht" availability="now" href="#" /></c-slot>
+    <c-slot name="signal"><c-score score="86" href="#" /></c-slot>
+    Six years of React in e-commerce, led the checkout rebuild.
+    <c-slot name="trailing"><c-chip tone="positive">Shortlisted</c-chip></c-slot>
+    <c-slot name="actions"><c-button size="sm" href="#">Match report</c-button><c-menu id="sg-lrow-m1" size="sm" label="Actions for Sanne de Wit"><c-menu.item icon="send">Approach</c-menu.item></c-menu></c-slot>
+  </c-list.row>
+  <c-list.row href="#">
+    <c-slot name="start">2</c-slot>
+    <c-slot name="leading"><c-person name="Pieter Jansen" title="Planner" place="Amersfoort" availability="unknown" /></c-slot>
+    <c-slot name="signal"><c-score score="64" href="#" /></c-slot>
+    Plans for a single warehouse; the vacancy asks for three.
+    <c-slot name="trailing"><c-chip tone="waiting">Awaiting reply</c-chip></c-slot>
+    <c-slot name="actions"><c-button size="sm" variant="ai" icon="sparkles">Generate report</c-button><c-menu id="sg-lrow-m2" size="sm" label="Actions for Pieter Jansen"><c-menu.item icon="send">Approach</c-menu.item></c-menu></c-slot>
+  </c-list.row>
+</c-list>
+@example Title and meta, no person; selected, attention, muted
+<c-list label="Vacancies">
+  <c-list.row title="Senior planner" meta="Bol · Utrecht" href="#" selected>
+    <c-slot name="start"><c-form.checkbox name="sg_v" value="1" checked aria-label="Select Senior planner" /></c-slot>
+    12 candidates, 3 shortlisted.
+  </c-list.row>
+  <c-list.row title="Data engineer" meta="Coolblue · Rotterdam" href="#" tone="attention">
+    <c-slot name="start"><c-form.checkbox name="sg_v" value="2" aria-label="Select Data engineer" /></c-slot>
+    No new candidates in 14 days.
+    <c-slot name="trailing"><c-chip tone="waiting">Needs attention</c-chip></c-slot>
+  </c-list.row>
+  <c-list.row title="Office manager" meta="ING · Amsterdam" href="#" tone="muted">
+    <c-slot name="start"><c-form.checkbox name="sg_v" value="3" aria-label="Select Office manager" /></c-slot>
+    Closed by the client.
+    <c-slot name="trailing"><c-chip>Not relevant</c-chip></c-slot>
+  </c-list.row>
+</c-list>
+{% endcomment %}
+<c-vars title="" meta="" href="" head="" selected="" tone="default" leading_width="md:w-80" signal_width="md:w-20" trailing_width="md:w-32" actions_width="md:w-64" class="" start="" leading="" signal="" trailing="" actions="" />
+{% if head %}
+<div class="hidden items-center gap-4 px-card text-label text-fg-muted md:flex {{ class }}" aria-hidden="true" {{ attrs }}>
+  {% if start %}<div class="w-6 shrink-0">{{ start }}</div>{% endif %}
+  <div class="{{ leading_width }} shrink-0">{{ leading }}{{ title }}</div>
+  {% if signal %}<div class="{{ signal_width }} shrink-0">{{ signal }}</div>{% endif %}
+  <div class="min-w-0 flex-1">{{ slot }}</div>
+  {% if trailing %}<div class="{{ trailing_width }} shrink-0">{{ trailing }}</div>{% endif %}
+  {% if actions %}<div class="{{ actions_width }} shrink-0 text-right">{{ actions }}</div>{% endif %}
+</div>
+{% else %}
+<li class="relative flex flex-col gap-3 rounded-xl px-card py-4 shadow-xs ring-1 md:flex-row md:items-center md:gap-4
+  {% if selected %}bg-surface ring-2 ring-accent{% elif tone == 'attention' %}bg-waiting-soft ring-waiting/20{% else %}bg-surface ring-border{% endif %}
+  {% if href %}transition hover:-translate-y-px hover:bg-surface-muted hover:shadow-sm active:translate-y-0{% endif %} {% if tone == 'muted' %}opacity-60{% endif %} {{ class }}" {% if selected %}aria-current="true"{% endif %} {{ attrs }}>
+  {% if start %}<div class="relative z-10 flex w-6 shrink-0 items-center font-semibold text-fg-subtle">{{ start }}</div>{% endif %}
+  <div class="{{ leading_width }} min-w-0 shrink-0">
+    {% if leading %}{{ leading }}{% if href %}<a href="{{ href }}" class="absolute inset-0 rounded-xl" tabindex="-1" aria-hidden="true"></a>{% endif %}
+    {% else %}
+      {% if href %}<a href="{{ href }}" class="block truncate font-semibold text-fg after:absolute after:inset-0 after:rounded-xl hover:text-primary">{{ title }}</a>
+      {% else %}<div class="truncate font-semibold text-fg">{{ title }}</div>{% endif %}
+      {% if meta %}<div class="truncate text-fg-muted">{{ meta }}</div>{% endif %}
+    {% endif %}
+  </div>
+  {% if signal %}<div class="pointer-events-none relative z-10 flex {{ signal_width }} shrink-0 items-center *:pointer-events-auto">{{ signal }}</div>{% endif %}
+  <div class="min-w-0 flex-1 text-fg-muted">{{ slot }}</div>
+  {% if trailing %}<div class="pointer-events-none relative z-10 flex {{ trailing_width }} shrink-0 flex-wrap items-center gap-tight *:pointer-events-auto">{{ trailing }}</div>{% endif %}
+  {% if actions %}<div class="pointer-events-none relative z-10 flex {{ actions_width }} shrink-0 items-center gap-tight *:pointer-events-auto md:justify-end">{{ actions }}</div>{% endif %}
+</li>
+{% endif %}

@@ -1,0 +1,104 @@
+{% comment %}
+@component form.multiselect
+@group Forms
+@summary Several values from a fixed list, for a filter: a field like c-form.select that says what is chosen ("Healthcare", or the many text and how many), and opens a list in the top layer (never clipped by a card's `overflow`) with a search field, optional group headers, and per row a box, the name and a count in its own right-aligned column. It submits like checkboxes (one value per name), so a GET filter form reads it as a list. Esc and a click outside close it; Clear unticks everything, Done closes. Use c-form.tags where values are typed or shown as chips, c-form.select for one value. Approved for the jobs filters on 14 October 2026.
+@prop name: the form field name, one value per ticked row
+@prop id: id of the field button = the name
+@prop groups: list of {title, muted, items: [{value, label, count, checked, tone}]}; a group without a title has no header, a muted group reads grey (values kept for history); an item with a `tone` (a c-chip tone) shows its label as that chip, for values that carry a colour of their own (a lead tag)
+@prop placeholder: shown while nothing is chosen, e.g. "Any industry"
+@prop many: shown when more than one is chosen, e.g. "Several industries"; the count shows beside it
+@prop size: md | sm = md (sm beside the other sm controls of a filter bar)
+@prop describedby: ids of the help and error text
+@prop class: layout only
+@example A filter with groups and counts
+<div class="max-w-xs">
+  <c-form.multiselect name="ex_segment" placeholder="Any segment" many="Several segments" :groups="[{'title': 'IT & Software', 'items': [{'value': '1', 'label': 'Software Development', 'count': 5, 'checked': True}, {'value': '2', 'label': 'Data & AI', 'count': 4}]}, {'title': 'Healthcare', 'items': [{'value': '3', 'label': 'Nursing', 'count': 41, 'checked': True}, {'value': '4', 'label': 'Care & Assistance', 'count': 49}]}]" />
+</div>
+@example Nothing chosen, a muted group
+<div class="max-w-xs">
+  <c-form.multiselect name="ex_industry" placeholder="Any industry" many="Several industries" :groups="[{'title': '', 'items': [{'value': '1', 'label': 'Healthcare', 'count': 106}, {'value': '2', 'label': 'Government & Public Sector', 'count': 5}]}, {'title': 'Not on the list', 'muted': True, 'items': [{'value': '9', 'label': 'Onderwijs', 'count': 1}]}]" />
+</div>
+@example Values with a colour of their own (lead tags)
+<div class="max-w-xs">
+  <c-form.multiselect name="ex_ltag" placeholder="Any tag" many="Several tags" :groups="[{'title': '', 'items': [{'value': 'none', 'label': 'Without tags'}]}, {'title': 'Your tags', 'items': [{'value': '1', 'label': 'Potential', 'tone': 'positive', 'checked': True}, {'value': '2', 'label': 'No interest', 'tone': 'waiting'}, {'value': '3', 'label': 'Spoke to them'}]}]" />
+</div>
+{% endcomment %}
+{% load i18n %}{% trans "Search" as search_label %}{% trans "No matches" as nomatch_label %}{% trans "Clear" as clear_label %}{% trans "Done" as done_label %}{% trans "None chosen" as none_label %}{% trans "{n} chosen" as chosen_label %}
+<c-vars name="" id="" groups="" placeholder="" many="" size="md" describedby="" class="" />
+{% with fid=id|default:name %}
+<div class="relative min-w-0 {{ class }}" data-ui-multiselect
+     x-data="{
+       open: false, q: '', chosen: [],
+       init() { this.read(); },
+       boxes() { return Array.from(this.$refs.list.querySelectorAll('input[type=checkbox]')); },
+       read() { this.chosen = this.boxes().filter(b => b.checked).map(b => b.dataset.label); },
+       get summary() { return this.chosen.length === 1 ? this.chosen[0] : (this.chosen.length ? '{{ many|escapejs }}' : ''); },
+       get chosenText() { return this.chosen.length ? '{{ chosen_label|escapejs }}'.replace('{n}', this.chosen.length) : '{{ none_label|escapejs }}'; },
+       shows(label) { const q = this.q.trim().toLowerCase(); return !q || label.toLowerCase().includes(q); },
+       show() {
+         if (this.open) return;
+         this.open = true; this.q = '';
+         this.$refs.list.showPopover();
+         this.$nextTick(() => { this.place(); this.$refs.search.focus(); });
+       },
+       hide(refocus) {
+         if (!this.open) return;
+         this.open = false;
+         if (this.$refs.list.matches(':popover-open')) this.$refs.list.hidePopover();
+         if (refocus) this.$refs.field.focus();
+       },
+       clear() { this.boxes().forEach(b => { b.checked = false; }); this.read(); },
+       place() {
+         const list = this.$refs.list;
+         if (!this.open || !list.matches(':popover-open')) return;
+         const r = this.$refs.field.getBoundingClientRect(), gap = 4, edge = 8;
+         list.style.setProperty('--ms-w', r.width + 'px');
+         const w = list.offsetWidth, h = list.offsetHeight;
+         let top = r.bottom + gap;
+         if (top + h > innerHeight - edge && r.top - gap - h > edge) top = r.top - gap - h;
+         list.style.left = Math.max(edge, Math.min(r.left, innerWidth - w - edge)) + 'px';
+         list.style.top = top + 'px';
+       },
+     }"
+     @click.outside="hide(false)" @keydown.escape="if (open) { $event.stopPropagation(); hide(true) }"
+     @resize.window="place()" @scroll.window.capture.passive="place()">
+  <button type="button" x-ref="field" id="{{ fid }}" aria-haspopup="true" aria-expanded="false" :aria-expanded="open" aria-controls="{{ fid }}-list"
+    class="flex {% if size == 'sm' %}h-8 pl-2.5 pr-2{% else %}h-9 pl-3 pr-2.5{% endif %} w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg bg-surface text-left text-sm/6 text-fg shadow-xs ring-1 ring-inset ring-border-strong transition-shadow hover:ring-border-strong focus:outline-3 focus:outline-offset-0 focus:outline-focus/20 focus:ring-focus aria-expanded:ring-focus"
+    {% if describedby %}aria-describedby="{{ describedby }}"{% endif %}
+    @click="open ? hide(true) : show()">
+    <span class="min-w-0 flex-1 truncate" :class="chosen.length ? '' : 'text-fg-subtle'" x-text="summary || '{{ placeholder|escapejs }}'">{{ placeholder }}</span>
+    <span x-show="chosen.length > 1" x-cloak><c-chip><span x-text="chosen.length"></span></c-chip></span>
+    <span class="flex text-fg-muted"><c-icon name="chevrons-up-down" /></span>
+  </button>
+  {% comment %} No display class on the popover itself: an author display beats the browser's hiding of a closed popover (the same rule as c-form.tags). A group, not a listbox: the rows are real checkboxes and are announced as such. {% endcomment %}
+  <div popover="manual" x-ref="list" id="{{ fid }}-list" role="group" aria-labelledby="{{ fid }}" data-motion="pop"
+       class="inset-auto m-0 w-96 min-w-(--ms-w) overflow-hidden rounded-xl bg-surface p-0 text-sm/6 text-fg shadow-lg ring-1 ring-border">
+    <div class="flex items-center gap-2 border-b border-border px-3 text-fg-subtle">
+      <c-icon name="search" />
+      <input type="text" form="" x-ref="search" x-model="q" autocomplete="off" placeholder="{{ search_label }}" aria-label="{{ search_label }}"
+             class="h-9 min-w-0 flex-1 border-0 bg-transparent p-0 text-sm/6 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-0">
+    </div>
+    <div class="max-h-80 overflow-y-auto p-1">
+      {% for group in groups %}
+      <div {% if group.title %}x-show="[{% for it in group.items %}'{{ it.label|escapejs }}'{% if not forloop.last %},{% endif %}{% endfor %}].some(l => shows(l))"{% endif %}>
+        {% if group.title %}<p class="truncate px-3 pt-2 pb-1 text-xs/5 font-medium text-fg-muted">{{ group.title }}</p>{% endif %}
+        {% for it in group.items %}
+        <div class="flex items-center gap-3 rounded-lg px-3 py-1 hover:bg-hover" x-show="shows('{{ it.label|escapejs }}')">
+          <c-form.checkbox name="{{ name }}" value="{{ it.value }}" :checked="it.checked" class="min-w-0 flex-1" data-label="{{ it.label }}" x-on:change="read()">{% if it.tone %}<c-chip tone="{{ it.tone }}" class="max-w-full"><span class="block truncate">{{ it.label }}</span></c-chip>{% else %}<span class="block truncate {% if group.muted %}text-fg-muted{% endif %}">{{ it.label }}</span>{% endif %}</c-form.checkbox>
+          <span class="shrink-0 text-right tabular-nums text-fg-muted">{{ it.count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <p class="px-3 py-2 text-fg-muted" x-show="q.trim() && !boxes().some(b => shows(b.dataset.label))" x-cloak>{{ nomatch_label }}</p>
+    </div>
+    <div class="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
+      <span class="text-fg-muted" x-text="chosenText">{{ none_label }}</span>
+      <span class="flex gap-2">
+        <c-button size="sm" variant="ghost" @click="clear()">{{ clear_label }}</c-button>
+        <c-button size="sm" @click="hide(true)">{{ done_label }}</c-button>
+      </span>
+    </div>
+  </div>
+</div>
+{% endwith %}

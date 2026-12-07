@@ -1,0 +1,50 @@
+{% comment %}
+@component menu item
+@group Navigation
+@summary One action inside `<c-menu>`. A link with `href`, otherwise a button (add `hx-post`, `popovertarget` or `data-dialog-open` for what it does). Destructive actions are red and sit last, below a divider. An item that cannot act stays in the list, greyed and disabled, with the reason in a tooltip on hover and focus. With `selected` it is one choice of a set and shows a check.
+@prop href: renders an <a> instead of a <button>
+@prop type: button | submit = button (submit with a `form` attribute to post a form)
+@prop icon: Lucide id shown before the label
+@prop tone: neutral | destructive = neutral
+@prop meta: short text at the right end, such as a count or a shortcut
+@prop meta_id: an id on the meta, for a number a script keeps current (the unread count in the user menu); the meta then renders even while empty, hidden until the script fills it
+@prop selected: true marks the current choice of a set (role menuitemradio, check at the end)
+@prop reason: why the action is unavailable; shown in a tooltip, and the item is inert
+@prop class: layout only
+@slot default: the label, text-sm medium, a verb first
+@example Kinds
+<c-menu id="sg-menu-item" label="Item kinds">
+  <c-menu.item icon="external-link" href="#">Link</c-menu.item>
+  <c-menu.item icon="pencil">Button</c-menu.item>
+  <c-menu.item icon="users" meta="12">With meta</c-menu.item>
+  <c-menu.item icon="bell" meta="4" meta_id="sg-menu-item-count">With a count a script keeps current</c-menu.item>
+  <c-menu.item selected>Selected choice</c-menu.item>
+  <c-menu.item icon="send" reason="This candidate has no email address">Unavailable</c-menu.item>
+  <c-menu.divider />
+  <c-menu.item icon="trash-2" tone="destructive">Destructive</c-menu.item>
+</c-menu>
+{% endcomment %}
+<c-vars href="" type="button" icon="" tone="neutral" meta="" meta_id="" selected="" reason="" class="" />
+{% with base="flex w-full items-center gap-2 rounded-lg px-3 py-1 text-left text-label" %}
+{% if reason %}
+<c-tooltip text="{{ reason }}" class="flex w-full">
+  <div role="menuitem" aria-disabled="true" tabindex="-1" class="{{ base }} cursor-not-allowed text-fg-subtle {{ class }}" {{ attrs }}>
+    {% if icon %}<c-icon :name="icon" class="text-fg-subtle" />{% endif %}
+    <span class="min-w-0 flex-1 truncate">{{ slot }}</span>
+    {% if meta %}<span class="font-medium text-fg-muted">{{ meta }}</span>{% endif %}
+  </div>
+</c-tooltip>
+{% else %}
+{% if href %}
+<a href="{{ href }}" role="{% if selected %}menuitemradio{% else %}menuitem{% endif %}" {% if selected %}aria-checked="true"{% endif %} tabindex="-1"
+{% else %}
+<button type="{{ type }}" role="{% if selected %}menuitemradio{% else %}menuitem{% endif %}" {% if selected %}aria-checked="true"{% endif %} tabindex="-1"
+{% endif %}
+  class="{{ base }} cursor-pointer outline-none transition-colors {% if tone == 'destructive' %}text-danger-fg hover:bg-danger-soft focus-visible:bg-danger-soft{% else %}text-fg-muted hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg{% endif %} {{ class }}" {{ attrs }}>
+  {% if icon %}<c-icon :name="icon" class="{% if tone == 'destructive' %}text-danger-fg{% else %}text-fg-subtle{% endif %}" />{% endif %}
+  <span class="min-w-0 flex-1 truncate">{{ slot }}</span>
+  {% if meta_id %}<span id="{{ meta_id }}" class="font-medium text-fg-muted tabular-nums" {% if not meta %}hidden{% endif %}>{{ meta }}</span>{% elif meta %}<span class="font-medium text-fg-muted">{{ meta }}</span>{% endif %}
+  {% if selected %}<c-icon name="check" class="text-fg-muted" />{% endif %}
+{% if href %}</a>{% else %}</button>{% endif %}
+{% endif %}
+{% endwith %}

@@ -1,0 +1,59 @@
+{% comment %}
+@component tab
+@group Navigation
+@summary One tab inside `<c-tabs>`. With `href` it is a link to its own page; with `name` it switches a local `<c-tabs.panel>`; with `src` and `target` it loads its panel from the server. A tab that cannot open yet still renders and says why, through `reason`. The selected tab's underline and its count read the `selected` and `selected-count` tokens, which a tenant's secondary colour sets (accounts/theme.py).
+@prop name: key that pairs the tab with its panel (panel and server modes; unique within one `<c-tabs>`)
+@prop href: link mode; the tab is an <a> to this URL
+@prop src: server mode; URL whose HTML replaces the target panel's content
+@prop target: server mode; CSS selector of the `<c-tabs.panel>` that receives it (#id)
+@prop push_url: server mode; true writes `src` into the address bar so back and reload work
+@prop active: true for the tab that is open when the page renders
+@prop icon: Lucide id shown before the label
+@prop status: a status value (c-status); its colour dot before the label, for a tab that filters on that status
+@prop count: number in a bubble after the label; 0 is shown, empty hides the bubble
+@prop soon: true adds a "Coming soon" chip; combine with `reason`
+@prop reason: why the tab cannot open; renders it inert with this text as its tooltip. In panel and server modes give it a `name` too
+@prop id: panel mode; a fixed element id instead of the generated one, for a page whose links, scripts or tests name the tab (#matching-tab)
+@prop controls: panel mode; the id of its panel when that panel has a fixed `id`
+@prop class: layout only
+@slot default: the label, text-sm semibold, at most two words
+@example Filtering on status: icons and status dots
+<c-tabs label="Jobs" links>
+  <c-tabs.tab href="#" active icon="list" count="11">All</c-tabs.tab>
+  <c-tabs.tab href="#" icon="star" count="0">Favorites</c-tabs.tab>
+  <c-tabs.tab href="#" status="new" count="2">New</c-tabs.tab>
+  <c-tabs.tab href="#" status="applied" count="10">Applied</c-tabs.tab>
+  <c-tabs.tab href="#" status="closed" count="1990">Closed</c-tabs.tab>
+</c-tabs>
+@example States
+<c-tabs label="Tab states" links>
+  <c-tabs.tab href="#" active>Active</c-tabs.tab>
+  <c-tabs.tab href="#" count="7">With count</c-tabs.tab>
+  <c-tabs.tab href="#" icon="calendar">With icon</c-tabs.tab>
+  <c-tabs.tab reason="Add a client first">Unavailable</c-tabs.tab>
+  <c-tabs.tab soon reason="Opens later this year">Community</c-tabs.tab>
+</c-tabs>
+{% endcomment %}
+{% load i18n %}<c-vars name="" id="" controls="" href="" src="" target="" push_url="" active="" icon="" status="" count="" soon="" reason="" class="" />
+{% with base="group relative -mb-px inline-flex items-center gap-2 h-11 whitespace-nowrap border-b-2 px-1 text-label transition-colors duration-150" %}
+{% if reason %}
+<span role="{% if name %}tab{% else %}link{% endif %}" aria-disabled="true" {% if name %}aria-selected="false" data-tab="{{ name }}" tabindex="-1"{% else %}tabindex="0"{% endif %} title="{{ reason }}"
+  class="{{ base }} border-transparent text-fg-subtle cursor-not-allowed {{ class }}" {{ attrs }}>
+{% elif href %}
+<a href="{{ href }}" {% if active %}aria-current="page"{% endif %}
+  class="{{ base }} {% if active %}border-selected text-fg{% else %}border-transparent text-fg-muted hover:border-fg/15 hover:text-fg{% endif %} {{ class }}" {{ attrs }}>
+{% else %}
+<button type="button" role="tab" data-tab="{{ name }}"
+  aria-selected="{% if active %}true{% else %}false{% endif %}" tabindex="{% if active %}0{% else %}-1{% endif %}"
+  :aria-selected="tab === '{{ name }}' ? 'true' : 'false'" :tabindex="tab === '{{ name }}' ? 0 : -1"
+  {% if id %}id="{{ id }}"{% else %}:id="$id('tab', '{{ name }}')"{% endif %} {% if controls %}aria-controls="{{ controls }}"{% elif not src %}:aria-controls="$id('panel', '{{ name }}')"{% endif %}
+  @click="select($el)"
+  {% if src %}hx-get="{{ src }}" hx-target="{{ target }}" hx-swap="innerHTML"{% if push_url %} hx-push-url="true"{% endif %}{% endif %}
+  class="{{ base }} cursor-pointer border-transparent text-fg-muted hover:border-fg/15 hover:text-fg aria-selected:border-selected aria-selected:text-fg {{ class }}" {{ attrs }}>
+{% endif %}
+  {% if icon %}<c-icon :name="icon" />{% elif status %}<c-status :value="status" dot />{% endif %}
+  {{ slot }}
+  {% if count or count == 0 %}<span data-tab-count class="rounded-full px-2 text-caption tabular-nums {% if href and active %}bg-selected-count text-selected-count-fg{% else %}bg-hover text-fg-muted group-aria-selected:bg-selected-count group-aria-selected:text-selected-count-fg{% endif %}">{{ count }}</span>{% endif %}
+  {% if soon %}<c-chip tone="waiting">{% trans "Coming soon" %}</c-chip>{% endif %}
+{% if reason %}</span>{% elif href %}</a>{% else %}</button>{% endif %}
+{% endwith %}

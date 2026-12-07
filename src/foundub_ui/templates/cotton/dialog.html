@@ -1,0 +1,95 @@
+{% comment %}
+@component dialog
+@group Overlays
+@summary The one modal dialog: a native `<dialog>`. Header is the title, one `i` for the rationale and a close button; the footer carries only buttons. Opens from any element with `data-dialog-open="<id>"`, from `document.getElementById(id).showModal()`, or from an htmx response header `HX-Trigger: {"ui:dialog": "<id>"}`. Esc, the close button and a click on the scrim close it; focus starts on the close button (or on an element inside with `data-autofocus`; never plain `autofocus`, which htmx honours on page load and so steals focus from the page), stays inside while open and returns to the opener on close. Give `src` and the body is fetched with htmx every time it opens, with a busy and an error state. Migrating from Bootstrap: `new bootstrap.Modal(el).show()` becomes `el.showModal()`, `.hide()` becomes `el.close()`, `data-bs-toggle="modal" data-bs-target="#x"` becomes `data-dialog-open="x"`, `data-bs-dismiss="modal"` becomes `data-dialog-close`. Events: `shown.bs.modal` becomes `ui:dialog-open` (dispatched on the dialog, bubbles), `hidden.bs.modal` becomes the native `close` event (does not bubble; listen on the dialog). An htmx trigger that waited for `shown.bs.modal` uses `hx-trigger="ui:dialog-open from:#<id>"`; a poll guard like `[!window.__pmModalOpen]` becomes `[!document.querySelector('dialog[open]')]`. Motion: carries `data-motion="dialog"` (or `"drawer"`): fades in with a 4px rise and the backdrop in step, fades out while `open` is already false, so nothing waits; nothing scales. Its column layout lives in app.css, so it holds while it fades out.
+@prop id: the dialog id that openers point at (required)
+@prop title: the heading, text-section; required unless the `heading` slot is used
+@prop size: sm | md | lg | xl = md (max-w-md · max-w-lg · max-w-3xl · max-w-5xl; xl for a report that reads in two columns)
+@prop src: URL whose HTML fills the body on every open (htmx); the default slot is then ignored
+@prop src_once: true fetches `src` on the first open only and keeps it
+@prop layout: dialog | drawer = dialog (drawer is what `<c-drawer>` passes; use that tag)
+@prop width: md | wide = md (drawer layout only: w-96, or max-w-2xl for a profile)
+@prop class: layout only
+@slot default: the body, text-sm; scrolls when taller than the window
+@slot info: one `i` beside the title holding the rationale, what is logged and what is sent. Never a grey line under the title
+@slot heading: replaces the title text, for a header with an avatar and a name (funnel moves)
+@slot footer: buttons only, cancel first and the one primary last
+@slot note: one line left of the footer buttons, muted and cut off when it does not fit: what happens next or how it is sent ("On working days, a few minutes apart"). Put the whole text in a `c-tooltip` around it when it can be cut off. Only with a footer. Decided by Rene, 18 Nov 2026 (#1844)
+@example Default, with footer
+<c-button data-dialog-open="sg-dialog-md">Edit recruiters</c-button>
+<c-dialog id="sg-dialog-md" title="Edit recruiters">
+  <c-slot name="info"><c-info label="About editing recruiters" text="Recruiters on a vacancy see its candidates and get its notifications. The change is logged on the vacancy." /></c-slot>
+  <p>Anna de Vries and Joost Bakker work on this vacancy.</p>
+  <c-slot name="footer">
+    <c-button data-dialog-close>Cancel</c-button>
+    <c-button variant="primary" data-dialog-close>Save</c-button>
+  </c-slot>
+</c-dialog>
+@example Sizes sm and lg
+<div class="flex gap-tight">
+  <c-button data-dialog-open="sg-dialog-sm">Small dialog</c-button>
+  <c-button data-dialog-open="sg-dialog-lg">Large dialog</c-button>
+</div>
+<c-dialog id="sg-dialog-sm" title="Rename list" size="sm">
+  <p>The list keeps its candidates and its history.</p>
+  <c-slot name="footer"><c-button data-dialog-close>Cancel</c-button><c-button variant="primary" data-dialog-close>Rename</c-button></c-slot>
+</c-dialog>
+<c-dialog id="sg-dialog-lg" title="Client report" size="lg">
+  <p>Prepared for Bouwbedrijf Jansen · Senior projectleider.</p>
+  <c-slot name="footer"><c-button data-dialog-close>Close</c-button></c-slot>
+</c-dialog>
+@example Heading with a person, destructive action
+<c-button data-dialog-open="sg-dialog-move">Move to rejected</c-button>
+<c-dialog id="sg-dialog-move" title="Move to rejected">
+  <c-slot name="heading">
+    <c-avatar name="Mila Kok" initials="MK" />
+    <span class="flex flex-col"><span class="text-section">Mila Kok</span><span class="text-fg-muted">Shortlist · Rejected</span></span>
+  </c-slot>
+  <p>The candidate stays in the talent pool.</p>
+  <c-slot name="footer"><c-button data-dialog-close>Cancel</c-button><c-button variant="destructive" data-dialog-close>Reject</c-button></c-slot>
+</c-dialog>
+@example A note left of the footer buttons
+<c-button data-dialog-open="sg-dialog-note">Approach 12 candidates</c-button>
+<c-dialog id="sg-dialog-note" title="Approach 12 candidates" size="lg">
+  <p>Twelve drafts are approved.</p>
+  <c-slot name="note"><c-tooltip text="LinkedIn from Anna de Vries · first messages go out on working days, a few minutes apart, within the daily limit for first messages">On working days, a few minutes apart · from your own accounts</c-tooltip></c-slot>
+  <c-slot name="footer"><c-button size="sm">Approve all</c-button><c-button size="sm" variant="primary">Send 12</c-button></c-slot>
+</c-dialog>
+@example Loaded on open (busy, then the response)
+<c-button data-dialog-open="sg-dialog-src">Load the body</c-button>
+<c-dialog id="sg-dialog-src" title="Contact moment" src="/healthz/" />
+@example Load fails (error state with retry)
+<c-button data-dialog-open="sg-dialog-err">Open a dialog that fails</c-button>
+<c-dialog id="sg-dialog-err" title="Contact moment" src="/styleguide/does-not-exist/" />
+{% endcomment %}
+{% load i18n %}<c-vars id title="" size="md" src="" src_once="" layout="dialog" width="md" class="" info="" heading="" footer="" note="" />
+<dialog id="{{ id }}" aria-labelledby="{{ id }}-title" data-motion="{% if layout == 'drawer' %}drawer{% else %}dialog{% endif %}"
+  class="overflow-hidden bg-surface p-0 text-sm/6 text-fg shadow-xl ring-1 ring-border
+  {% if layout == 'drawer' %}my-0 mr-0 ml-auto h-full max-h-full w-full rounded-l-2xl {% if width == 'wide' %}max-w-2xl{% else %}max-w-96{% endif %}{% else %}m-auto w-full rounded-2xl {% if size == 'sm' %}max-w-md{% elif size == 'lg' %}max-w-3xl{% elif size == 'xl' %}max-w-5xl{% else %}max-w-lg{% endif %}{% endif %} {{ class }}"
+  x-data="{ state: '{% if src %}busy{% else %}ready{% endif %}', retry() { htmx.ajax('GET', '{{ src|escapejs }}', { source: $refs.body, target: $refs.body }) } }"
+  x-init="new MutationObserver(() => { if ($el.open) $el.dispatchEvent(new CustomEvent('ui:dialog-open', { bubbles: true })) }).observe($el, { attributes: true, attributeFilter: ['open'] })"
+  {{ attrs }}>
+  <header class="flex items-center gap-tight px-card pt-card pb-4">
+    {# The close button comes first in the DOM so that it, not the i, takes the initial focus (an i shows its tip on focus); order-last puts it on the right. #}
+    <c-button variant="ghost" size="sm" icon_only icon="x" label="{% trans 'Close' %}" data-dialog-close class="order-last ml-auto shrink-0" />
+    {% if heading %}<div id="{{ id }}-title" class="flex min-w-0 items-center gap-3">{{ heading }}</div>{% else %}<h2 id="{{ id }}-title" class="text-section text-fg">{{ title }}</h2>{% endif %}
+    {{ info }}
+  </header>
+  <div class="min-h-0 flex-1 overflow-y-auto px-card pb-card">
+    {% if src %}
+      <div x-show="state === 'busy'"><c-state compact kind="busy" title="{% trans 'Loading…' %}" /></div>
+      <div x-show="state === 'error'" x-cloak>
+        <c-state compact kind="error" title="{% trans 'This could not be loaded' %}" text="{% trans 'Something went wrong on our side. Nothing is lost · try again.' %}">
+          <c-slot name="action"><c-button size="sm" icon="rotate-cw" x-on:click="retry()">{% trans "Try again" %}</c-button></c-slot>
+        </c-state>
+      </div>
+      <div x-ref="body" x-show="state === 'ready'" x-cloak
+        hx-get="{{ src }}" hx-target="this" hx-trigger="ui:dialog-open from:closest dialog{% if src_once %} once{% endif %}"
+        x-on:htmx:before-request="if ($event.target === $el) state = 'busy'"
+        x-on:htmx:after-settle="if ($event.target === $el) state = 'ready'"
+        x-on:htmx:response-error="if ($event.target === $el) state = 'error'"
+        x-on:htmx:send-error="if ($event.target === $el) state = 'error'"></div>
+    {% else %}{{ slot }}{% endif %}
+  </div>
+  {% if footer %}<footer class="flex items-center justify-end gap-tight border-t border-border bg-surface-muted/60 px-card py-4">{% if note %}<div class="min-w-0 flex-1 truncate text-sm text-fg-muted">{{ note }}</div>{% endif %}{{ footer }}</footer>{% endif %}
+</dialog>

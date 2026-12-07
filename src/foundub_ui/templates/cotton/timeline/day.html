@@ -1,0 +1,20 @@
+{% comment %}
+@component timeline.day
+@group Recruitment
+@summary One day of the activity timeline: a day header (Today, Yesterday or the date) over its events, newest first. Sits inside `<c-timeline.timeline>` and holds `<c-timeline.item>` rows.
+@prop label: the day header, already formatted (Today · 03-10-26) (required)
+@slot default: the `<c-timeline.item>` rows
+@example A day with two events
+<div class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+  <c-timeline.day label="Today">
+    <c-timeline.item time="14:05" icon="send" tone="positive" fact="Approached Sanne de Wit" result="Reply received" by="person" by_name="Jane Doe" />
+    <c-timeline.item time="09:12" icon="sparkles" tone="ai" fact="Match report generated" result="81%" by="automatic" by_sub="Matching" />
+  </c-timeline.day>
+</div>
+A line above every day but the first, so the date opens its own rows instead of reading as the foot of the day before (12 Oct).
+{% endcomment %}
+<c-vars label="" class="" />
+<section class="border-t border-border first:border-t-0 {{ class }}" {{ attrs }}>
+  <h3 class="px-4 pt-4 pb-2 border-b border-border text-caption text-fg-muted">{{ label }}</h3>
+  <ul>{{ slot }}</ul>
+</section>

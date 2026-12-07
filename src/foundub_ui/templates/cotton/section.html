@@ -1,0 +1,40 @@
+{% comment %}
+@component section
+@group Layout
+@summary A titled part of a page, outside a card: a section heading with one info icon and its actions on the right, and the content under it. The heading carries no meta: no grey counts, weights or coverage wording beside it.
+@prop title: the section title (required)
+@prop icon: optional Lucide id in a tinted tile before the title, for a block with an identity (a dashboard block), the same tile as on c-card
+@prop tone: primary | blue | violet | amber | sky | zinc = primary; the tint of the icon tile, for recognition only
+@prop class: layout only
+@slot default: the content
+@slot info: one info icon right after the title
+@slot actions: buttons on the right
+@example With info and actions
+<c-section title="Candidates">
+  <c-slot name="info"><c-icon name="info" label="Everyone you added to this vacancy" class="text-fg-muted" /></c-slot>
+  <c-slot name="actions"><c-button size="sm" icon="plus">Add candidate</c-button></c-slot>
+  <c-card><p>Anna de Vries · Joost Bakker · Sanne Visser</p></c-card>
+</c-section>
+@example With an icon tile, a list under it
+<c-section title="This week" icon="calendar">
+  <c-slot name="actions"><c-chip>2</c-chip></c-slot>
+  <c-list label="Intakes this week">
+    <c-list.row title="Sanne de Wit" meta="Tuesday 10:00 · Frontend developer" />
+    <c-list.row title="Mohamed Bakkali" meta="Thursday 14:30 · Data engineer" />
+  </c-list>
+</c-section>
+@example Title only, empty content
+<c-section title="Notes">
+  <c-card><c-state compact title="No notes yet" text="Notes you add appear here." /></c-card>
+</c-section>
+{% endcomment %}
+<c-vars title="" icon="" tone="primary" class="" info="" actions="" />
+<section aria-labelledby="section-{{ title|slugify }}" class="flex flex-col gap-stack {{ class }}" {{ attrs }}>
+  <div class="flex items-center gap-tight">
+    {% if icon %}{% include "cotton/_icon_tile.html" %}{% endif %}
+    <h2 id="section-{{ title|slugify }}" class="text-section text-fg">{{ title }}</h2>
+    {{ info }}
+    {% if actions %}<div class="ml-auto flex items-center gap-tight">{{ actions }}</div>{% endif %}
+  </div>
+  {{ slot }}
+</section>

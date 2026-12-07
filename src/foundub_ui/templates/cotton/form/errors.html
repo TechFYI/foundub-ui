@@ -1,0 +1,20 @@
+{% comment %}
+@component form.errors
+@group Forms
+@summary The errors that belong to the whole form rather than one field (`form.non_field_errors`), at the top of the form. Renders nothing when there are none, so it can always be placed. Each line says what went wrong and what to do. Field errors stay under their field (c-form.field).
+@prop errors: a list of messages, e.g. form.non_field_errors
+@prop class: layout only
+@example One error
+<c-form.errors :errors="['These dates overlap with the existing placement. Change the start date or end the other placement first.']" />
+@example Several
+<c-form.errors :errors="['The vacancy is closed. Reopen it to add candidates.', 'You can add at most 50 candidates at once. Select fewer and try again.']" />
+@example None (renders nothing)
+<c-form.errors :errors="[]" />
+{% endcomment %}
+<c-vars errors="" class="" />
+{% if errors %}
+<div role="alert" class="flex items-start gap-2 rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger-fg ring-1 ring-inset ring-danger/15 {{ class }}" {{ attrs }}>
+  <span class="flex h-lh items-center text-danger"><c-icon name="circle-alert" /></span>
+  {% if errors|length == 1 %}<p>{{ errors.0 }}</p>{% else %}<ul class="flex list-disc flex-col gap-1 pl-4">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endif %}

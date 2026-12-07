@@ -1,0 +1,63 @@
+{% extends foundub_ui_base_template %}
+{% comment %}
+The component catalogue. Every section is rendered from the doc block of a file
+in templates/cotton/ (the package's and the project's), so what is shown here is what a page gets. Served live at
+/styleguide/ and exported as one self-contained file to
+docs/design/components.html (foundub_ui.standalone).
+{% endcomment %}
+{% block title %}Components · Foundub{% endblock %}
+{% block body %}
+<div class="flex min-h-screen" x-data="{ q: '' }">
+  <nav class="sticky top-0 h-screen w-60 shrink-0 overflow-y-auto border-r border-border bg-surface px-4 py-6" aria-label="Components">
+    <div class="mb-4 px-2 text-section text-primary">Foundub UI</div>
+    <div class="mb-4" @input="q = $event.target.value"><c-form.search name="q" placeholder="Find a component" size="sm" /></div>
+    {% for s in sections %}
+      <div class="mt-4 mb-2 px-2 text-overline uppercase text-fg-subtle">{{ s.group }}</div>
+      {% if forloop.first %}{% for id, label in foundation_links %}<a href="#{{ id }}" x-show="!q || '{{ label|lower }}'.includes(q.toLowerCase())" class="block rounded-md px-2 py-1 text-fg-muted hover:bg-neutral-soft">{{ label }}</a>{% endfor %}{% endif %}
+      {% for row in s.components %}
+        <a href="#{{ row.comp.tag }}" x-show="!q || '{{ row.comp.name|escapejs }} {{ row.comp.tag }}'.toLowerCase().includes(q.toLowerCase())"
+           class="block rounded-md px-2 py-1 text-fg-muted hover:bg-neutral-soft">{{ row.comp.name }}</a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+  <main class="min-w-0 flex-1 px-8 pt-6 pb-12">
+    <h1 class="mb-2 flex items-center gap-3 text-title">Components <c-chip tone="id">foundub-ui {{ foundub_ui_version }}</c-chip></h1>
+    <p class="mb-2 max-w-2xl text-fg-muted">Build every screen from these and nothing else. Each block below is the real component, rendered from the doc block at the top of its own file in <code>templates/cotton/</code>, with every variant and state.</p>
+    <p class="mb-8 max-w-2xl text-fg-muted">For agents: the same reference as text is <code>docs/design/COMPONENTS.md</code>; this page is <code>docs/design/components.html</code> (offline) and <code>/styleguide/</code> (live). How to write a component: <code>ui/README.md</code>.</p>
+    {% if undocumented %}
+      <p class="mb-6 text-danger-fg">No doc block: {% for p in undocumented %}{{ p }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% for s in sections %}
+      <h2 class="mt-10 mb-4 text-section">{{ s.group }}</h2>
+      {% if forloop.first %}{% include "foundub_ui/_foundations.html" %}{% endif %}
+      {% for row in s.components %}
+        <section id="{{ row.comp.tag }}" x-show="!q || '{{ row.comp.name|escapejs }} {{ row.comp.tag }}'.toLowerCase().includes(q.toLowerCase())"
+                 class="mb-6 scroll-mt-6 rounded-xl bg-surface shadow-sm ring-1 ring-border">
+          <header class="border-b border-divider px-6 pt-6 pb-4">
+            <div class="flex items-baseline gap-3">
+              <h3 class="text-section">{{ row.comp.name }}</h3>
+              <code class="text-fg-muted">&lt;{{ row.comp.tag }}&gt;</code>
+              {% if row.comp.rules %}<span class="ml-auto font-medium text-fg-muted">{{ row.comp.rules }}</span>{% endif %}
+            </div>
+            <p class="mt-2 max-w-3xl text-fg-muted">{{ row.comp.summary }}</p>
+            {% if row.comp.props or row.comp.slots %}
+              <ul class="mt-4 flex flex-col gap-1">
+                {% for p in row.comp.props %}<li class="font-mono text-xs text-fg-muted">{{ p }}</li>{% endfor %}
+                {% for sl in row.comp.slots %}<li class="font-mono text-xs text-fg-muted">slot {{ sl }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </header>
+          {% for ex in row.examples %}
+            <div class="px-6 py-4 {% if not forloop.last %}border-b border-divider{% endif %}">
+              <div class="mb-3 font-semibold text-fg-muted">{{ ex.title }}</div>
+              <div class="mb-3">{{ ex.html|safe }}</div>
+              <details><summary class="cursor-pointer font-medium text-fg-muted">Source</summary>
+                <pre class="mt-2 overflow-x-auto rounded-md border border-divider bg-surface-muted p-3 font-mono text-xs">{{ ex.source }}</pre></details>
+            </div>
+          {% endfor %}
+        </section>
+      {% endfor %}
+    {% endfor %}
+  </main>
+</div>
+{% endblock %}

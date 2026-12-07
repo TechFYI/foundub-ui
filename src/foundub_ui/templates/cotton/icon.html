@@ -1,0 +1,13 @@
+{% comment %}
+@component icon
+@group Foundations
+@summary A Lucide line icon from the vendored sprite. The only icon set: no emoji, no icon fonts, no inline SVG paths in pages. Sized by the text it sits in, 16px by default.
+@prop name: any Lucide icon id, see https://lucide.dev/icons (required)
+@prop label: accessible name; leave empty when the icon sits next to visible text
+@prop class: extra utilities, colour only (text-fg-subtle, text-danger)
+@example Default
+<c-icon name="search" />
+@example Coloured, with a label
+<c-icon name="triangle-alert" class="text-waiting" label="Warning" />
+{% endcomment %}
+{% load static %}<c-vars name label="" class="" /><svg viewBox="0 0 24 24" class="icon size-4 {{ class }}" {% if label %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}><use href="{% static 'foundub_ui/vendor/lucide-sprite.svg' %}#{{ name }}"></use></svg>

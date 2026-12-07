@@ -1,0 +1,80 @@
+{% comment %}
+@component table.th
+@group Lists and tables
+@summary One header cell, semibold zinc-900 in sentence case, never in capitals. Sortable when it has a `field`: the label becomes a link that sets the `sort` query parameter (keeping every other parameter and dropping `page`), with an arrow for the current direction and `aria-sort` for screen readers. The first click sorts ascending, the next one descending. Sort values follow Django's `order_by`: `name` ascending, `-name` descending.
+@prop field: the sort key this column sorts by; makes the header a sort link
+@prop sort: the sort the rows are in (from the view, the default included: ui.sorting.table_sort returns it), so the sorted column shows its arrow even before anyone clicked
+@prop href: a ready-made link instead of the generated `?sort=` one
+@prop target: htmx target selector; the sort link then swaps that element instead of loading the page, and pushes the URL
+@prop kind: what the column holds, which sets its width and alignment: text | id | date | number | status | icon | actions, none by default. `text` (a name, a title, a company, a sentence) takes the room that is left, at least w-40, and wraps; the others shrink to their content on one line: `id` and `date` in tabular figures, `number` right aligned in tabular figures, `status` for chips, `icon` for an avatar, a checkbox or one icon button, `actions` right aligned. Give the cells of the column the same `kind`
+@prop align: left | center | right = left; `number` and `actions` are right aligned already
+@prop width: an explicit width as a Tailwind class, which wins over the kind: a minimum for a text column that needs more room (min-w-64), or the column width of a `fixed` table (w-32, w-48)
+@prop pin: true keeps the column in view while the table scrolls sideways; pin the first column only
+@prop class: layout only
+@slot default: the label, at most three words
+@example Kinds: compact columns shrink, the text column takes the rest
+<c-table caption="Placements">
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th kind="icon"><span class="sr-only">Photo</span></c-table.th>
+      <c-table.th>Recruiter</c-table.th>
+      <c-table.th kind="status">Team</c-table.th>
+      <c-table.th kind="number">Placed</c-table.th>
+      <c-table.th kind="date">Last placement</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row><c-table.cell kind="icon"><c-avatar name="Jane Doe" size="sm" /></c-table.cell><c-table.cell>Jane Doe</c-table.cell><c-table.cell kind="status"><c-chip>IT</c-chip></c-table.cell><c-table.cell kind="number">7</c-table.cell><c-table.cell kind="date">02-10-26</c-table.cell></c-table.row>
+</c-table>
+@example Fixed layout with explicit widths
+<c-table caption="Placements" fixed>
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th>Recruiter</c-table.th>
+      <c-table.th align="right" width="w-32">Placed</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row><c-table.cell>Jane Doe</c-table.cell><c-table.cell numeric>7</c-table.cell></c-table.row>
+</c-table>
+@example Sortable: unsorted, ascending, descending
+<c-table caption="Vacancies">
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th field="client" sort="-created">Client</c-table.th>
+      <c-table.th field="title" sort="title">Vacancy</c-table.th>
+      <c-table.th field="created" sort="-created" kind="date">Created</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row><c-table.cell>Bol</c-table.cell><c-table.cell>Senior planner</c-table.cell><c-table.cell kind="date">03-10-26</c-table.cell></c-table.row>
+</c-table>
+@example Sorting over htmx
+<div id="sg-sorted">
+<c-table caption="Vacancies">
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th field="title" target="#sg-sorted">Vacancy</c-table.th>
+      <c-table.th field="created" target="#sg-sorted" align="right">Created</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row><c-table.cell>Senior planner</c-table.cell><c-table.cell kind="date">03-10-26</c-table.cell></c-table.row>
+</c-table>
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars field="" sort="" href="" target="" kind="" align="left" width="" pin="" class="" />
+{% with desc="-"|add:field %}
+<th scope="col"
+  {% if field %}aria-sort="{% if sort == field %}ascending{% elif sort == desc %}descending{% else %}none{% endif %}"{% endif %}
+  class="h-10 {% if kind != 'text' %}whitespace-nowrap{% endif %} border-b border-border bg-surface-muted px-cell py-2 align-middle font-medium text-fg-muted
+  {% if align == 'right' or kind == 'number' or kind == 'actions' %}text-right{% elif align == 'center' %}text-center{% endif %}
+  {% if width %}{{ width }}{% elif kind == 'text' %}min-w-40{% elif kind %}w-px{% endif %} {% if pin %}sticky left-0 z-10{% endif %} {{ class }}" {% if pin %}data-pin{% endif %} {{ attrs }}>
+  {% if field %}
+    {% if href %}{% firstof href as url %}
+    {% elif request %}{% if sort == field %}{% querystring request.GET sort=desc page=None as url %}{% else %}{% querystring request.GET sort=field page=None as url %}{% endif %}
+    {% elif sort == field %}{% firstof "?sort="|add:desc as url %}{% else %}{% firstof "?sort="|add:field as url %}{% endif %}
+    <a href="{{ url }}" {% if target %}hx-get="{{ url }}" hx-target="{{ target }}" hx-select="{{ target }}" hx-swap="outerHTML" hx-push-url="true"{% endif %}
+      class="group inline-flex items-center gap-1 rounded-md transition-colors hover:text-fg {% if sort == field or sort == desc %}text-fg{% endif %} {% if align == 'right' or kind == 'number' or kind == 'actions' %}flex-row-reverse{% endif %}">
+      <span>{{ slot }}</span>
+      {% if sort == field %}<c-icon name="arrow-up" class="text-primary" />{% elif sort == desc %}<c-icon name="arrow-down" class="text-primary" />{% else %}<c-icon name="chevrons-up-down" class="text-fg-inverse-muted group-hover:text-fg-subtle" />{% endif %}
+    </a>
+  {% else %}{{ slot }}{% endif %}
+</th>
+{% endwith %}

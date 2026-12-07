@@ -1,0 +1,82 @@
+{% comment %}
+@component table.cell
+@group Lists and tables
+@summary One body cell, text-sm zinc-900. Give it the `kind` of its column (the same as on its `c-table.th`): compact kinds stay on one line, numbers sit right aligned in tabular figures, text wraps. A title cell takes `href` (the name becomes a semibold link) and `meta` (a second line in zinc-600: client, place, a date), as in the job table. Long text in a text column: `clamp` keeps it to two lines with the whole text on hover; `truncate` cuts it to one line, which needs a `fixed` table. `expand` puts the toggle of an expandable row (`c-table.row` with `detail`) before the content.
+@prop kind: text | id | date | number | status | icon | actions, as on the column's `c-table.th`. Everything but `text` stays on one line, and `text` breaks a word that is longer than the column rather than widening the table; `id` and `date` in tabular figures, `number` right aligned in tabular figures, `actions` right aligned
+@prop align: left | center | right = left
+@prop numeric: true for numbers and amounts: right aligned, tabular figures (the same as kind="number")
+@prop clamp: true keeps long text to at most two lines; the full text is the tooltip when it is plain text
+@prop muted: true for secondary values (zinc-600)
+@prop truncate: true cuts long text to one line in a `fixed` table; the full text is the tooltip when it is plain text
+@prop href: makes the content a semibold link, the row's main link
+@prop meta: second line under the content, zinc-600; in a `number` cell it sits right aligned under the value (a rate and its unit)
+@prop valign: middle | top = middle; top aligns the cell to the top of the row, for a row whose cells differ in height (a multi-line cell next to a button)
+@prop pin: true keeps the cell in view while the table scrolls sideways; pair it with `pin` on its `c-table.th`
+@prop expand: true adds the open and close toggle of an expandable row
+@prop class: layout only
+@slot default: the value; chips, a person, a score
+@example Kinds of cell
+<c-table caption="Vacancies">
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th>Vacancy</c-table.th>
+      <c-table.th>Description</c-table.th>
+      <c-table.th kind="date">Updated</c-table.th>
+      <c-table.th kind="number">Rate</c-table.th>
+      <c-table.th kind="status">Score</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row>
+    <c-table.cell href="#" meta="Bol · Utrecht">Senior planner</c-table.cell>
+    <c-table.cell clamp>Plans the weekly capacity of three warehouses, works with the carriers on peak days and reports the forecast to the operations manager every Monday morning.</c-table.cell>
+    <c-table.cell kind="date" muted>2 days ago</c-table.cell>
+    <c-table.cell kind="number" meta="per hour">€ 85,00</c-table.cell>
+    <c-table.cell kind="status"><c-score score="84" size="sm" href="#" /></c-table.cell>
+  </c-table.row>
+</c-table>
+@example Truncate, in a fixed table
+<c-table caption="Vacancies" fixed>
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th width="w-52">Vacancy</c-table.th>
+      <c-table.th>Description</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row>
+    <c-table.cell href="#" meta="Bol · Utrecht">Senior planner</c-table.cell>
+    <c-table.cell truncate>Plans the weekly capacity of three warehouses and works with the carriers on peak days.</c-table.cell>
+  </c-table.row>
+</c-table>
+@example A person and an empty value
+<c-table caption="Candidates">
+  <c-slot name="head"><c-table.head><c-table.th>Candidate</c-table.th><c-table.th>Phone</c-table.th></c-table.head></c-slot>
+  <c-table.row>
+    <c-table.cell><c-person name="Sanne de Wit" title="Frontend developer" company="Bol" href="#" /></c-table.cell>
+    <c-table.cell muted>Not known</c-table.cell>
+  </c-table.row>
+</c-table>
+{% endcomment %}
+{% load i18n %}<c-vars kind="" align="left" valign="middle" numeric="" muted="" clamp="" truncate="" href="" meta="" pin="" expand="" class="" />
+<td class="px-cell py-3 {% if valign == 'top' %}align-top{% else %}align-middle{% endif %}
+  {% if numeric or kind == 'number' or kind == 'actions' or align == 'right' %}text-right{% elif align == 'center' %}text-center{% endif %}
+  {% if kind == 'text' %}wrap-anywhere{% elif kind %}whitespace-nowrap{% endif %}
+  {% if numeric or kind == 'number' or kind == 'id' or kind == 'date' %}tabular-nums whitespace-nowrap{% endif %} {% if muted %}text-fg-muted{% endif %}
+  {% if truncate %}max-w-0{% endif %} {% if pin %}sticky left-0 z-10 bg-inherit{% endif %} {{ class }}" {{ attrs }}>
+  {% if expand or href or meta or truncate or clamp %}
+  <div class="flex items-center gap-tight min-w-0 {% if numeric or kind == 'number' or kind == 'actions' or align == 'right' %}justify-end{% endif %}">
+    {% if expand %}
+    <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-label="{% trans 'Show details' %}"
+      class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-fg-muted hover:bg-hover hover:text-fg">
+      <span class="flex transition-transform" :class="open && 'rotate-90'"><c-icon name="chevron-right" /></span>
+    </button>
+    {% endif %}
+    <div class="min-w-0 {% if truncate or clamp %}flex-1{% endif %}">
+      {% if href %}<a href="{{ href }}" class="font-medium text-fg hover:text-primary {% if truncate %}block truncate{% elif clamp %}line-clamp-2{% endif %}">{{ slot }}</a>
+      {% elif truncate %}<div class="truncate" title="{{ slot|striptags }}">{{ slot }}</div>
+      {% elif clamp %}<div class="line-clamp-2" title="{{ slot|striptags }}">{{ slot }}</div>
+      {% else %}{{ slot }}{% endif %}
+      {% if meta %}<div class="{% if truncate %}truncate{% else %}line-clamp-2{% endif %} text-fg-muted">{{ meta }}</div>{% endif %}
+    </div>
+  </div>
+  {% else %}{{ slot }}{% endif %}
+</td>

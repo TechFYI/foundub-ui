@@ -1,0 +1,48 @@
+{% comment %}
+@component form.search
+@group Forms
+@summary The search box: a c-form.input with the search icon and a clear button once there is text. Esc clears it. With `live`, give it hx-get and hx-target and it searches as you type (300 ms after the last key, or at once on Enter), showing a spinner while the request runs.
+@prop name: the query parameter = q
+@prop id: element id
+@prop value: the current query
+@prop placeholder: what can be searched, e.g. "Search candidates"
+@prop label: accessible name when there is no visible label = the placeholder
+@prop live: true searches as you type through htmx; pass hx-get and hx-target too
+@prop busy: true shows the spinner (htmx sets it by itself during a live search)
+@prop size: md | sm | lg = md (lg: the one search a page is built around, the help centre's front door)
+@prop disabled: true blocks input
+@prop class: layout only (w-full, max-w-md)
+@slot (none) other attributes (hx-get, hx-target, hx-include) pass to the <input>
+@example Empty and filled
+<div class="grid gap-3 max-w-md">
+  <c-form.search placeholder="Search candidates" />
+  <c-form.search placeholder="Search candidates" value="data engineer" />
+</div>
+@example Live search through htmx
+<div class="max-w-md">
+  <c-form.search placeholder="Search vacancies" live hx-get="/styleguide/" hx-target="#ex-search-results" hx-select="#ex-none" />
+  <div id="ex-search-results"></div>
+</div>
+@example Busy, small, disabled
+<div class="grid gap-3 max-w-md">
+  <c-form.search placeholder="Search candidates" value="python" busy />
+  <c-form.search placeholder="Filter" size="sm" />
+  <c-form.search placeholder="Search is not available yet" disabled />
+</div>
+@example Large, the search a page is built around
+<c-form.search size="lg" placeholder="What are you stuck on? Search all articles" />
+{% endcomment %}
+{% load i18n %}{% trans "Clear search" as clear_label %}
+<c-vars name="q" id="" value="" placeholder="" label="" live="" busy="" size="md" disabled="" class="" />
+<span class="relative flex items-center {{ class }}" x-data="{ q: '{{ value|escapejs }}', busy: {% if busy %}true{% else %}false{% endif %}, clear() { this.q = ''; this.$refs.field.value = ''; this.$refs.field.dispatchEvent(new Event('input', { bubbles: true })); this.$refs.field.focus() } }"
+      @keydown.escape="if (q) { $event.stopPropagation(); clear() }" @htmx:before-request="busy = true" @htmx:after-request="busy = false">
+  {% if live %}
+  <c-form.input type="text" role="searchbox" enterkeyhint="search" autocomplete="off" icon="search" trailing :name="name" :id="id" :value="value" :placeholder="placeholder" aria-label="{% firstof label placeholder %}" :size="size" :disabled="disabled" class="w-full" x-ref="field" x-model="q" hx-trigger="input changed delay:300ms, keyup[key=='Enter']" :attrs="attrs" />
+  {% else %}
+  <c-form.input type="text" role="searchbox" enterkeyhint="search" autocomplete="off" icon="search" trailing :name="name" :id="id" :value="value" :placeholder="placeholder" aria-label="{% firstof label placeholder %}" :size="size" :disabled="disabled" class="w-full" x-ref="field" x-model="q" :attrs="attrs" />
+  {% endif %}
+  <span class="absolute {% if size == 'sm' %}right-1.5{% elif size == 'lg' %}right-4{% else %}right-2{% endif %} flex items-center">
+    <span x-show="busy" {% if not busy %}x-cloak{% endif %} class="flex"><c-spinner label="{% trans 'Searching' %}" /></span>
+    <button type="button" x-show="q && !busy" {% if not value or busy %}x-cloak{% endif %} @click="clear()" class="flex cursor-pointer rounded-md p-1 text-fg-subtle hover:text-fg-muted" aria-label="{{ clear_label }}" title="{{ clear_label }}"><c-icon name="x" /></button>
+  </span>
+</span>

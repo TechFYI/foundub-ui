@@ -1,0 +1,14 @@
+{% comment %}
+@component link
+@group Navigation
+@summary A text link inside running text or a table cell. For an action that looks like a button use `<c-button variant="ghost">`; for formatted content from an editor `<c-richtext>` styles its own links.
+@prop href: target (required)
+@prop tone: default | muted = default (muted for secondary links in meta lines)
+@prop external: true opens in a new tab and shows an icon
+@prop class: layout only
+@slot default: the link text
+@example Default, muted, external
+<p>Read the <c-link href="#">vacancy text</c-link> · <c-link href="#" tone="muted">change history</c-link> · <c-link href="https://example.com" external>company site</c-link></p>
+{% endcomment %}
+<c-vars href tone="default" external="" class="" />
+<a href="{{ href }}" class="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline {% if tone == 'muted' %}text-fg-muted hover:text-fg-muted{% else %}text-primary hover:text-primary-hover{% endif %} {{ class }}"{% if external %} target="_blank" rel="noopener"{% endif %} {{ attrs }}>{{ slot }}{% if external %}<c-icon name="external-link" class="size-3.5" />{% endif %}</a>

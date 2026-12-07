@@ -1,0 +1,65 @@
+{% comment %}
+@component card
+@group Layout
+@summary The white block every panel on a page sits in. An optional header carries the title, one info icon and the block's actions; an optional grey footer carries buttons. `padded` gives the body room; `flush` lets a table or a list run edge to edge. A card holds content, so its empty, busy and error states are the content's: put a `<c-state compact>` in the body. Motion: `data-motion="enter"`: fades up on first paint when in view and after an htmx swap.
+@prop title: the header title; no header without it unless `actions` is given
+@prop variant: padded | flush = padded
+@prop icon: optional Lucide id in a tinted tile before the title, where a card has an identity (a dashboard block, a settings section)
+@prop tone: primary | blue | violet | amber | sky | zinc = primary; the tint of the icon tile, for recognition only
+@prop number: a step number in a round primary badge before the title, instead of an icon tile, for a page read as numbered questions (My performance, the Daily start, flow 11)
+@prop description: one grey line under the title that says what the block answers
+@prop surface: white | ai = white. ai is the violet tint of AI output (an AI summary), title in the AI colour
+@prop class: layout only. `h-full` in a grid row makes cards as tall as the row, and the body grows with the card, so a button pinned with `mt-auto` lines up across the row
+@slot default: the body
+@slot info: one info icon right after the title
+@slot actions: buttons in the header, right aligned
+@slot footer: buttons on a grey strip under the body, right aligned
+@example A numbered question
+<c-card number="2" title="How did the weeks go?" description="What was added per week, next to each other, so a week that fell away shows." class="max-w-xl"><p class="text-fg-muted">The bar chart and the week-by-week table.</p></c-card>
+@example With an icon tile
+<div class="grid grid-cols-2 gap-4">
+  <c-card title="Recent applications" icon="inbox" tone="blue"><p>Three new since yesterday.</p></c-card>
+  <c-card title="Waiting on you" icon="hourglass" tone="amber"><p>Two vacancies wait for a check.</p></c-card>
+</div>
+@example Padded, with header, info and actions
+<c-card title="Ideal candidate">
+  <c-slot name="info"><c-icon name="info" label="What the match is scored against" class="text-fg-muted" /></c-slot>
+  <c-slot name="actions"><c-button size="sm" icon="pencil">Edit</c-button></c-slot>
+  <p>Five years in residential construction, leads a team of eight, VCA certified.</p>
+</c-card>
+@example Flush, with a footer
+<c-card title="Recent activity" variant="flush">
+  <ul class="divide-y divide-border">
+    <li class="px-card py-3">Anna de Vries moved to Interview · 2 h</li>
+    <li class="px-card py-3">Client report sent to Bouwbedrijf Jansen · yesterday</li>
+  </ul>
+  <c-slot name="footer"><c-button size="sm" variant="ghost">Open the full list</c-button></c-slot>
+</c-card>
+@example Equal height in a row, buttons on one line
+<div class="grid max-w-3xl grid-cols-2 gap-4">
+  <c-card title="Business Pro" class="h-full"><div class="flex h-full flex-col gap-3"><p>Reach candidates directly.</p><div class="mt-auto grid"><c-button size="sm" variant="primary">Upgrade</c-button></div></div></c-card>
+  <c-card title="Agency Platform" class="h-full"><div class="flex h-full flex-col gap-3"><p>White label.</p><p>Platform fee on top.</p><div class="mt-auto grid"><c-button size="sm" variant="primary">Upgrade</c-button></div></div></c-card>
+</div>
+@example AI output
+<c-card title="AI summary" icon="sparkles" tone="violet" surface="ai">
+  <p>Lead front-end developer, eight years, currently at ING in Amsterdam.</p>
+</c-card>
+@example No header, empty content
+<c-card>
+  <c-state compact title="No notes yet" text="Notes you add to this candidate appear here." />
+</c-card>
+{% endcomment %}
+<c-vars icon="" number="" description="" tone="primary" surface="white" title="" variant="padded" class="" info="" actions="" footer="" />
+<section data-motion="enter" {% if title %}aria-labelledby="card-{{ title|slugify }}"{% endif %} class="flex flex-col overflow-hidden rounded-xl ring-1 {% if surface == 'ai' %}bg-ai-soft ring-ai/20{% else %}bg-surface shadow-xs ring-border{% endif %} {{ class }}" {{ attrs }}>
+  {% if title or actions %}
+  <header class="flex min-h-14 items-center gap-tight px-card pt-4 {% if variant == 'flush' %}pb-4{% else %}pb-1{% endif %}">
+    {% if number %}<span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center self-start rounded-full bg-primary text-sm font-semibold text-primary-fg">{{ number }}</span>{% elif icon %}{% include "cotton/_icon_tile.html" %}{% endif %}
+    {% if title and description %}<div class="flex min-w-0 flex-col gap-0.5"><h2 id="card-{{ title|slugify }}" class="text-section {% if surface == 'ai' %}text-ai-fg{% else %}text-fg{% endif %}">{{ title }}</h2><p class="text-sm text-fg-muted">{{ description }}</p></div>
+    {% elif title %}<h2 id="card-{{ title|slugify }}" class="text-section {% if surface == 'ai' %}text-ai-fg{% else %}text-fg{% endif %}">{{ title }}</h2>{% endif %}
+    {{ info }}
+    {% if actions %}<div class="ml-auto flex items-center gap-tight">{{ actions }}</div>{% endif %}
+  </header>
+  {% endif %}
+  <div class="flex-1 {% if variant == 'padded' %}px-card {% if title or actions %}pt-2 pb-card{% else %}py-card{% endif %}{% endif %}">{{ slot }}</div>
+  {% if footer %}<footer class="flex items-center justify-end gap-tight border-t border-border bg-surface-muted/60 px-card py-3">{{ footer }}</footer>{% endif %}
+</section>

@@ -1,0 +1,143 @@
+{% comment %}
+@component form.select
+@group Forms
+@summary Pick one value from a list. A button styled like c-form.input with a chevron opens a list in the top layer (never clipped by a card's `overflow`); the chosen option carries a check. With more than ten options the list gets a search field, as in c-form.combobox; `searchable` forces it on or off. Keyboard: Enter, Space and the arrow keys open it, arrows, Home and End move, typing jumps to the option that starts with those letters, Enter or a click picks, Esc closes and gives focus back, Tab closes. It submits like a native select because it keeps one: a hidden `<select>` with the name, id and every attribute you pass (hx-*, x-model, @change, data-*), whose value a pick sets and which then fires `input` and `change`. Setting `.value` from a script, `x-model`, a form reset or new `<option>`s all show in the button. For several values use c-form.tags. The placeholder is the bare instruction ("Select client"), never dashes around it; with `required` it is not offered as a choice.
+@prop name: the form field name
+@prop id: id of the hidden select, which `<label for>`, scripts and htmx keep using
+@prop value: the selected value
+@prop options: list of (value, label) pairs; or put <option> elements in the slot instead
+@prop placeholder: first, empty option, e.g. "Select client"
+@prop size: md | sm = md
+@prop searchable: auto | true | false = auto (a search field from eleven options on)
+@prop src: URL that answers ?q=<text> with JSON; use c-form.combobox, which documents it
+@prop busy: true shows the list as loading until options arrive
+@prop create_url: URL that adds what is typed in the search field as a new option; use c-form.combobox, which documents it
+@prop create_label: the text of that add row
+@prop create_note: one grey line beside the add row
+@prop invalid: true paints the error state
+@prop describedby: ids of the help and error text
+@prop disabled: true blocks input
+@prop required: true marks it required; the placeholder then reads as not chosen yet
+@prop class: layout only
+@slot default: <option> / <optgroup> elements, when `options` is not used; `disabled` options show but cannot be picked. An option with `data-initials` (and optionally `data-photo`, an image URL, and `data-color`, the person's own label colour, with initials in the ink that reads on it, as in c-avatar) shows a small avatar before its label, in the list and in the button: for choosing a person, the same badge the rest of the screen draws for them In a list where some options have an avatar, the others keep the same space, so every label starts in one column.
+@example Placeholder, selected
+<div class="grid gap-3 max-w-md">
+  <c-form.select name="ex_client" placeholder="Select client" :options="[('1', 'Acme'), ('2', 'Northwind'), ('3', 'Globex')]" />
+  <c-form.select name="ex_stage" value="2" :options="[('1', 'Longlist'), ('2', 'Shortlist'), ('3', 'Hired')]" />
+</div>
+@example Options in the slot, small
+<div class="grid gap-3 max-w-md">
+  <c-form.select name="ex_sort" size="sm">
+    <option value="score">Best match</option>
+    <option value="recent" selected>Most recent</option>
+  </c-form.select>
+</div>
+@example People, each with their avatar
+<div class="max-w-md">
+  <c-form.select name="ex_person" size="sm" placeholder="Choose a recruiter">
+    <option value="jane" data-initials="RW" data-color="#0f766e">Jane Doe</option>
+    <option value="john" data-initials="SB" data-color="#b45309">John Smith</option>
+    <option value="anna" data-initials="AW" data-color="#99ff99">Anna Wit</option>
+    <option value="mila" data-initials="MJ" data-photo="https://example.invalid/no-such-photo.png">Mila Jansen</option>
+  </c-form.select>
+</div>
+@example Groups and a disabled option
+<div class="max-w-md">
+  <c-form.select name="ex_stage_g" placeholder="Select stage">
+    <optgroup label="Sourcing">
+      <option value="longlist">Longlist</option>
+      <option value="shortlist" selected>Shortlist</option>
+    </optgroup>
+    <optgroup label="With the client">
+      <option value="introduced">Introduced</option>
+      <option value="interview" disabled>Interview · plan one first</option>
+      <option value="hired">Hired</option>
+    </optgroup>
+  </c-form.select>
+</div>
+@example Long list becomes searchable
+<div class="max-w-md">
+  <c-form.select name="ex_city" placeholder="Select city" :options="[('ams', 'Amsterdam'), ('rtm', 'Rotterdam'), ('dh', 'Den Haag'), ('utr', 'Utrecht'), ('ein', 'Eindhoven'), ('gro', 'Groningen'), ('til', 'Tilburg'), ('alm', 'Almere'), ('bre', 'Breda'), ('nij', 'Nijmegen'), ('ens', 'Enschede'), ('hrl', 'Haarlem'), ('arn', 'Arnhem'), ('zwo', 'Zwolle')]" />
+</div>
+@example Required and empty, error, disabled, no options
+<div class="grid gap-3 max-w-md">
+  <c-form.select name="ex_owner" placeholder="Select recruiter" required :options="[('1', 'John'), ('2', 'Jane')]" />
+  <c-form.select name="ex_bad" placeholder="Select contract" invalid :options="[('1', 'Permanent')]" />
+  <c-form.select name="ex_off" value="1" disabled :options="[('1', 'Permanent')]" />
+  <c-form.select name="ex_none" placeholder="Select team" required />
+</div>
+{% endcomment %}
+{% load i18n %}{% trans "No options" as none_label %}{% trans "No matches" as nomatch_label %}{% trans "Search" as search_label %}{% trans "Loading" as busy_label %}{% trans "Type to find the rest" as more_label %}{% trans "Could not load suggestions. Type the value again to retry." as fail_label %}{% trans "Type the name in the search field first." as create_empty %}{% trans "{name} is added and picked." as create_done %}{% trans "It could not be added. Try again, or reload the page." as create_fail %}
+<c-vars name="" id="" value="" options="" placeholder="" size="md" searchable="auto" src="" busy="" create_url="" create_label="" create_note="" invalid="" describedby="" disabled="" required="" class="" />
+<div class="relative flex min-w-0 items-center {{ class }}" data-ui-select
+     x-data="uiSelect({ searchable: '{% if create_url %}true{% else %}{{ searchable|lower }}{% endif %}', src: '{{ src|escapejs }}', busy: {% if busy %}true{% else %}false{% endif %}{% if create_url %}, create: '{{ create_url|escapejs }}', createEmpty: '{{ create_empty|escapejs }}', createDone: '{{ create_done|escapejs }}', createFail: '{{ create_fail|escapejs }}'{% endif %} })"
+     x-on:click.outside="selHide(false)"
+     x-on:keydown.escape.window.capture="if (selOpen) { $event.preventDefault(); $event.stopPropagation(); selHide(true) }"
+     x-on:focusout="if (selOpen && $event.relatedTarget && !$root.contains($event.relatedTarget)) selHide(false)"
+     x-on:resize.window="selPlace()" x-on:scroll.window.capture.passive="selPlace()">
+  <select{% if name %} name="{{ name }}"{% endif %}{% if id %} id="{{ id }}"{% endif %} class="sr-only bottom-0 left-4" tabindex="-1" aria-hidden="true"
+    {% if disabled %}disabled{% endif %} {% if required %}required{% endif %}
+    {{ attrs }}>
+    {% if placeholder %}<option value=""{% if not value %} selected{% endif %}>{{ placeholder }}</option>{% endif %}
+    {% if options %}{% for opt in options %}<option value="{{ opt.0 }}"{% if opt.0|stringformat:'s' == value|stringformat:'s' %} selected{% endif %}>{{ opt.1 }}</option>{% endfor %}{% else %}{{ slot }}{% endif %}
+  </select>
+  <button type="button" x-ref="selTrigger" role="combobox" aria-haspopup="listbox" aria-expanded="false"
+    :aria-expanded="selOpen" :aria-controls="selUid + '-list'" :aria-activedescendant="selOpen && !selSearchable && selActive ? selUid + '-' + selActive : null"
+    class="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg bg-surface text-left text-sm/6 text-fg shadow-xs ring-1 ring-inset transition-shadow focus:outline-3 focus:outline-offset-0
+      {% if size == 'sm' %}h-8 pl-2.5 pr-2{% else %}h-9 pl-3 pr-2.5{% endif %}
+      {% if invalid %}ring-danger/60 focus:ring-danger focus:outline-danger/15{% else %}ring-border-strong hover:ring-border-strong focus:ring-focus focus:outline-focus/20 aria-expanded:ring-focus{% endif %}
+      disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted disabled:shadow-none disabled:ring-border"
+    {% if invalid %}aria-invalid="true"{% endif %}{% if describedby %} aria-describedby="{{ describedby }}"{% endif %}{% if required %} aria-required="true"{% endif %}
+    {% if disabled %}disabled{% endif %} :disabled="selDisabled"
+    x-on:click="selOpen ? selHide(true) : selShow()" x-on:keydown="selKey($event, false)">
+    {# The labels stacked in one grid cell, so the button is as wide as its longest option, like a native select. #}
+    <template x-if="selAvatar"><span class="flex shrink-0">
+      <template x-if="selAvatar.photo"><img :src="selAvatar.photo" alt="" class="size-6 rounded-full object-cover ring-1 ring-border" x-on:error="selAvatar.photo = ''"></template>
+      <template x-if="!selAvatar.photo"><span class="inline-flex size-6 items-center justify-center rounded-full text-xs font-medium select-none" :class="selAvatar.color ? (selAvatar.ink === 'fg' ? 'bg-(--avatar-label) text-fg' : 'bg-(--avatar-label) text-white') : 'bg-neutral-soft text-fg-muted'" :style="selAvatar.color ? '--avatar-label: ' + selAvatar.color : null" x-text="selAvatar.initials"></span></template>
+    </span></template>
+    <span class="grid min-w-0 flex-1">
+      <span class="col-start-1 row-start-1 min-w-0 truncate data-empty:text-fg-subtle"{% if not value %} data-empty{% endif %} :data-empty="selEmpty" x-text="selLabel">{% if value %}{% for opt in options %}{% if opt.0|stringformat:'s' == value|stringformat:'s' %}{{ opt.1 }}{% endif %}{% endfor %}{% else %}{{ placeholder }}{% endif %}</span>
+      <template x-for="it in selItems.slice(0, 100)" :key="it.key"><span class="invisible col-start-1 row-start-1 h-0 min-w-0 truncate" aria-hidden="true" x-text="it.label"></span></template>
+    </span>
+    <span class="flex text-fg-muted"><c-icon name="chevrons-up-down" /></span>
+  </button>
+  <div popover="manual" x-ref="selPanel" data-motion="pop"
+    class="inset-auto m-0 min-w-(--sel-w) max-w-sm overflow-hidden rounded-xl bg-surface p-0 text-sm/6 text-fg shadow-lg ring-1 ring-border">
+    <div x-show="selSearchable" class="flex items-center gap-2 border-b border-border px-3 text-fg-subtle">
+      <c-icon name="search" />
+      {# form="": owned by no form, so it neither submits nor blocks Enter-to-submit in a one-field search form #}
+      <input type="text" form="" x-ref="selSearch" x-model="selQuery" autocomplete="off" enterkeyhint="search" placeholder="{{ search_label }}" aria-label="{{ search_label }}"
+        role="combobox" aria-autocomplete="list" aria-expanded="true" :aria-controls="selUid + '-list'" :aria-activedescendant="selActive ? selUid + '-' + selActive : null"
+        class="h-9 min-w-0 flex-1 border-0 bg-transparent p-0 text-sm/6 text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-0"
+        x-on:input="selFilter()" x-on:keydown="selKey($event, true)">
+      <span x-show="selBusy" x-cloak class="flex"><c-spinner :label="busy_label" /></span>
+    </div>
+    <ul role="listbox" :id="selUid + '-list'" x-ref="selList" class="max-h-72 overflow-y-auto p-1" :aria-labelledby="selLabelledBy" :aria-label="selLabelledBy ? null : selName">
+      <template x-for="it in selView" :key="it.key">
+        <li :id="selUid + '-' + it.key" :role="it.group ? 'presentation' : 'option'" :aria-selected="it.group ? null : String(it.value === selValue && !selEmpty)" :aria-disabled="it.disabled ? 'true' : null"
+          class="flex items-center gap-2"
+          :class="it.group ? 'truncate px-3 pt-2 pb-1 text-xs/5 font-medium text-fg-muted' : ('rounded-lg px-3 py-1 text-sm/6 ' + (it.disabled ? 'cursor-not-allowed text-fg-subtle' : 'cursor-pointer text-fg') + (it.key === selActive ? ' bg-hover' : ''))"
+          x-on:mousedown.prevent x-on:pointermove="if (!it.group && !it.disabled) selActive = it.key" x-on:click="if (!it.group) selPick(it)">
+          <template x-if="it.avatar"><span class="flex shrink-0">
+            <template x-if="it.avatar.photo"><img :src="it.avatar.photo" alt="" class="size-6 rounded-full object-cover ring-1 ring-border" x-on:error="it.avatar.photo = ''"></template>
+            <template x-if="!it.avatar.photo"><span class="inline-flex size-6 items-center justify-center rounded-full text-xs font-medium select-none" :class="it.avatar.color ? (it.avatar.ink === 'fg' ? 'bg-(--avatar-label) text-fg' : 'bg-(--avatar-label) text-white') : 'bg-neutral-soft text-fg-muted'" :style="it.avatar.color ? '--avatar-label: ' + it.avatar.color : null" x-text="it.avatar.initials"></span></template>
+          </span></template>
+          <template x-if="!it.avatar && !it.group && selView.some(o => o.avatar)"><span class="size-6 shrink-0" aria-hidden="true"></span></template>
+          <span class="min-w-0 flex-1 truncate" x-text="it.label"></span>
+          <span class="flex text-fg-muted" x-show="!it.group && it.value === selValue && !selEmpty"><c-icon name="check" /></span>
+        </li>
+      </template>
+      <li role="presentation" x-show="selOpen && !selView.length && selBusy" x-cloak class="px-3 py-2 text-fg-muted">{{ busy_label }}</li>
+      <li role="presentation" x-show="selOpen && !selView.length && !selBusy && !selFailed" x-cloak class="px-3 py-2 text-fg-muted" x-text="selQuery.trim() ? '{{ nomatch_label|escapejs }}' : '{{ none_label|escapejs }}'"></li>
+      <li role="presentation" x-show="selOpen && selMore" x-cloak class="px-3 py-2 text-fg-muted">{{ more_label }}</li>
+      <li role="presentation" x-show="selFailed" x-cloak class="px-3 py-2 text-danger">{{ fail_label }}</li>
+    </ul>
+    {% if create_url %}
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-3 py-2">
+      <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg font-medium text-primary hover:underline disabled:cursor-wait disabled:opacity-60"
+        :disabled="selCreating" x-on:mousedown.prevent x-on:click="selCreate()"><c-icon name="plus" />{{ create_label }}</button>
+      {% if create_note %}<span class="ml-auto text-xs/5 text-fg-muted">{{ create_note }}</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>

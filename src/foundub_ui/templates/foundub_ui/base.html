@@ -1,0 +1,36 @@
+{% comment %}
+The root template for projects that have no layout of their own: the stylesheet and the
+behaviour stack the components need (htmx, Motion, Alpine), a toast host and the global
+confirm dialog. A project with its own layouts points FOUNDUB_UI_BASE_TEMPLATE at its
+root layout instead; the styleguide extends whichever is set.
+
+The stylesheet is the project's own Tailwind build: FOUNDUB_UI_STYLESHEET names its static
+path (default "foundub_ui/app.css").
+{% endcomment %}{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Foundub{% endblock %}</title>
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.setAttribute('data-motion-pending', ''); setTimeout(function () { document.documentElement.removeAttribute('data-motion-pending'); }, 1500); }</script>
+  <link rel="stylesheet" href="{% static foundub_ui_stylesheet|default:'foundub_ui/app.css' %}">
+  <meta name="htmx-config" content='{"refreshOnHistoryMiss": true}'>
+  <script src="{% static 'foundub_ui/vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'foundub_ui/vendor/motion.min.js' %}" defer></script>
+  <script src="{% static 'foundub_ui/motion.js' %}" defer></script>
+  <script src="{% static 'foundub_ui/ui.js' %}" defer></script>
+  <script src="{% static 'foundub_ui/date.js' %}" defer></script>
+  <script src="{% static 'foundub_ui/confirm.js' %}" defer></script>
+  <script src="{% static 'foundub_ui/vendor/alpine-focus.min.js' %}" defer></script>
+  <script src="{% static 'foundub_ui/vendor/alpine-collapse.min.js' %}" defer></script>
+  <script src="{% static 'foundub_ui/vendor/alpine.min.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' {% block body_attrs %}{% endblock %}>
+  {% block body %}{% endblock %}
+  <c-toasts />
+  <c-confirm global />
+  {% block scripts %}{% endblock %}
+</body>
+</html>

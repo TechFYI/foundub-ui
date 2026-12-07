@@ -1,0 +1,56 @@
+{% comment %}
+@component list.pick
+@group Lists and tables
+@summary One card in a master-detail list: picking it shows its detail beside the list instead of opening a page. The card is one button (title and meta are its name), so the keyboard reaches it in one stop; extra attributes land on that button, so `hx-get` and `hx-target` load the detail. The selected card has a primary ring; it is marked by `data-selected` on the card, which the page moves when another card is picked. Toggles in the `actions` slot (`c-icon-toggle`) sit beside the button, not inside it, and stay clickable on their own. For a list where a row opens a page, use `c-list.row` with `href`.
+@prop title: the main line, semibold, data (required)
+@prop meta: one line under the title (company · place)
+@prop selected: true marks the card as the one whose detail is shown
+@prop flat: true for a plain row in a dense list (the conversation list): no card, a divider between rows inside a `divide-y` list, the selected row on the selected tint.
+@prop tone: default | attention = default; attention tints the row with the info soft colour, for a row that waits for you (flat only)
+@prop unread: true sets the title semibold with the unread dot after it; without it a flat row's title is normal weight (flat only)
+@prop truncate: true keeps the meta to one line, cut with an ellipsis
+@prop class: layout only
+@slot leading: a logo or avatar before the text
+@slot default: one or two short lines under the meta (dates, a deadline)
+@slot actions: icon toggles on the right
+@example Selected, with logo, lines and toggles
+<ul class="flex max-w-md flex-col gap-2">
+  <c-list.pick title="Senior planner" meta="by Bol · Utrecht" selected>
+    <c-slot name="leading"><c-avatar name="Bol" size="sm" /></c-slot>
+    Start date 01-11-26 · 12 days left to apply
+    <c-slot name="actions"><c-icon-toggle icon="flag" label="Priority" pressed /><c-icon-toggle icon="star" label="Favourite" /></c-slot>
+  </c-list.pick>
+  <c-list.pick title="Data engineer" meta="by Coolblue · Rotterdam">
+    <c-slot name="leading"><c-avatar name="Coolblue" size="sm" /></c-slot>
+    Start date 15-11-26 · 30 days left to apply
+    <c-slot name="actions"><c-icon-toggle icon="flag" label="Priority" /><c-icon-toggle icon="star" label="Favourite" pressed /></c-slot>
+  </c-list.pick>
+</ul>
+@example Flat rows: read, unread, waiting for you, selected
+<ul class="flex max-w-md flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+  <c-list.pick flat truncate title="Sanne de Vries" meta="DevOps Engineer · Northwind · Utrecht and surroundings">You: Thanks, I will send the invite.</c-list.pick>
+  <c-list.pick flat unread truncate title="Joost Bakker" meta="Data engineer · Coolblue">Thursday after four works for me.</c-list.pick>
+  <c-list.pick flat tone="attention" truncate title="Anna de Vries" meta="Planner · Bol">Could you send the salary range?</c-list.pick>
+  <c-list.pick flat selected truncate title="Mark Visser" meta="Planner · Bol">You: Here it is.</c-list.pick>
+</ul>
+@example Title only
+<ul class="flex max-w-md flex-col gap-2">
+  <c-list.pick title="Accountmanager binnendienst" />
+</ul>
+@example Long title and meta
+<ul class="flex max-w-md flex-col gap-2">
+  <c-list.pick title="Senior medewerker financiele administratie en salarisadministratie voor een groeiende zorgorganisatie" meta="by Zorggroep Midden-Nederland · Amersfoort, Utrecht en omgeving" />
+</ul>
+{% endcomment %}
+<c-vars title meta="" selected="" flat="" tone="default" unread="" truncate="" class="" leading="" actions="" />
+<li class="relative flex items-start gap-3 {% if flat %}px-4 py-3 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-focus {% if selected %}bg-selected-soft{% elif tone == 'attention' %}bg-info-soft hover:bg-hover{% else %}hover:bg-surface-muted{% endif %}{% else %}rounded-xl bg-surface p-4 shadow-xs ring-1 ring-border hover:bg-surface-muted has-focus-visible:ring-2 has-focus-visible:ring-focus data-selected:ring-2 data-selected:ring-accent{% endif %} {{ class }}" {% if selected %}data-selected{% endif %}>
+  {% if leading %}<div class="shrink-0">{{ leading }}</div>{% endif %}
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <button type="button" class="flex min-w-0 cursor-pointer flex-col text-left text-sm focus:outline-none after:absolute after:inset-0{% if not flat %} after:rounded-xl{% endif %}" {% if selected %}aria-current="true"{% endif %} {{ attrs }}>
+      <span role="heading" aria-level="3" class="flex min-w-0 items-center gap-2 text-fg {% if flat and not unread %}font-normal{% else %}font-semibold{% endif %}"><span{% if flat %} class="truncate"{% endif %}>{{ title }}</span>{% if unread %}<span class="size-2 shrink-0 rounded-full bg-badge" aria-hidden="true"></span>{% endif %}</span>
+      {% if meta %}<span class="{% if truncate %}truncate {% endif %}{% if flat %}text-caption{% else %}font-medium{% endif %} text-fg-muted">{{ meta }}</span>{% endif %}
+    </button>
+    {% if slot.strip %}<div class="min-w-0 text-sm text-fg-muted">{{ slot }}</div>{% endif %}
+  </div>
+  {% if actions %}<div class="relative z-10 flex shrink-0 items-center">{{ actions }}</div>{% endif %}
+</li>

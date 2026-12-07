@@ -1,0 +1,61 @@
+{% comment %}
+@component alert
+@group Feedback
+@summary An inline notice that stays on the page until the situation changes: a blocked step, a missing setting, a failed save that needs the user. Transient confirmation ("Saved") is a toast, not an alert. Every danger or waiting alert says what the user can do, in the text or through the `action` slot. Replaces the copied flash blocks and Bootstrap `.alert`; to show Django messages inline, pass `level`.
+@prop tone: neutral | info | positive | waiting | danger = neutral
+@prop level: a Django message `level_tag` (debug | info | success | warning | error); sets the tone, so a message loop needs no mapping
+@prop title: optional first line, semibold
+@prop icon: Lucide id; defaults per tone (info, circle-check, clock, circle-alert)
+@prop dismissible: true adds a close button that hides the alert for this page view
+@prop class: layout only (mb-4, max-w-prose)
+@slot default: the text, one or two sentences
+@slot action: the way forward, usually one `<c-button size="sm">`. Without a title the icon centres on the row, so it lines up with the text next to a button
+@example Tones
+<div class="max-w-2xl space-y-3">
+  <c-alert>Matching uses the criteria as they were when you opened this vacancy.</c-alert>
+  <c-alert tone="info">Candidates from the pool are refreshed every night.</c-alert>
+  <c-alert tone="positive">All 24 candidates were scored.</c-alert>
+  <c-alert tone="waiting">The client has not answered the open question yet.</c-alert>
+  <c-alert tone="danger">The CV could not be read. Upload a PDF or DOCX of at most 10 MB.</c-alert>
+</div>
+@example With title and action
+<c-alert tone="waiting" title="Criteria not approved" class="max-w-2xl">
+  Sourcing starts after the criteria are approved.
+  <c-slot name="action"><c-button size="sm">Review criteria</c-button></c-slot>
+</c-alert>
+@example Error with retry
+<c-alert tone="danger" title="Saving failed" class="max-w-2xl">
+  The connection to the server dropped. Your changes are still in the form.
+  <c-slot name="action"><c-button size="sm" icon="rotate-cw">Try again</c-button></c-slot>
+</c-alert>
+@example Dismissible
+<c-alert tone="info" dismissible class="max-w-2xl">You can now filter the list by availability.</c-alert>
+@example From Django messages
+<div class="max-w-2xl space-y-3">
+  <c-alert level="success">Vacancy saved.</c-alert>
+  <c-alert level="error">The vacancy could not be published. Add a location and try again.</c-alert>
+  {% for m in messages %}<c-alert :level="m.level_tag" dismissible>{{ m }}</c-alert>{% endfor %}
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars tone="neutral" level="" title="" icon="" dismissible="" class="" action="" />
+{% with t=level|default:tone %}
+<div {% if dismissible %}x-data="{ shown: true }" x-show="shown" x-transition.opacity{% endif %}
+     role="{% if t == 'danger' or t == 'error' %}alert{% else %}status{% endif %}"
+     class="flex items-start gap-3 rounded-lg px-4 py-3 text-sm ring-1 ring-inset
+       {% if t == 'info' %}bg-info-soft ring-info/15{% elif t == 'positive' or t == 'success' %}bg-done-soft ring-done/15{% elif t == 'waiting' or t == 'warning' %}bg-waiting-soft ring-waiting/20{% elif t == 'danger' or t == 'error' %}bg-danger-soft ring-danger/15{% else %}bg-surface-muted ring-border{% endif %} {{ class }}"
+     {{ attrs }}>
+  <span class="flex h-5 items-center {% if action and not title %}self-center{% endif %} {% if t == 'info' %}text-info{% elif t == 'positive' or t == 'success' %}text-done{% elif t == 'waiting' or t == 'warning' %}text-waiting{% elif t == 'danger' or t == 'error' %}text-danger{% else %}text-fg-muted{% endif %}">
+    {% if icon %}<c-icon :name="icon" />{% elif t == 'positive' or t == 'success' %}<c-icon name="circle-check" />{% elif t == 'waiting' or t == 'warning' %}<c-icon name="clock" />{% elif t == 'danger' or t == 'error' %}<c-icon name="circle-alert" />{% else %}<c-icon name="info" />{% endif %}
+  </span>
+  <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
+    <div class="min-w-0 flex-1 basis-64 text-fg-muted">
+      {% if title %}<p class="font-semibold text-fg">{{ title }}</p>{% endif %}
+      <div>{{ slot }}</div>
+    </div>
+    {% if action %}<div class="flex shrink-0 items-center gap-2">{{ action }}</div>{% endif %}
+  </div>
+  {% if dismissible %}
+  <button type="button" @click="shown = false" class="-my-1 -mr-1 grid size-7 shrink-0 place-items-center rounded-md text-fg-subtle hover:bg-white/60 hover:text-fg-muted" aria-label="{% trans 'Dismiss' %}"><c-icon name="x" /></button>
+  {% endif %}
+</div>
+{% endwith %}
