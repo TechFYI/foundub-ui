@@ -89,7 +89,7 @@ jobs:
           python -m twine check dist/*
 
   tailwind:
-    name: Tailwind build with the package in a gitignored venv
+    name: Tailwind build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
