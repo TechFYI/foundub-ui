@@ -40,6 +40,8 @@ jobs:
         uses: googleapis/release-please-action@v4
         with:
           config-file: release-please-config.json
+          # The default branch is develop; releases are cut from main.
+          target-branch: main
 
   publish:
     needs: release-please
