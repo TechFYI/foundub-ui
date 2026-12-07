@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "foundub-ui"
-version = "0.1.1"
+version = "0.1.2"
 description = "Foundub's component library: django-cotton components, design tokens and the styleguide."
 readme = "README.md"
 license = { file = "LICENSE" }
