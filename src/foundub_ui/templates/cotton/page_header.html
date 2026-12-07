@@ -1,0 +1,55 @@
+{% comment %}
+@component page-header
+@group Layout
+@summary The top of a page: the one page title, an optional meta line, chips beside the title and the page's actions on the right. The `card` variant is the white block the vacancy screens open with, and can carry a grey strip under it (the job facts); `plain` sits straight on the page for lists and settings. Put it in the `page_header` block of `layouts/app.html`. One title and at most one primary action per page; an explanation goes in an info icon, not in a grey line under the title. Motion: `data-motion="enter"`: fades up on first paint.
+@prop title: the page title (required, one per screen)
+@prop meta: one grey line under the title: facts like location or a count, not an explanation
+@prop variant: card | plain = card
+@prop icon: optional Lucide id in a tinted tile before the title, for a page with an identity (Jobs, Candidates, Clients); the `leading` slot wins when both are set
+@prop tone: primary | blue | violet | amber | sky | zinc = primary; the tint of the icon tile, for recognition only
+@prop back: URL of a back link above the title. Only on pages below another page (a detail, an edit form); never on a page the sidebar opens, the sidebar is the way back there
+@prop back_label: the back link's text = "Back"
+@prop class: layout only
+@slot leading: a logo or avatar before the title
+@slot info: one info icon right after the title
+@slot chips: chips beside the title (status, ID)
+@slot actions: buttons on the right; at most one primary
+@slot default: card only, a grey strip under the header (job facts, a summary)
+@example Plain, with an icon tile
+<c-page-header variant="plain" title="Jobs" icon="briefcase">
+  <c-slot name="actions"><c-button variant="primary" icon="plus">Add vacancy</c-button></c-slot>
+</c-page-header>
+@example Card with chips, meta, actions and a strip
+<c-page-header title="Frontend Developer" meta="Amsterdam · Hybrid · 32 to 40 hours">
+  <c-slot name="leading"><c-avatar name="Bouwbedrijf Jansen" /></c-slot>
+  <c-slot name="chips"><c-chip tone="id">ID 4821</c-chip><c-chip tone="positive">Published</c-chip></c-slot>
+  <c-slot name="actions"><c-button icon="external-link">View details</c-button><c-button variant="primary" icon="share-2">Share link</c-button></c-slot>
+  <div class="flex flex-wrap items-center gap-tight"><span class="font-semibold">Job facts</span><c-chip on_panel>HBO</c-chip><c-chip on_panel>3 years</c-chip><c-chip on_panel>Dutch</c-chip></div>
+</c-page-header>
+@example Plain with a back link
+<c-page-header variant="plain" title="All jobs" meta="128 open · 14 archived" back="#home" back_label="Dashboard">
+  <c-slot name="actions"><c-button variant="primary" icon="plus">Add job</c-button></c-slot>
+</c-page-header>
+@example Title only
+<c-page-header variant="plain" title="Clients" />
+{% endcomment %}
+{% load i18n %}<c-vars icon="" tone="primary" title="" meta="" variant="card" back="" back_label="" class="" leading="" info="" chips="" actions="" />
+<header data-motion="enter" class="{% if variant == 'card' %}overflow-hidden rounded-xl bg-surface shadow-xs ring-1 ring-border{% endif %} {{ class }}" {{ attrs }}>
+  <div class="flex flex-col gap-tight {% if variant == 'card' %}px-card py-4{% endif %}">
+    {% if back %}<a href="{{ back }}" class="inline-flex items-center gap-1 self-start rounded-md text-body-strong text-primary hover:underline"><c-icon name="arrow-left" />{% if back_label %}{{ back_label }}{% else %}{% trans "Back" %}{% endif %}</a>{% endif %}
+    <div class="flex flex-wrap items-center gap-4">
+      {% if leading %}<div class="flex shrink-0">{{ leading }}</div>{% elif icon %}{% with tile_size="lg" %}{% include "cotton/_icon_tile.html" %}{% endwith %}{% endif %}
+      {# basis-80: below 320px for the title the actions wrap under it, rather than squeezing a long title onto four lines. #}
+      <div class="flex min-w-0 flex-1 basis-80 flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-tight">
+          <h1 class="text-title text-fg">{{ title }}</h1>
+          {{ info }}
+          {% if chips %}<div class="flex flex-wrap items-center gap-tight">{{ chips }}</div>{% endif %}
+        </div>
+        {% if meta %}<p class="text-sm text-fg-muted">{{ meta }}</p>{% endif %}
+      </div>
+      {% if actions %}<div class="flex shrink-0 flex-wrap items-center gap-tight">{{ actions }}</div>{% endif %}
+    </div>
+  </div>
+  {% if variant == 'card' and slot.strip %}<div class="border-t border-border bg-surface-muted/60 px-card py-3">{{ slot }}</div>{% endif %}
+</header>

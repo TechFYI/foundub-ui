@@ -1,0 +1,17 @@
+{% comment %}
+@component menu header
+@group Navigation
+@summary A heading inside `<c-menu>`: who or what the actions apply to, or the name of a group of items. Semibold grey, not interactive.
+@slot default: the heading, a name or at most three words
+@example Header and groups
+<c-menu id="sg-menu-header" label="Candidate actions">
+  <c-menu.header>For Jan de Vries</c-menu.header>
+  <c-menu.item icon="send">Approach</c-menu.item>
+  <c-menu.divider />
+  <c-menu.header>Move to</c-menu.header>
+  <c-menu.item>Preselection</c-menu.item>
+  <c-menu.item>Funnel</c-menu.item>
+</c-menu>
+{% endcomment %}
+<c-vars class="" />
+<div role="presentation" class="truncate px-3 pt-2 pb-1 text-caption text-fg-muted {{ class }}" {{ attrs }}>{{ slot }}</div>

@@ -1,0 +1,51 @@
+{% comment %}
+@component form.field
+@group Forms
+@summary A labelled control: the label, the control, then either one line of help or the error. Help states a constraint only, never encouragement. An error says what went wrong and what to do about it, in red, and replaces the help while it shows. With `group`, it is a fieldset whose legend names a set of radios or checkboxes.
+@prop label: the field name, a few words
+@prop for: id of the control; links the label and gives the help and error their ids (`<for>-help`, `<for>-error`), which the control lists in `describedby`
+@prop help: one line, a constraint ("PDF or DOCX · max 10 MB")
+@prop error: what went wrong and what to do ("Enter an email address like name@company.nl")
+@prop required: true shows the required marker
+@prop group: true renders a fieldset and legend, for a set of radios or checkboxes
+@prop class: layout only (grid placement, width)
+@slot default: the control (c-form.input, c-form.select, ...)
+@slot info: optional `i` beside the label that explains the field (c-info)
+@example Label, control, help
+<c-form.field label="Email" for="ex-f-email" help="We only use it for interview invites" class="max-w-md">
+  <c-form.input type="email" id="ex-f-email" name="email" describedby="ex-f-email-help" />
+</c-form.field>
+@example Required with an error
+<c-form.field label="Email" for="ex-f-email2" required error="This is not an email address. Enter one like name@company.nl." class="max-w-md">
+  <c-form.input type="email" id="ex-f-email2" name="email" value="anna@" required invalid describedby="ex-f-email2-error" />
+</c-form.field>
+@example With an info i
+<c-form.field label="Knock-out" for="ex-f-ko" class="max-w-md">
+  <c-slot name="info"><c-info label="About Knock-out" text="A candidate who does not meet a knock-out is not shortlisted." /></c-slot>
+  <c-form.select id="ex-f-ko" name="ko" placeholder="Select criterion" :options="[('1', 'Driving licence B'), ('2', 'Dutch C1')]" />
+</c-form.field>
+@example A group of radios
+<c-form.field label="Contract" group required error="Choose the contract type before you publish.">
+  <div class="flex flex-wrap gap-4">
+    <c-form.radio name="ex_f_contract" value="perm" label="Permanent" invalid />
+    <c-form.radio name="ex_f_contract" value="temp" label="Temporary" invalid />
+  </div>
+</c-form.field>
+{% endcomment %}
+{% load i18n %}
+<c-vars label="" for="" help="" error="" required="" group="" class="" info="" />
+{% if group %}
+<fieldset class="min-w-0 {{ class }}" {{ attrs }}>
+  {% if label %}<legend class="mb-2 flex items-center gap-1 text-label text-fg">{{ label }}{% if required %}<span class="text-danger" aria-hidden="true"> *</span><span class="sr-only"> ({% trans "required" %})</span>{% endif %}{{ info }}</legend>{% endif %}
+  <div class="flex flex-col gap-2">
+{% else %}
+<div class="flex min-w-0 flex-col gap-2 {{ class }}" {{ attrs }}>
+  {% if label %}<span class="flex items-center gap-1"><label{% if for %} for="{{ for }}"{% endif %} class="text-label text-fg">{{ label }}{% if required %}<span class="text-danger" aria-hidden="true"> *</span><span class="sr-only"> ({% trans "required" %})</span>{% endif %}</label>{{ info }}</span>{% endif %}
+{% endif %}
+  {{ slot }}
+  {% if error %}
+  <p{% if for %} id="{{ for }}-error"{% endif %} class="flex items-start gap-1 text-sm text-danger"><span class="flex h-lh items-center"><c-icon name="circle-alert" /></span><span>{{ error }}</span></p>
+  {% elif help %}
+  <p{% if for %} id="{{ for }}-help"{% endif %} class="text-sm text-fg-muted">{{ help }}</p>
+  {% endif %}
+{% if group %}</div></fieldset>{% else %}</div>{% endif %}

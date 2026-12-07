@@ -1,0 +1,15 @@
+{% comment %}
+@component menu note
+@group Navigation
+@summary A quiet line at the end of a group in `<c-menu>` that says what the items above it will do, so nobody has to try one to find out. Not interactive; one short sentence.
+@slot default: the sentence
+@example Note under a group of moves
+<c-menu id="sg-menu-note" label="Candidate actions">
+  <c-menu.header>Move</c-menu.header>
+  <c-menu.item icon="send">Offer to the client · Longlist</c-menu.item>
+  <c-menu.item icon="circle-x" tone="destructive">Mark as dropped out</c-menu.item>
+  <c-menu.note>Every move opens Log contact first, so the reason is recorded.</c-menu.note>
+</c-menu>
+{% endcomment %}
+<c-vars class="" />
+<p role="presentation" class="max-w-64 px-3 pt-1 pb-2 text-caption text-fg-muted {{ class }}" {{ attrs }}>{{ slot }}</p>

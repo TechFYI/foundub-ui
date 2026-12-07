@@ -1,0 +1,30 @@
+{% comment %}
+@component form.actions
+@group Forms
+@summary The footer of a form: its buttons, right-aligned, primary last. Nothing else goes in it, no explanation under or beside the buttons. With `start`, a secondary action such as Delete sits on the left, away from the primary.
+@prop divider: true draws a line above it, for a long form
+@prop class: layout only
+@slot default: the buttons, primary last (c-button)
+@slot start: an action that belongs on the left, apart from the rest
+@example Default
+<c-form.actions>
+  <c-button>Cancel</c-button>
+  <c-button variant="primary" type="submit">Save vacancy</c-button>
+</c-form.actions>
+@example With a divider and a left action
+<c-form.actions divider>
+  <c-slot name="start"><c-button variant="destructive" icon="trash-2">Delete</c-button></c-slot>
+  <c-button>Cancel</c-button>
+  <c-button variant="primary" type="submit">Save</c-button>
+</c-form.actions>
+@example Busy while saving
+<c-form.actions>
+  <c-button reason="Wait until saving is done">Cancel</c-button>
+  <c-button variant="primary" busy>Saving</c-button>
+</c-form.actions>
+{% endcomment %}
+<c-vars divider="" class="" start="" />
+<div class="flex flex-wrap items-center gap-3 {% if divider %}border-t border-border pt-6{% endif %} {{ class }}" {{ attrs }}>
+  {% if start %}<div class="flex flex-wrap items-center gap-3">{{ start }}</div>{% endif %}
+  <div class="ml-auto flex flex-wrap items-center justify-end gap-3">{{ slot }}</div>
+</div>

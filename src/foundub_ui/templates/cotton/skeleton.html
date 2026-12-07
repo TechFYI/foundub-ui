@@ -1,0 +1,49 @@
+{% comment %}
+@component skeleton
+@group Feedback
+@summary The shape of content before it lands, so the page does not jump when it does. Use it where the layout is known (a list, a card, a profile head); use `<c-state kind="busy">` where it is not. Grey blocks with a slow pulse, hidden from screen readers; the wrapper announces "Loading" once.
+@prop shape: lines | rows | avatar | block = lines
+@prop count: how many lines or rows = 3
+@prop label: what is loading, for screen readers = "Loading"
+@prop class: layout only (w-full, max-w-md, h-32 for a block)
+@example Lines (a paragraph or a card body)
+<c-skeleton class="max-w-md" />
+@example Rows (a list of candidates)
+<c-skeleton shape="rows" count="4" label="Loading candidates" />
+@example Avatar (a person heading)
+<c-skeleton shape="avatar" />
+@example Block (a chart or an image)
+<c-skeleton shape="block" class="h-32 max-w-md" />
+{% endcomment %}
+{% load i18n %}<c-vars shape="lines" count="3" label="" class="" />
+{% with n=count|add:0 %}{% with marks=""|rjust:n|make_list %}
+<div role="status" aria-busy="true" class="animate-pulse {% if shape == 'rows' %}divide-y divide-border{% elif shape == 'lines' %}space-y-3{% endif %} {{ class }}" {{ attrs }}>
+  <span class="sr-only">{% if label %}{{ label }}{% else %}{% trans "Loading" %}{% endif %}</span>
+  {% if shape == 'block' %}
+    <div aria-hidden="true" class="size-full min-h-8 rounded-xl bg-track"></div>
+  {% elif shape == 'avatar' %}
+    <div aria-hidden="true" class="flex items-center gap-3">
+      <div class="size-10 shrink-0 rounded-full bg-track"></div>
+      <div class="flex-1 space-y-2">
+        <div class="h-3 w-40 rounded bg-track"></div>
+        <div class="h-3 w-24 rounded bg-neutral-soft"></div>
+      </div>
+    </div>
+  {% elif shape == 'rows' %}
+    {% for mark in marks %}
+    <div aria-hidden="true" class="flex items-center gap-3 py-3">
+      <div class="size-8 shrink-0 rounded-full bg-track"></div>
+      <div class="flex-1 space-y-2">
+        <div class="h-3 rounded bg-track {% cycle 'w-1/3' 'w-1/4' 'w-2/5' %}"></div>
+        <div class="h-3 rounded bg-neutral-soft {% cycle 'w-1/2' 'w-2/3' 'w-2/5' %}"></div>
+      </div>
+      <div class="h-6 w-16 shrink-0 rounded-md bg-neutral-soft"></div>
+    </div>
+    {% endfor %}
+  {% else %}
+    {% for mark in marks %}
+    <div aria-hidden="true" class="h-3 rounded bg-track {% if forloop.last and not forloop.first %}w-2/3{% else %}{% cycle 'w-full' 'w-11/12' 'w-5/6' %}{% endif %}"></div>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endwith %}{% endwith %}

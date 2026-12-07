@@ -1,0 +1,44 @@
+{% comment %}
+@component form.toggle
+@group Forms
+@summary An on/off switch for a setting. Grey off, the accent colour on (violet for an AI setting). It is a checkbox with role="switch", so it submits like one. For choosing between options, use the segmented control.
+@prop name: the form field name
+@prop value: the submitted value = on
+@prop id: element id
+@prop label: the setting
+@prop description: one line under the label, only for a constraint
+@prop checked: true switches it on
+@prop tone: positive | ai = positive
+@prop disabled: true blocks it
+@prop class: layout only
+@slot (none) other attributes (hx-post, hx-trigger="change", x-model) pass to the <input>
+@example On and off
+<div class="grid gap-3">
+  <c-form.toggle name="ex_mail" label="Email the candidate" checked />
+  <c-form.toggle name="ex_client" label="Share with the client" />
+</div>
+@example With a description, AI tone
+<div class="grid gap-3 max-w-md">
+  <c-form.toggle name="ex_ai" tone="ai" label="Draft the message with AI" description="Uses the vacancy and the CV" checked />
+</div>
+@example Disabled
+<div class="grid gap-3">
+  <c-form.toggle name="ex_lock" label="Sync to the ATS" checked disabled />
+  <c-form.toggle name="ex_lock2" label="Send a reminder" disabled />
+</div>
+@example Without a visible label
+<c-form.toggle name="ex_row" aria-label="Active" checked />
+{% endcomment %}
+<c-vars name="" value="on" id="" label="" description="" checked="" tone="positive" disabled="" class="" />
+<label class="inline-flex {% if description %}items-start{% else %}items-center{% endif %} gap-3 {% if disabled %}cursor-not-allowed{% else %}cursor-pointer{% endif %} {{ class }}">
+  <span class="relative flex shrink-0">
+    <input type="checkbox" role="switch"{% if name %} name="{{ name }}"{% endif %} value="{{ value }}"{% if id %} id="{{ id }}"{% endif %}
+      class="peer sr-only" {% if checked %}checked{% endif %} {% if disabled %}disabled{% endif %} {{ attrs }}>
+    <span class="h-6 w-11 rounded-full bg-track inset-ring inset-ring-border transition-colors duration-200 {% if tone == 'ai' %}peer-checked:bg-ai{% else %}peer-checked:bg-accent{% endif %} peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-50"></span>
+    <span class="pointer-events-none absolute left-0.5 top-0.5 size-5 rounded-full bg-surface shadow-sm ring-1 ring-border transition-transform duration-200 ease-out peer-checked:translate-x-5"></span>
+  </span>
+  {% if label or description %}<span class="flex flex-col">
+    {% if label %}<span class="text-label {% if disabled %}text-fg-subtle{% else %}text-fg{% endif %}">{{ label }}</span>{% endif %}
+    {% if description %}<span class="text-sm text-fg-muted">{{ description }}</span>{% endif %}
+  </span>{% endif %}
+</label>

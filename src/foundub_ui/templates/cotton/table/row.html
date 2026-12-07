@@ -1,0 +1,75 @@
+{% comment %}
+@component table.row
+@group Lists and tables
+@summary One body row of a `c-table`, split from the next by a soft line, tinted on hover. With `href` the whole row opens that page on click (a click on a link, button or checkbox inside it still does its own thing; Ctrl or Cmd click opens a new tab; selecting text in the row to copy it does not open the page, see uiRowOpen in ui.js); give the title cell the same `href` so keyboard and screen reader users get a real link. A ticked `c-table.select` tints the row; `selected` does the same from the server. A row with a `detail` slot or `detail_url` expands in place: put `expand` on one of its cells for the toggle, and the detail opens under the row across the full width, loaded from `detail_url` the first time it opens.
+@prop href: the page the row opens on click
+@prop selected: true tints the row as selected (server side)
+@prop tone: default | attention | danger | muted = default (attention is amber tinted, for a row that needs action; danger is red tinted, for a row that failed, such as a request that got an error; muted fades a row marked not relevant)
+@prop total: true for the total line in the table's `totals` slot (semibold)
+@prop detail_url: URL the expanded detail is loaded from with htmx, once, on first open; skeleton lines while it loads, an error with a retry when it fails
+@prop detail_select: CSS selector of the part of the `detail_url` response to show, when it returns a whole page
+@prop expanded: true renders the detail open
+@prop cols: number of columns, for the full-width detail cell = 100
+@prop hidden: true renders the row hidden (the `hidden` attribute), for a row a script reveals later, such as a folded line of results; false leaves it visible
+@prop class: layout only
+@slot default: the `c-table.cell`, `c-table.select` and `c-table.actions` cells
+@slot detail: what the row shows when expanded, when it is already known on the server
+@example Clickable rows, attention and muted
+<c-table caption="Vacancies">
+  <c-slot name="head"><c-table.head><c-table.th>Vacancy</c-table.th><c-table.th>Status</c-table.th></c-table.head></c-slot>
+  <c-table.row href="#vacancy-1"><c-table.cell href="#vacancy-1">Senior planner</c-table.cell><c-table.cell><c-chip tone="positive">Open</c-chip></c-table.cell></c-table.row>
+  <c-table.row href="#vacancy-2" tone="attention"><c-table.cell href="#vacancy-2" meta="No candidates for 14 days">Data engineer</c-table.cell><c-table.cell><c-chip tone="waiting">Needs attention</c-chip></c-table.cell></c-table.row>
+  <c-table.row href="#vacancy-3" tone="muted"><c-table.cell href="#vacancy-3">Office manager</c-table.cell><c-table.cell><c-chip>Not relevant</c-chip></c-table.cell></c-table.row>
+</c-table>
+@example Danger: a failed row in a log
+<c-table caption="Requests">
+  <c-slot name="head"><c-table.head><c-table.th kind="date">Time</c-table.th><c-table.th>Address</c-table.th><c-table.th kind="number">Status</c-table.th></c-table.head></c-slot>
+  <c-table.row><c-table.cell kind="date">09:11:20</c-table.cell><c-table.cell>GET /clients/search/?q=duo</c-table.cell><c-table.cell kind="number">200</c-table.cell></c-table.row>
+  <c-table.row tone="danger"><c-table.cell kind="date">09:11:33</c-table.cell><c-table.cell>POST /vacpool/edit/412/</c-table.cell><c-table.cell kind="number">500</c-table.cell></c-table.row>
+</c-table>
+@example Selected
+<c-table caption="Contracts">
+  <c-slot name="head"><c-table.head><c-table.th>Contract</c-table.th><c-table.th>Status</c-table.th></c-table.head></c-slot>
+  <c-table.row selected><c-table.cell>Bol framework</c-table.cell><c-table.cell><c-chip tone="positive">Signed</c-chip></c-table.cell></c-table.row>
+  <c-table.row><c-table.cell>ASML pilot</c-table.cell><c-table.cell><c-chip>Draft</c-chip></c-table.cell></c-table.row>
+</c-table>
+@example Expandable: from the page, from the server, failing
+<c-table caption="Upload log">
+  <c-slot name="head"><c-table.head><c-table.th>File</c-table.th><c-table.th align="right">Rows</c-table.th></c-table.head></c-slot>
+  <c-table.row expanded>
+    <c-table.cell expand>vacancies_september.xlsx</c-table.cell><c-table.cell numeric>214</c-table.cell>
+    <c-slot name="detail">212 rows imported · 2 skipped because the client name was empty.</c-slot>
+  </c-table.row>
+  <c-table.row detail_url="/styleguide/" detail_select="main > p">
+    <c-table.cell expand>candidates_week_40.csv</c-table.cell><c-table.cell numeric>58</c-table.cell>
+  </c-table.row>
+  <c-table.row detail_url="/styleguide/missing/">
+    <c-table.cell expand>broken_export.csv</c-table.cell><c-table.cell numeric>0</c-table.cell>
+  </c-table.row>
+</c-table>
+The detail loads into itself (hx-target="this"): htmx 2 inherits hx-target, and inside Matching's #matching-table the detail went to the table and was dropped, so an opened row kept its loading bars.
+{% endcomment %}
+{% load i18n %}<c-vars href="" selected="" tone="default" total="" detail_url="" detail_select="" expanded="" cols="100" hidden="" class="" detail="" />
+{% if detail or detail_url %}<tbody x-data="{ open: {% if expanded %}true{% else %}false{% endif %}, failed: false }" class="border-t border-border">{% endif %}
+<tr class="{% if not detail and not detail_url %}border-t border-border{% endif %}
+  {% if total %}font-semibold{% elif selected %}bg-surface-muted{% elif tone == 'attention' %}bg-waiting-soft hover:bg-waiting-soft/60{% elif tone == 'danger' %}bg-danger-soft hover:bg-danger-soft/60{% else %}bg-surface transition-colors hover:bg-surface-muted has-checked:bg-surface-muted{% endif %}
+  {% if tone == 'muted' %}opacity-60{% endif %} {% if href %}cursor-pointer{% endif %} {{ class }}"
+  {% if href %}x-data @click="uiRowOpen($event, '{{ href|escapejs }}')"{% endif %}
+  {% if selected %}aria-selected="true"{% endif %} {% if hidden %}hidden{% endif %} {{ attrs }}>{{ slot }}</tr>
+{% if detail or detail_url %}
+<tr x-show="open" {% if not expanded %}x-cloak{% endif %} class="bg-surface-muted">
+  <td colspan="{{ cols }}" class="border-t border-border px-4 py-4">
+    {% if detail_url %}
+    <div x-show="!failed" x-ref="detail" hx-get="{{ detail_url }}" hx-trigger="intersect once, ui:retry" hx-target="this" hx-swap="innerHTML" {% if detail_select %}hx-select="{{ detail_select }}"{% endif %}
+      x-on:htmx:response-error.camel="failed = true" x-on:htmx:send-error.camel="failed = true">
+      <c-skeleton count="2" class="max-w-lg" />
+    </div>
+    <div x-show="failed" x-cloak role="alert" class="flex flex-wrap items-center gap-3">
+      <span class="text-danger-fg">{% trans "The details could not be loaded." %}</span>
+      <c-button size="sm" icon="rotate-cw" @click="failed = false; htmx.trigger($refs.detail, 'ui:retry')">{% trans "Try again" %}</c-button>
+    </div>
+    {% else %}{{ detail }}{% endif %}
+  </td>
+</tr>
+</tbody>
+{% endif %}

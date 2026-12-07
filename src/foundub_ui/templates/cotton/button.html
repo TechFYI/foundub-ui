@@ -1,0 +1,59 @@
+{% comment %}
+@component button
+@group Actions
+@summary The only button in the product. One primary per view. A button that cannot act still renders and says why, through `reason`; never a dead grey button. Motion: a press scales it to 98%.
+@prop variant: primary | secondary | ghost | destructive | ai | soft = secondary (soft: the light violet of Approach in a candidate row)
+@prop size: md | sm = md (sm only inside table rows and toolbars)
+@prop icon: Lucide id shown before the label
+@prop brand: linkedin | whatsapp, the brand mark (`c-brand-mark`) instead of an icon, for a link that opens that app; with `icon_only` a contact link in a conversation header
+@prop icon_only: true for a square icon button; then `label` is required
+@prop collapse: true for a button in a table row: always square, the icon only, at every width. The label is read out and belongs in a `c-tooltip` around the button, which shows it on hover. (It used to unfold into a label in a wide container, which wrapped inside the narrow action column.) In a candidate list the report button (`ai`, sparkles) and Approach (secondary, send) never collapse; the other row actions may
+@prop label: accessible name for icon_only buttons
+@prop href: renders an <a> instead of a <button>
+@prop type: button | submit = button
+@prop busy: true shows a spinner and blocks clicks 
+@prop badge: a short count in the red badge token, after the label or on the corner of an icon-only button ("1 new", "3"). The only red: it says something needs you (#1507)
+@prop dot: waiting | danger, a small dot on the corner of an icon-only button: a state without a number (awaiting a reply)
+@prop reason: why the action is unavailable; renders the button inert with this text as its tooltip. A script that locks and unlocks a button sets the native `disabled` attribute instead, which greys it the same way, and shows the reason beside it
+@prop class: layout only (w-full, ml-auto)
+@slot default: the label
+@example Variants
+<div class="flex flex-wrap gap-2">
+  <c-button variant="primary">Save vacancy</c-button>
+  <c-button>Cancel</c-button>
+  <c-button variant="ghost">Show more</c-button>
+  <c-button variant="ai" icon="sparkles">Generate report</c-button>
+  <c-button variant="soft" icon="send">Approach</c-button>
+  <c-button variant="destructive" icon="ban">Blacklist</c-button>
+</div>
+@example With icon, link, small, icon only
+<div class="flex flex-wrap items-center gap-2">
+  <c-button variant="primary" icon="plus">Add candidate</c-button>
+  <c-button href="#" icon="external-link">Open vacancy</c-button>
+  <c-button size="sm" variant="ai" icon="sparkles">Match report</c-button>
+  <c-button icon_only icon="ellipsis" label="More actions" />
+</div>
+@example Collapses to its icon in a narrow table (a report and Approach keep their label)
+<div class="@container max-w-md">
+  <div class="flex gap-2">
+    <c-button size="sm" variant="ai" icon="sparkles">Match report</c-button>
+    <c-button size="sm" variant="soft" icon="send">Approach</c-button>
+    <c-tooltip text="Take into Preselection"><c-button size="sm" icon="arrow-right" collapse>Preselection</c-button></c-tooltip>
+  </div>
+</div>
+@example Busy and unavailable
+<div class="flex flex-wrap gap-2">
+  <c-button variant="primary" busy>Saving</c-button>
+  <c-button reason="This candidate has no CV yet">Generate report</c-button>
+</div>
+@example A badge and a dot
+<div class="flex flex-wrap items-center gap-3">
+  <c-button icon="mail" badge="1 new">Conversations 2</c-button>
+  <c-button icon_only icon="mail" label="3 unread conversations" badge="3" />
+  <c-button icon_only icon="mail" label="Awaiting a reply" dot="waiting" />
+  <c-button icon_only size="sm" brand="whatsapp" label="Open in WhatsApp" href="#" />
+  <c-button icon_only size="sm" brand="linkedin" label="LinkedIn profile" href="#" />
+</div>
+{% endcomment %}
+<c-vars variant="secondary" size="md" icon="" brand="" icon_only="" collapse="" label="" href="" type="button" busy="" reason="" badge="" dot="" class="" />
+{% if reason %}<c-tooltip :text="reason">{% include "cotton/_button_el.html" %}</c-tooltip>{% else %}{% include "cotton/_button_el.html" %}{% endif %}

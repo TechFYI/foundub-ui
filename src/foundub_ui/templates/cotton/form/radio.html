@@ -1,0 +1,39 @@
+{% comment %}
+@component form.radio
+@group Forms
+@summary One option of a single choice. Put a set inside c-form.field with `group` so they share a legend. For two to four options that read as a switch (Day · Week · Month), the segmented control is the better fit.
+@prop name: the form field name, the same for every radio in the set
+@prop value: the submitted value of this option
+@prop id: element id
+@prop label: the text beside it; or use the slot
+@prop checked: true selects it
+@prop invalid: true paints the error state
+@prop disabled: true blocks it
+@prop required: true marks the set required
+@prop class: layout only
+@slot default: the label, when it needs markup
+@example A set
+<div class="grid gap-2" role="radiogroup" aria-label="Contract">
+  <c-form.radio name="ex_contract" value="perm" label="Permanent" checked />
+  <c-form.radio name="ex_contract" value="temp" label="Temporary" />
+  <c-form.radio name="ex_contract" value="free" label="Freelance" />
+</div>
+@example Error and disabled
+<div class="grid gap-2">
+  <c-form.radio name="ex_hours" value="full" label="Full time" invalid />
+  <c-form.radio name="ex_hours" value="part" label="Part time" invalid />
+  <c-form.radio name="ex_lock" value="x" label="Set by the client" checked disabled />
+</div>
+{% endcomment %}
+<c-vars name="" value="" id="" label="" checked="" invalid="" disabled="" required="" class="" />
+<label class="inline-flex items-start gap-2 text-sm {% if disabled %}cursor-not-allowed text-fg-subtle{% else %}cursor-pointer text-fg{% endif %} {{ class }}">
+  <span class="relative flex h-lh shrink-0 items-center">
+    <input type="radio"{% if name %} name="{{ name }}"{% endif %} value="{{ value }}"{% if id %} id="{{ id }}"{% endif %}
+      class="peer size-4 appearance-none rounded-full border bg-surface shadow-xs transition-colors checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:border-border disabled:bg-neutral-soft disabled:checked:bg-track {% if invalid %}border-danger/60{% else %}border-border-strong hover:border-border-strong{% endif %} {% if not disabled %}cursor-pointer{% endif %}"
+      {% if checked %}checked{% endif %} {% if invalid %}aria-invalid="true"{% endif %}
+      {% if disabled %}disabled{% endif %} {% if required %}required{% endif %}
+      {{ attrs }}>
+    <span class="pointer-events-none absolute inset-0 hidden items-center justify-center peer-checked:flex"><span class="size-1.5 rounded-full bg-surface"></span></span>
+  </span>
+  {% if label or slot %}<span>{{ label }}{{ slot }}</span>{% endif %}
+</label>

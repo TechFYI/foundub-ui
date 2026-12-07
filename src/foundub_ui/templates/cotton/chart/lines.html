@@ -1,0 +1,69 @@
+{% comment %}
+@component chart.lines
+@group Data display
+@summary Running totals over a period as lines, one per series, which the reader ticks on and off: where the work went over the weeks (Through the period on My performance, flow 11). Each line takes the colour of its stage (the same hue as c-status), so Longlist is the same blue-green here as in the funnel. Nothing on it is a target. Drawn as inline SVG by Alpine, no chart library. The data comes from a `json_script` element: `{"labels": [...], "series": [{"key", "label", "status", "values": [...]}], "marker": index or null, "marker_label": "today"}`. Empty (every value 0) says so instead of drawing flat lines.
+@prop data: id of the `json_script` element that holds the data (required)
+@prop label: accessible name of the chart (required)
+@prop empty: text when there is nothing to draw = "Nothing moved in this period"
+@prop class: layout only
+@example Stages over a month, today in week 3
+<script type="application/json" id="ex-chart-lines">{"labels": ["week 1", "week 2", "week 3", "week 4", "week 5"], "marker": 2, "marker_label": "today", "series": [{"key": "preselected", "label": "Preselected", "status": "preselected", "values": [9, 24, 48, 48, 48]}, {"key": "longlist", "label": "Longlist", "status": "longlist", "values": [7, 15, 31, 31, 31]}, {"key": "shortlist", "label": "Shortlist", "status": "shortlist", "values": [2, 6, 11, 11, 11]}, {"key": "intake", "label": "Intake", "status": "interview", "values": [1, 3, 6, 6, 6]}, {"key": "hired", "label": "Hired", "status": "hired", "values": [0, 0, 1, 1, 1]}]}</script>
+<c-chart.lines data="ex-chart-lines" label="Through the period" class="max-w-2xl" />
+@example Empty
+<script type="application/json" id="ex-chart-empty">{"labels": ["week 1", "week 2", "week 3", "week 4"], "marker": null, "marker_label": "", "series": [{"key": "longlist", "label": "Longlist", "status": "longlist", "values": [0, 0, 0, 0]}, {"key": "hired", "label": "Hired", "status": "hired", "values": [0, 0, 0, 0]}]}</script>
+<c-chart.lines data="ex-chart-empty" label="Through the period" class="max-w-2xl" />
+{% endcomment %}
+{% load i18n %}<c-vars data="" label="" empty="" class="" />
+<div class="flex flex-col gap-3 {{ class }}" {{ attrs }}
+  x-data="{
+    d: JSON.parse(document.getElementById('{{ data }}').textContent),
+    off: {},
+    get shown() { return this.d.series.filter(s => !this.off[s.key]) },
+    get top() { const m = Math.max(0, ...this.shown.flatMap(s => s.values.filter(v => v !== null))); return m > 0 ? m : 0 },
+    get scale() { const t = this.top; if (t <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(t))); return Math.ceil(t / p * 2) / 2 * p },
+    x(i) { const n = this.d.labels.length; return n > 1 ? i / (n - 1) * 100 : 50 },
+    y(v) { return 40 - v / this.scale * 40 },
+    pts(s) { return s.values.map((v, i) => v === null ? null : this.x(i) + ',' + this.y(v)).filter(p => p !== null).join(' ') },
+    last(s) { const v = s.values.filter(v => v !== null); return v.length ? v[v.length - 1] : 0 },
+    tone: { preselected: 'text-ai', longlist: 'text-early', shortlist: 'text-info', interview: 'text-waiting', hired: 'text-done', rejected: 'text-danger' },
+    // Alpine's <template> cannot live inside an <svg> (no .content in the SVG namespace), so the
+    // lines and the marker are written as markup into one <g>. Every value is a number or a class above.
+    svg() {
+      let out = '';
+      if (this.d.marker !== null && this.d.marker !== undefined) {
+        const mx = this.x(this.d.marker);
+        out += '<line y1=\'0\' y2=\'40\' x1=\'' + mx + '\' x2=\'' + mx + '\' class=\'stroke-fg-subtle\' stroke-dasharray=\'3 3\' vector-effect=\'non-scaling-stroke\'></line>';
+      }
+      for (const s of this.shown) {
+        out += '<polyline fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linejoin=\'round\' stroke-linecap=\'round\' vector-effect=\'non-scaling-stroke\' class=\'' + (this.tone[s.status] || 'text-neutral') + '\' points=\'' + this.pts(s) + '\'></polyline>';
+      }
+      return out;
+    },
+  }">
+  <div class="flex flex-wrap gap-x-4 gap-y-1">
+    <template x-for="s in d.series" x-bind:key="s.key">
+      <c-form.checkbox checked x-on:change="off[s.key] = !$event.target.checked"><span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full" x-bind:class="{ 'bg-ai': s.status === 'preselected', 'bg-early': s.status === 'longlist', 'bg-info': s.status === 'shortlist', 'bg-waiting': s.status === 'interview', 'bg-done': s.status === 'hired', 'bg-danger': s.status === 'rejected', 'bg-neutral': ['preselected','longlist','shortlist','interview','hired','rejected'].indexOf(s.status) === -1 }"></span><span x-text="s.label"></span> <span class="tabular-nums text-fg-muted" x-text="last(s)"></span></span></c-form.checkbox>
+    </template>
+  </div>
+  <template x-if="top === 0">
+    <p class="rounded-lg bg-surface-muted px-card py-6 text-center text-sm text-fg-muted">{% if empty %}{{ empty }}{% else %}{% trans "Nothing moved in this period" %}{% endif %}</p>
+  </template>
+  <template x-if="top > 0">
+    <div class="flex flex-col gap-1">
+      <div class="flex gap-2">
+      <div aria-hidden="true" class="flex h-48 w-8 shrink-0 flex-col justify-between text-right text-caption tabular-nums text-fg-subtle">
+        <span x-text="scale"></span><span x-text="scale / 2"></span><span>0</span>
+      </div>
+      <svg role="img" aria-label="{{ label }}" viewBox="0 0 100 40" preserveAspectRatio="none" class="h-48 min-w-0 flex-1 overflow-visible">
+        <line x1="0" x2="100" y1="0" y2="0" class="stroke-border" vector-effect="non-scaling-stroke" />
+        <line x1="0" x2="100" y1="20" y2="20" class="stroke-border" vector-effect="non-scaling-stroke" />
+        <line x1="0" x2="100" y1="40" y2="40" class="stroke-border-strong" vector-effect="non-scaling-stroke" />
+        <g x-html="svg()"></g>
+      </svg>
+      </div>
+      <div aria-hidden="true" class="ml-10 flex justify-between text-caption text-fg-subtle">
+        <template x-for="(l, i) in d.labels" x-bind:key="i"><span x-text="i === d.marker && d.marker_label ? l + ' · ' + d.marker_label : l" x-bind:class="i === d.marker ? 'font-medium text-fg-muted' : (i === 0 || i === d.labels.length - 1 ? '' : 'hidden sm:inline')"></span></template>
+      </div>
+    </div>
+  </template>
+</div>

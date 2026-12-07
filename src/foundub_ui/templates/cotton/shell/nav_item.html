@@ -1,0 +1,70 @@
+{% comment %}
+@component nav-item
+@group Layout
+@summary One row in the sidebar: an icon, a label and an optional count. With `href` it is a link; without it, it is a group that opens and closes and holds its sub-items in the default slot (Jobs > All jobs). The sidebar marks the current page from the URL (an exact path and query first, then the longest path the URL starts with), so a page only sets `active` when the URL cannot tell. On the collapsed rail only the icon shows; the label stays the accessible name and the tooltip. The active item's tint and icon read the `selected-soft` and `selected-icon` tokens, which a tenant's secondary colour sets (accounts/theme.py).
+@prop href: the link target; leave empty for a group that opens sub-items
+@prop label: the visible name (required)
+@prop icon: Lucide id; leave empty on sub-items
+@prop count: a number shown as a pill; hidden when 0 or empty. On the collapsed rail the same pill moves onto the icon, at its top-right corner, so the count stays visible
+@prop active: true marks it current regardless of the URL
+@prop sub: true for a sub-item inside a group: no icon, indented under the label
+@prop open: true opens a group on load; a group holding the current page opens by itself, already open on the first paint, without animating
+@prop class: layout only
+@prop locked: the package that holds this page, when the customer's package does not ("Business"): a small lock pill (icon only, so the label keeps its full width) in place of the count, and "In Business" as its tooltip. On the collapsed rail the pill becomes a small lock at the top-right corner of the icon, the same place as the count, and the tooltip of the row says "<label> · In Business". The link stays, so a click opens the page's locked state with the way to the package (#2055, L3)
+@slot default: group only, the sub-items as `<c-shell.nav-item sub>`
+@slot badge: replaces the count pill, for a counter a script fills; give it the count pill's classes so it also moves onto the icon when collapsed (the notification badge, and the Inbox badge of unread conversations, SURFACES.md)
+@example Links, current, with a count
+<nav class="flex w-60 flex-col gap-1 bg-surface p-4">
+  <c-shell.nav-item href="#dashboard" icon="layout-dashboard" label="Dashboard" active />
+  <c-shell.nav-item href="#analytics" icon="chart-column" label="Analytics" locked="Business" />
+  <c-shell.nav-item href="#board" icon="square-kanban" label="Hiring Board" />
+  <c-shell.nav-item href="#applications" icon="inbox" label="Job Applications" count="3" />
+  <c-shell.nav-item href="#none" icon="inbox" label="Zero is hidden" count="0" />
+</nav>
+@example Group with sub-items, open and closed
+<nav class="flex w-60 flex-col gap-1 bg-surface p-4">
+  <c-shell.nav-item icon="briefcase" label="Jobs" open>
+    <c-shell.nav-item sub href="#add" label="Add job" />
+    <c-shell.nav-item sub href="#all" label="All jobs" active />
+    <c-shell.nav-item sub href="#apps" label="Job Applications" count="12" />
+  </c-shell.nav-item>
+  <c-shell.nav-item icon="contact" label="Talentpool">
+    <c-shell.nav-item sub href="#talents" label="All Talents" />
+  </c-shell.nav-item>
+</nav>
+{% endcomment %}
+{% load i18n %}<c-vars href="" label="" icon="" count="" active="" sub="" open="" class="" badge="" locked="" />
+{% with row="group/nav flex min-h-8 items-center gap-3 rounded-lg py-1 text-label text-fg-muted transition-colors duration-150 hover:bg-hover hover:text-fg data-active:text-fg" %}
+{% if href %}
+<a href="{{ href }}" title="{% if locked %}{{ label }} · {% blocktrans with package=locked %}In {{ package }}{% endblocktrans %}{% else %}{{ label }}{% endif %}"
+   class="{{ row }} relative data-active:bg-selected-soft {% if sub %}pl-3 pr-3{% else %}px-3{% endif %} {{ class }}"
+   {% if active %}aria-current="page" data-active{% endif %} {{ attrs }}>
+  {% if icon and not sub %}<c-icon :name="icon" class="text-fg-muted transition-colors group-hover/nav:text-fg-muted in-data-active:text-selected-icon" />{% endif %}
+  <span class="min-w-0 flex-1 truncate sidebar-motion in-data-sidebar-collapsed:opacity-0">{{ label }}</span>
+  {% if locked %}<span class="flex shrink-0 items-center rounded-full bg-neutral-soft px-1.5 text-xs/5 font-semibold text-fg-muted sidebar-motion in-data-sidebar-collapsed:hidden" title="{% blocktrans with package=locked %}In {{ package }}{% endblocktrans %}"><c-icon name="lock" class="size-3" /><span class="sr-only">{% blocktrans with package=locked %}In {{ package }}{% endblocktrans %}</span></span>
+  {# Collapsed rail: no room for the pill, so a small lock sits on the icon like the count does. #}
+  <span class="pointer-events-none absolute top-0 left-5 hidden size-4 items-center justify-center rounded-full bg-neutral-soft text-fg-muted shadow-sm ring-2 ring-white in-data-sidebar-collapsed:flex" title="{% blocktrans with package=locked %}In {{ package }}{% endblocktrans %}" data-nav-locked><c-icon name="lock" class="size-2.5" /></span>
+  {% elif badge %}{{ badge }}{% elif count and count != "0" %}<span class="shrink-0 rounded-full bg-badge px-2 text-xs/5 font-semibold text-badge-fg tabular-nums shadow-sm ring-2 ring-white sidebar-motion in-data-sidebar-collapsed:absolute in-data-sidebar-collapsed:top-0 in-data-sidebar-collapsed:left-5 in-data-sidebar-collapsed:px-1 in-data-sidebar-collapsed:text-xs/4">{{ count }}</span>{% endif %}
+</a>
+{% else %}
+<div data-nav-group class="flex flex-col gap-1 {{ class }}"
+     x-data="{ open: ({% if open %}true{% else %}false{% endif %} || $el.hasAttribute('data-has-active')) && !document.documentElement.hasAttribute('data-sidebar-collapsed') }"
+     x-on:ui-sidebar-expanded.window="if ($el.hasAttribute('data-has-active')) open = true" x-on:ui-sidebar-collapsed.window="open = false" {{ attrs }}>
+  <button type="button" data-nav-toggle title="{{ label }}"
+          class="{{ row }} w-full cursor-pointer px-3 text-left in-data-sidebar-collapsed:data-active:bg-selected-soft"
+          aria-expanded="{% if open %}true{% else %}false{% endif %}" x-bind:aria-expanded="open.toString()" aria-controls="nav-{{ label|slugify }}-items"
+          x-on:click="if (document.documentElement.hasAttribute('data-sidebar-collapsed')) { $dispatch('ui-sidebar-expand'); open = true } else { open = !open }">
+    {% if icon %}<c-icon :name="icon" class="text-fg-muted transition-colors group-hover/nav:text-fg-muted in-data-active:text-selected-icon" />{% endif %}
+    <span class="min-w-0 flex-1 truncate sidebar-motion in-data-sidebar-collapsed:opacity-0">{{ label }}</span>
+    {# The chevron reads aria-expanded, which the markup (and the sidebar's first mark) set before Alpine, so an open group does not turn its chevron on load. #}
+    <span class="flex sidebar-motion in-data-sidebar-collapsed:opacity-0"><span class="flex text-fg-subtle transition-transform duration-200 in-aria-expanded:rotate-180"><c-icon name="chevron-down" /></span></span>
+  </button>
+  {# x-collapse animates the height (Alpine collapse plugin, layouts/bare.html), never the first state. #}
+  {# The group holding the current page shows from the first paint: shell/sidebar.html drops its x-cloak before Alpine. #}
+  <div id="nav-{{ label|slugify }}-items" data-nav-items role="group" aria-label="{{ label }}"
+       {% if not open %}x-cloak{% endif %} x-show="open" x-collapse.duration.200ms>
+    <div class="ml-5 flex flex-col gap-1 border-l border-border pt-1 pl-2">{{ slot }}</div>
+  </div>
+</div>
+{% endif %}
+{% endwith %}

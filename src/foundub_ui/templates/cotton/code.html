@@ -1,0 +1,38 @@
+{% comment %}
+@component code
+@group Data display
+@summary Text that must be read exactly as it is, in a monospace face on a grey panel: a prompt, a model's raw output, a JSON payload, a diff. Line breaks and spacing are kept and long lines wrap, so nothing scrolls sideways. With `scroll` a long block stops at a fixed height and scrolls inside. Empty text shows `empty` in grey instead of a blank panel. With `lines` it draws a unified diff: added lines green, removed lines red, hunk headers grey. Not for interface copy and not for formatted editor HTML (that is c-richtext).
+@prop text: the text; or use the default slot (keep it on one line with the tag, whitespace is shown)
+@prop lines: a unified diff instead of text, a list of {kind, text} with kind add | del | hunk | file | ctx
+@prop empty: text shown when there is nothing = "Empty"
+@prop scroll: true caps the height and scrolls inside, for output that can run long
+@prop tone: neutral | danger = neutral (danger for an error message from a run)
+@prop class: layout only
+@slot default: the text, when `text` is not used
+@example Text, a JSON payload
+<div class="grid max-w-xl gap-3">
+  <c-code text="Je bent een ervaren recruiter. Beoordeel het cv tegen de vacature." />
+  <c-code>{"cv_text": "Jan Jansen, 35, software engineer", "lang": "nl"}</c-code>
+</div>
+@example Empty, scrolling, error
+<div class="grid max-w-xl gap-3">
+  <c-code text="" />
+  <c-code scroll text="Line one
+Line two
+Line three" />
+  <c-code tone="danger" text="RateLimitError: 429 Too Many Requests" />
+</div>
+@example A unified diff
+<c-code class="max-w-xl" :lines="[{'kind': 'file', 'text': '--- v3'}, {'kind': 'file', 'text': '+++ v4'}, {'kind': 'hunk', 'text': '@@ -1,2 +1,2 @@'}, {'kind': 'ctx', 'text': 'Je bent een ervaren recruiter.'}, {'kind': 'del', 'text': '-Antwoord in het Engels.'}, {'kind': 'add', 'text': '+Antwoord in het Nederlands.'}]" />
+{% endcomment %}
+{% load i18n %}<c-vars text="" lines="" empty="" scroll="" tone="neutral" class="" />
+{% trans "Empty" as d_empty %}
+{% if lines %}
+<div class="overflow-hidden rounded-lg bg-surface-muted py-2 font-mono text-sm ring-1 ring-inset ring-border {% if scroll %}max-h-96 overflow-y-auto{% endif %} {{ class }}" {{ attrs }}>
+  {% for line in lines %}<div class="whitespace-pre-wrap break-words px-3 {% if line.kind == 'add' %}bg-done-soft text-done-fg{% elif line.kind == 'del' %}bg-danger-soft text-danger-fg{% elif line.kind == 'hunk' %}bg-neutral-soft text-fg-muted{% elif line.kind == 'file' %}font-semibold text-fg-muted{% else %}text-fg{% endif %}">{{ line.text|default:" " }}</div>{% endfor %}
+</div>
+{% else %}
+{% with body=text|default:slot %}
+<pre class="whitespace-pre-wrap break-words rounded-lg p-3 font-mono text-sm ring-1 ring-inset {% if tone == 'danger' %}bg-danger-soft text-danger-fg ring-danger/15{% elif body %}bg-surface-muted text-fg ring-border{% else %}bg-surface-muted text-fg-muted ring-border{% endif %} {% if scroll %}max-h-96 overflow-y-auto{% endif %} {{ class }}" {{ attrs }}>{% if body %}{{ body }}{% else %}{% firstof empty d_empty %}{% endif %}</pre>
+{% endwith %}
+{% endif %}

@@ -1,0 +1,51 @@
+{% comment %}
+@component motion
+@group Foundations
+@summary Motion in the product, and the wrapper for a group of things that should come in one after the other. Everything moves through `foundub_ui/static/foundub_ui/motion.js` (Motion) and data attributes, so a page never writes animation code. Components already carry their attribute: dialogs, menus, popovers and tooltips fade in and out with a few px of travel and drawers slide, all in CSS (`data-motion="dialog" | "drawer" | "pop" | "tip"`); cards and page headers fade up (`enter`); list and table rows fade up one after the other (`stagger`); stat values and score chips count up (`count`); tabs and the segmented control slide their indicator (`tabs`, `segmented`); toasts slide in and close up (`toasts`); kanban cards lift and settle on drag; htmx swaps fade in, polling ones excepted. Use this component only for a page's own group of tiles or blocks that are not already one of those. Only what is in view animates, closing never waits for an animation, and with reduced motion nothing moves.
+@prop kind: stagger | enter = stagger (stagger: the children come in one after the other; enter: the block comes in as one)
+@prop class: layout only (grid, gap, columns)
+@slot default: the blocks
+@example A group of tiles, staggered (Replay runs it again)
+<div x-data class="flex flex-col gap-4">
+  <c-motion class="grid grid-cols-3 gap-4" x-ref="tiles">
+    <c-stat label="Open vacancies" value="24" delta="+3 this week" trend="up" />
+    <c-stat label="Placements" value="6" meta="This quarter" />
+    <c-stat label="Time to hire" value="31" unit="days" meta="Median over 90 days" />
+  </c-motion>
+  <div><c-button size="sm" icon="rotate-cw" @click="$refs.tiles.querySelectorAll('[data-counted]').forEach(e => delete e.dataset.counted); uiMotion.enter($refs.tiles); uiMotion.count($refs.tiles)">Replay</c-button></div>
+</div>
+@example Overlays: dialog, menu, tooltip, toast
+<div class="flex flex-wrap items-center gap-2">
+  <c-button data-dialog-open="motion-demo-dialog">Open a dialog</c-button>
+  <c-menu id="motion-demo-menu" label="Candidate actions">
+    <c-menu.item icon="pencil">Edit</c-menu.item>
+    <c-menu.item icon="archive">Archive</c-menu.item>
+  </c-menu>
+  <c-tooltip text="Tooltips fade in, a little faster"><c-button variant="ghost">Hover me</c-button></c-tooltip>
+  <c-button x-data @click="uiToast('Candidate saved', 'positive')">Raise a toast</c-button>
+  <c-dialog id="motion-demo-dialog" title="Fades in, fades out" size="sm">
+    <p>Esc, the close button and a click outside close it at once; it only fades on its way out.</p>
+    <c-slot name="footer"><c-button data-dialog-close>Close</c-button></c-slot>
+  </c-dialog>
+</div>
+@example Sliding indicators
+<div class="flex flex-col gap-6">
+  <c-tabs label="Candidate">
+    <c-tabs.tab name="profile" active>Profile</c-tabs.tab>
+    <c-tabs.tab name="matches" count="4">Matches</c-tabs.tab>
+    <c-tabs.tab name="activity">Activity</c-tabs.tab>
+    <c-slot name="panels">
+      <c-tabs.panel name="profile" active class="pt-4">Profile</c-tabs.panel>
+      <c-tabs.panel name="matches" class="pt-4">Matches</c-tabs.panel>
+      <c-tabs.panel name="activity" class="pt-4">Activity</c-tabs.panel>
+    </c-slot>
+  </c-tabs>
+  <div><c-segmented label="View">
+    <c-segmented.option name="motion_view" value="list" selected>List</c-segmented.option>
+    <c-segmented.option name="motion_view" value="board">Board</c-segmented.option>
+    <c-segmented.option name="motion_view" value="map">Map</c-segmented.option>
+  </c-segmented></div>
+</div>
+{% endcomment %}
+<c-vars kind="stagger" class="" />
+<div data-motion="{% if kind == 'enter' %}enter{% else %}stagger{% endif %}" class="{{ class }}" {{ attrs }}>{{ slot }}</div>

@@ -1,0 +1,13 @@
+{% comment %}
+@component menu divider
+@group Navigation
+@summary A hairline between groups of items in `<c-menu>`. Put destructive items below one, at the end.
+@example Divider before a destructive item
+<c-menu id="sg-menu-divider" label="Note actions">
+  <c-menu.item icon="pencil">Edit</c-menu.item>
+  <c-menu.divider />
+  <c-menu.item icon="trash-2" tone="destructive">Delete</c-menu.item>
+</c-menu>
+{% endcomment %}
+<c-vars class="" />
+<div role="separator" class="-mx-1 my-1 h-px bg-hover {{ class }}" {{ attrs }}></div>

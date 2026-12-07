@@ -1,0 +1,73 @@
+{% comment %}
+@component filter-bar
+@group Lists and tables
+@summary Search and filters above a table or list, as a GET form, so every filtered view has its own URL that can be bookmarked and shared. A search box (`c-form.search`), the filter controls in the slot (`c-form.select size="sm"` and the like), optional actions on the right, and under it the active filters as chips that each remove themselves, with Clear all. Without `target` it is a plain form: Enter searches and changing a select submits at once. With `target` it works through htmx: typing searches after a pause, a select applies at once, chips and Clear all load without a page reload, the address bar follows, and the target shows its loading bar meanwhile. Point `target` at the element that holds both the bar and the results, so the chips stay current. The search box keeps its focus, its caret and what was typed across the swap: the swap preserves it (hx-preserve) instead of rebuilding it, and an answer to a search the box has already moved past is dropped (ui.js), so the server never sets the box while the bar itself is searching.
+@prop id: element id of the form (required with `target`: the search box is preserved across the swap through it)
+@prop action: where the form goes; empty means the current page
+@prop target: CSS selector of the region to reload through htmx (#candidates); it is also the `hx-select` and the loading indicator
+@prop q: the current search text
+@prop q_name: the search parameter = q
+@prop placeholder: what can be searched = "Search"
+@prop nosearch: true leaves the search box out
+@prop active: the active filters, a list of {label, href}, where `href` is the current URL without that filter
+@prop reset_href: the URL with no filters, for Clear all; shown when there are active filters
+@prop label: accessible name of the form = "Filters"
+@prop class: layout only (mb-4)
+@slot default: the filter controls; give each a `name` so it lands in the URL
+@slot actions: optional controls on the right (More filters, Save view)
+@example Plain form, no filters active
+<c-filter-bar placeholder="Search vacancies">
+  <c-form.select name="status" size="sm" placeholder="Any status" :options="[('open', 'Open'), ('paused', 'Paused'), ('closed', 'Closed')]" />
+  <c-form.select name="owner" size="sm" placeholder="Any owner" :options="[('me', 'Mine'), ('team', 'My team')]" />
+  <c-slot name="actions"><c-button size="sm" icon="sliders-horizontal">More filters</c-button></c-slot>
+</c-filter-bar>
+@example Active filters, with chips and Clear all
+<c-filter-bar placeholder="Search candidates" q="planner" reset_href="?" :active="[{'label': 'Utrecht', 'href': '?q=planner&available=now'}, {'label': 'Available now', 'href': '?q=planner&city=utrecht'}]">
+  <c-form.select name="city" value="utrecht" size="sm" placeholder="Any place" :options="[('utrecht', 'Utrecht'), ('amsterdam', 'Amsterdam')]" />
+  <c-form.select name="available" value="now" size="sm" placeholder="Any availability" :options="[('now', 'Available now'), ('soon', 'Within a month')]" />
+</c-filter-bar>
+@example Through htmx, with the results in the same region (the bar preserves its search box, so typing survives the swap)
+<div id="sg-filtered" class="flex flex-col gap-4">
+  <c-filter-bar id="sg-filter" target="#sg-filtered" placeholder="Search leads" />
+  <c-table caption="Leads">
+    <c-slot name="head"><c-table.head><c-table.th>Lead</c-table.th><c-table.th>Company</c-table.th></c-table.head></c-slot>
+    <c-table.row><c-table.cell>Mohamed Bakkali</c-table.cell><c-table.cell>Coolblue</c-table.cell></c-table.row>
+  </c-table>
+</div>
+@example Filters only, no search
+<c-filter-bar nosearch>
+  <c-form.select name="period" size="sm" value="q3" :options="[('q3', 'Q3 2026'), ('q2', 'Q2 2026')]" />
+</c-filter-bar>
+{% endcomment %}
+{% load i18n %}<c-vars id="" action="" target="" q="" q_name="q" placeholder="" nosearch="" active="" reset_href="" label="" class="" actions="" />
+<form method="get" {% if action %}action="{{ action }}"{% endif %} {% if id %}id="{{ id }}"{% endif %} role="search" aria-label="{% if label %}{{ label }}{% else %}{% trans 'Filters' %}{% endif %}"
+  class="flex flex-col gap-3 {{ class }}"
+  {% if target %}hx-get="{{ action }}" hx-target="{{ target }}" hx-select="{{ target }}" hx-swap="outerHTML" hx-push-url="true" hx-indicator="{{ target }}" hx-sync="this:replace"
+    hx-trigger="submit, input changed delay:300ms from:find [role=searchbox], change[target.matches('select, [type=checkbox], [type=radio]')]"
+  {% else %}x-data @change="if ($event.target.matches('select, [type=checkbox], [type=radio]')) $el.requestSubmit()"{% endif %}
+  {{ attrs }}>
+  {% comment %}Every control grows (the search twice as much), so each row fills the width and both rows
+     line up with the left and right edge; the actions keep their own size at the end.{% endcomment %}
+  <div class="flex flex-wrap items-center gap-3 *:min-w-40 *:flex-1">
+    {% if not nosearch %}{% if target %}
+    {% comment %}Through htmx the target holds this box, so every answer would rebuild it with the
+       text the request carried and drop what was typed during the round trip (#1605). hx-preserve
+       keeps this element, Alpine state and all, across the swap: text, caret and focus stay, and
+       the server never sets the box. ui.js drops an answer to a search the box has moved past.{% endcomment %}
+    <div id="{{ id }}-search" hx-preserve="true" class="grow-2!"><c-form.search :name="q_name" :value="q" placeholder="{% if placeholder %}{{ placeholder }}{% else %}{% trans 'Search' %}{% endif %}" size="sm" id="{{ id }}-q" class="w-full" /></div>
+    {% else %}
+    <c-form.search :name="q_name" :value="q" placeholder="{% if placeholder %}{{ placeholder }}{% else %}{% trans 'Search' %}{% endif %}" size="sm" id="{% if id %}{{ id }}-q{% endif %}" class="grow-2!" />
+    {% endif %}{% endif %}
+    {{ slot }}
+    {% if actions %}<div class="flex flex-none! items-center gap-2 min-w-0!">{{ actions }}</div>{% endif %}
+  </div>
+  {% if active %}
+  <div class="flex flex-wrap items-center gap-2" {% if target %}hx-boost="true"{% endif %}>
+    <span class="text-fg-muted">{% trans "Filtered by" %}</span>
+    {% for f in active %}
+    <c-chip>{{ f.label }}<a href="{{ f.href }}" class="-mr-1 flex rounded-sm text-fg-muted hover:bg-pressed hover:text-fg" aria-label="{% blocktrans with name=f.label %}Remove filter {{ name }}{% endblocktrans %}" title="{% trans 'Remove filter' %}"><c-icon name="x" /></a></c-chip>
+    {% endfor %}
+    {% if reset_href %}<a href="{{ reset_href }}" class="ml-1 font-medium text-primary hover:text-primary-hover">{% trans "Clear all" %}</a>{% endif %}
+  </div>
+  {% endif %}
+</form>

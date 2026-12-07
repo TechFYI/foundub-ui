@@ -1,0 +1,20 @@
+{% comment %}
+@component table.head
+@group Lists and tables
+@summary The header row of a `c-table`, on a zinc-50 band with a line under it. Goes in the table's `head` slot and holds the `c-table.th` cells (and `c-table.select all` and `c-table.actions head` where the rows have them). It is always sticky: it stays in view while the page scrolls when the table sets `sticky`, and does nothing otherwise.
+@prop class: layout only
+@slot default: the header cells
+@example Inside a table
+<c-table caption="Clients">
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th>Client</c-table.th>
+      <c-table.th>Owner</c-table.th>
+      <c-table.th align="right">Open vacancies</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row><c-table.cell>Bol</c-table.cell><c-table.cell>Jane Doe</c-table.cell><c-table.cell numeric>4</c-table.cell></c-table.row>
+</c-table>
+{% endcomment %}
+<c-vars class="" />
+<thead class="sticky top-0 z-20 bg-surface-muted {{ class }}" {{ attrs }}><tr>{{ slot }}</tr></thead>

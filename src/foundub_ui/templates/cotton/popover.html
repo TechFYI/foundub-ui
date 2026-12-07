@@ -1,0 +1,65 @@
+{% comment %}
+@component popover
+@group Overlays
+@summary A floating panel anchored to the button that opens it, for rich content that does not deserve a dialog: a filter panel, a source with its quote, a short form. Non-modal: no scrim, the page stays usable. Built on the native popover API, so it sits in the top layer and is never clipped by a card's `overflow`, closes on Esc and on a click outside, and the opener gets `aria-expanded` for free. Open it with `popovertarget="<id>"` on a `<c-button>`; it places itself under the opener (above when there is no room) and follows on scroll. Replaces the Bootstrap popover and the HTML-in-tooltip uses. A list of actions is a menu and a one-line hint is the `i` tooltip, not this. Taller than the room under (or above) the opener, the content scrolls on its own and the title and footer stay in view. Motion: `data-motion="pop"`: fades in with 4px, fades out.
+@prop id: the popover id that the opener's `popovertarget` names (required)
+@prop title: optional heading, text-sm semibold
+@prop size: sm | md | lg | auto = sm (w-md, w-xl, w-4xl for a panel of several filter groups, or as wide as the content)
+@prop align: start | end = start (left or right edge of the opener)
+@prop class: layout only
+@slot default: the content, text-sm
+@slot footer: buttons only, for a panel that applies something (Clear, Apply)
+@example Filter panel with apply
+<c-button icon="sliders-horizontal" popovertarget="sg-pop-filter">Filters</c-button>
+<c-popover id="sg-pop-filter" title="Filters">
+  <div class="flex flex-wrap gap-tight">
+    <c-chip>Within 25 km</c-chip><c-chip>Available now</c-chip><c-chip>HBO</c-chip>
+  </div>
+  <c-slot name="footer"><c-button size="sm" popovertarget="sg-pop-filter" popovertargetaction="hide">Clear all</c-button><c-button size="sm" variant="primary" popovertarget="sg-pop-filter" popovertargetaction="hide">Apply</c-button></c-slot>
+</c-popover>
+@example Large, aligned to the end, taller than the room: the content scrolls
+<div class="flex justify-end">
+  <c-button icon="list-filter" popovertarget="sg-pop-lg">All filters</c-button>
+</div>
+<c-popover id="sg-pop-lg" title="All filters" size="lg" align="end">
+  <div class="grid gap-6 md:grid-cols-3">
+    <c-form.field label="Recruiter" group><div class="flex flex-col gap-2"><c-form.checkbox name="sg_pop_r" value="a">Anne</c-form.checkbox><c-form.checkbox name="sg_pop_r" value="p">Pieter</c-form.checkbox></div></c-form.field>
+    <c-form.field label="Status" group><div class="flex flex-col gap-2"><c-form.checkbox name="sg_pop_s" value="n">New</c-form.checkbox><c-form.checkbox name="sg_pop_s" value="i">In progress</c-form.checkbox></div></c-form.field>
+    <c-form.field label="Job ID" group><div class="grid grid-cols-2 gap-2"><c-form.input type="number" name="sg_pop_a" size="sm" aria-label="From" /><c-form.input type="number" name="sg_pop_b" size="sm" aria-label="To" /></div></c-form.field>
+  </div>
+  <c-slot name="footer"><c-button size="sm" popovertarget="sg-pop-lg" popovertargetaction="hide">Clear all</c-button><c-button size="sm" variant="primary" popovertarget="sg-pop-lg" popovertargetaction="hide">Show the vacancies</c-button></c-slot>
+</c-popover>
+@example Inside a clipped card, aligned to the end
+<div class="flex h-16 justify-end overflow-hidden rounded-xl bg-surface p-cell ring-1 ring-border">
+  <c-button size="sm" icon="quote" popovertarget="sg-pop-source">Source</c-button>
+</div>
+<c-popover id="sg-pop-source" title="2023 · Projectleider · Bouwbedrijf Jansen" size="md" align="end">
+  <p class="text-fg-muted">Verantwoordelijk voor drie woningbouwprojecten tegelijk, van ontwerp tot oplevering.</p>
+</c-popover>
+@example Auto width, empty
+<c-button size="sm" popovertarget="sg-pop-empty">Saved searches</c-button>
+<c-popover id="sg-pop-empty" size="auto"><p class="text-fg-muted">No saved searches yet · save one from the search bar.</p></c-popover>
+{% endcomment %}
+<c-vars id title="" size="sm" align="start" class="" footer="" />
+<div id="{{ id }}" popover role="dialog" data-motion="pop" {% if title %}aria-label="{{ title }}"{% endif %}
+  class="inset-auto m-0 max-w-full overflow-hidden rounded-xl bg-surface p-0 text-sm/6 text-fg shadow-lg ring-1 ring-border
+  {% if size == 'lg' %}w-4xl{% elif size == 'md' %}w-xl{% elif size == 'sm' %}w-md{% endif %} {{ class }}"
+  x-data="{ place() {
+      const t = document.querySelector('[popovertarget={{ id }}]:not([popovertargetaction=hide])');
+      if (!t || !$el.matches(':popover-open')) return;
+      const body = $refs.body; body.style.maxHeight = '';
+      const r = t.getBoundingClientRect(), p = $el.getBoundingClientRect(), gap = 4, edge = 8;
+      let left = '{{ align }}' === 'end' ? r.right - p.width : r.left;
+      left = Math.max(edge, Math.min(left, innerWidth - p.width - edge));
+      let top = r.bottom + gap, room = innerHeight - edge - top;
+      if (p.height > room && r.top - gap - p.height > edge) { top = r.top - gap - p.height; room = p.height; }
+      if (p.height > room) body.style.maxHeight = Math.max(96, body.offsetHeight - (p.height - room)) + 'px';
+      $el.style.left = left + 'px'; $el.style.top = top + 'px';
+    } }"
+  x-on:toggle="if ($event.newState === 'open') place()"
+  x-on:resize.window="place()" x-on:scroll.window.capture.passive="$el.contains($event.target) || place()"
+  {{ attrs }}>
+  {% if title %}<div class="px-cell pt-cell font-semibold">{{ title }}</div>{% endif %}
+  <div x-ref="body" class="overflow-y-auto overscroll-contain p-cell">{{ slot }}</div>
+  {% if footer %}<div class="flex items-center justify-end gap-tight border-t border-border bg-surface-muted/60 px-cell py-3">{{ footer }}</div>{% endif %}
+</div>

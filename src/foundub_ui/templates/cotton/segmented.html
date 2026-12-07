@@ -1,0 +1,36 @@
+{% comment %}
+@component segmented
+@group Navigation
+@summary A segmented control: one choice out of two to five, side by side (lenses, views, sort direction). Grey container, the selected option white with a hairline and a soft shadow, dark text; selected is never a coloured fill. As a form field each `<c-segmented.option>` is a radio with a `name` and `value`, so it submits without JavaScript and arrow keys work natively; add `hx-get` and `hx-trigger="change"` to an option to load on change. With `links` every option is a link and the server marks the current one. Motion: `data-motion="segmented"`: the white pill slides to the selected option.
+@prop label: accessible name of the group (required)
+@prop links: true when every option is a link; renders a <nav>
+@prop full: true stretches the control and its options to the full width; without it the control keeps its own width, also in a column layout
+@prop class: layout only
+@slot default: the `<c-segmented.option>`s
+@example Form field
+<c-segmented label="Lens">
+  <c-segmented.option name="lens" value="now" selected count="12">Match now</c-segmented.option>
+  <c-segmented.option name="lens" value="growth" count="5">Growth potential</c-segmented.option>
+  <c-segmented.option name="lens" value="search">Search database</c-segmented.option>
+</c-segmented>
+@example Links, with icons
+<c-segmented label="View" links>
+  <c-segmented.option href="#" icon="list" selected>List</c-segmented.option>
+  <c-segmented.option href="#" icon="kanban">Board</c-segmented.option>
+</c-segmented>
+@example Unavailable option
+<c-segmented label="Lens, partly unavailable">
+  <c-segmented.option name="lens2" value="now" selected>Match now</c-segmented.option>
+  <c-segmented.option name="lens2" value="growth" reason="Add at least three criteria to see growth potential">Growth potential</c-segmented.option>
+</c-segmented>
+@example Full width
+<c-segmented label="Add a candidate by" full>
+  <c-segmented.option name="add_by" value="cv" selected>Upload a CV</c-segmented.option>
+  <c-segmented.option name="add_by" value="link">Paste a profile link</c-segmented.option>
+</c-segmented>
+{% endcomment %}
+<c-vars label="" links="" full="" class="" />
+{% if links %}<nav{% else %}<div role="radiogroup"{% endif %} aria-label="{{ label }}" data-motion="segmented"
+  class="{% if full %}flex w-full *:flex-1{% else %}inline-flex w-fit max-w-full{% endif %} relative items-center gap-1 rounded-lg bg-hover p-1 {{ class }}" {{ attrs }}>
+  {{ slot }}
+{% if links %}</nav>{% else %}</div>{% endif %}

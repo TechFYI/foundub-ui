@@ -1,0 +1,50 @@
+{% comment %}
+@component segmented option
+@group Navigation
+@summary One option inside `<c-segmented>`. A radio (give every option of the group the same `name`) or, with `href`, a link. Extra attributes such as `hx-get` land on the radio, or on the link.
+@prop name: the form field name, the same on every option of one group (form mode)
+@prop value: the value this option submits (form mode)
+@prop href: link mode; the option is an <a> to this URL
+@prop selected: true for the current option
+@prop icon: Lucide id shown before the label
+@prop status: a status value (c-status, may carry its kind as `kind:value`); its colour dot before the label, as on c-tabs.tab
+@prop count: number in a bubble after the label; 0 is shown, empty hides it
+@prop reason: why the option cannot be chosen; renders it disabled with a lock and this text as its tooltip
+@prop class: layout only
+@slot default: the label, text-sm semibold, at most three words
+@example States
+<c-segmented label="Option states">
+  <c-segmented.option name="sg_state" value="a" selected count="3">Selected</c-segmented.option>
+  <c-segmented.option name="sg_state" value="b" count="0">Not selected</c-segmented.option>
+  <c-segmented.option name="sg_state" value="c" reason="Not available on this plan">Unavailable</c-segmented.option>
+</c-segmented>
+@example With status dots
+<c-segmented label="Temperature">
+  <c-segmented.option name="sg_temp" value="" selected>Any</c-segmented.option>
+  <c-segmented.option name="sg_temp" value="hot" status="temperature:hot" count="3">Hot</c-segmented.option>
+  <c-segmented.option name="sg_temp" value="warm" status="temperature:warm" count="6">Warm</c-segmented.option>
+  <c-segmented.option name="sg_temp" value="cold" status="temperature:cold" count="20">Cold</c-segmented.option>
+</c-segmented>
+@example Loads a list on change
+<c-segmented label="Period">
+  <c-segmented.option name="period" value="week" selected hx-get="/styleguide/" hx-trigger="change" hx-target="#sg-period" hx-select="#sg-period">This week</c-segmented.option>
+  <c-segmented.option name="period" value="month" hx-get="/styleguide/" hx-trigger="change" hx-target="#sg-period" hx-select="#sg-period">This month</c-segmented.option>
+</c-segmented>
+<p id="sg-period" class="mt-2 text-fg-muted">The list for the chosen period loads here.</p>
+{% endcomment %}
+<c-vars name="" value="" href="" selected="" icon="" status="" count="" reason="" class="" />
+{% with base="group inline-flex h-7 items-center justify-center gap-2 whitespace-nowrap rounded-md border px-3 text-label transition duration-150" %}
+{% if href and reason %}
+<span role="link" aria-disabled="true" tabindex="0" title="{{ reason }}" class="{{ base }} cursor-not-allowed border-transparent text-fg-subtle {{ class }}" {{ attrs }}>
+{% elif href %}
+<a href="{{ href }}" {% if selected %}aria-current="page"{% endif %}
+  class="{{ base }} {% if selected %}border-border bg-surface text-fg shadow-xs{% else %}border-transparent text-fg-muted hover:text-fg{% endif %} {{ class }}" {{ attrs }}>
+{% else %}
+<label class="{{ base }} border-transparent {% if reason %}cursor-not-allowed text-fg-subtle{% else %}cursor-pointer text-fg-muted hover:text-fg{% endif %} has-checked:border-border has-checked:bg-surface has-checked:text-fg has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus {{ class }}" {% if reason %}title="{{ reason }}"{% endif %}>
+  <input type="radio" class="sr-only" name="{{ name }}" value="{{ value }}" {% if selected %}checked{% endif %} {% if reason %}disabled aria-description="{{ reason }}"{% endif %} {{ attrs }}>
+{% endif %}
+  {% if reason %}<c-icon name="lock" />{% elif icon %}<c-icon :name="icon" />{% elif status %}<c-status :value="status" dot />{% endif %}
+  {{ slot }}
+  {% if count or count == 0 %}<span class="rounded-md px-2 text-xs font-semibold {% if href and selected %}bg-neutral-soft text-fg{% else %}bg-surface text-fg-muted group-has-checked:bg-neutral-soft group-has-checked:text-fg{% endif %}">{{ count }}</span>{% endif %}
+{% if href and reason %}</span>{% elif href %}</a>{% else %}</label>{% endif %}
+{% endwith %}

@@ -1,0 +1,24 @@
+{% comment %}
+@component facts.item
+@group Data display
+@summary One label and value inside c-facts, for a value that needs markup: a link, chips, a date with a note. Without content it shows `empty` in grey.
+@prop label: the label, a few words (required)
+@prop empty: text when there is no content = "Not given"
+@prop class: layout only (sm:col-span-2 for a long value)
+@slot default: the value
+@example A link, chips and an empty value
+<c-facts cols="3">
+  <c-facts.item label="Source"><c-link href="https://example.com" external>example.com</c-link></c-facts.item>
+  <c-facts.item label="Skills"><span class="flex flex-wrap gap-1"><c-chip>Python</c-chip><c-chip>Django</c-chip></span></c-facts.item>
+  <c-facts.item label="LinkedIn" />
+</c-facts>
+{% endcomment %}
+{% load i18n %}<c-vars label="" empty="" class="" />
+{% trans "Not given" as not_given %}
+{% comment %} Inside an inline c-facts the item spans both columns and lines up on them (subgrid); data-facts-inline on the dl drives it. {% endcomment %}
+<div class="min-w-0 in-data-facts-inline:col-span-2 in-data-facts-inline:grid in-data-facts-inline:grid-cols-subgrid {{ class }}" {{ attrs }}>
+  <dt class="font-medium text-fg-muted in-data-facts-inline:font-normal">{{ label }}</dt>
+  {% with value=slot.strip %}
+  <dd class="mt-1 min-w-0 break-words in-data-facts-inline:mt-0 in-data-facts-inline:tabular-nums {% if value %}text-fg{% else %}text-fg-muted{% endif %}">{% if value %}{{ slot }}{% else %}{% firstof empty not_given %}{% endif %}</dd>
+  {% endwith %}
+</div>

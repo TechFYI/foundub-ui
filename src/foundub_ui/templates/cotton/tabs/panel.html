@@ -1,0 +1,44 @@
+{% comment %}
+@component tab panel
+@group Navigation
+@summary The content under `<c-tabs>`, placed in its `panels` slot. With a `name` it belongs to the tab of that name and shows only while that tab is selected. Without a name it is the one panel that server tabs load into: give it the `id` the tabs target. That panel dims while a tab loads; when loading fails, a notice above it says what went wrong and offers to try again, and the old content stays.
+@prop name: the tab this panel belongs to (panel mode)
+@prop active: true for the panel that is open when the page renders (panel mode)
+@prop busy: true renders the loading state from the server (server mode)
+@prop id: a fixed element id; in panel mode it replaces the generated one, for a page whose links, scripts or tests name the panel
+@prop labelledby: panel mode; the id of its tab when that tab has a fixed `id`
+@prop class: layout only (pt-4)
+@slot default: the panel content
+@example Panel mode
+<c-tabs label="Settings">
+  <c-tabs.tab name="general" active>General</c-tabs.tab>
+  <c-tabs.tab name="mail">Email</c-tabs.tab>
+  <c-slot name="panels">
+    <c-tabs.panel name="general" active class="pt-4">General settings.</c-tabs.panel>
+    <c-tabs.panel name="mail" class="pt-4">Email settings.</c-tabs.panel>
+  </c-slot>
+</c-tabs>
+@example Server mode, empty
+<c-tabs label="Documents">
+  <c-tabs.tab name="files" src="/styleguide/" target="#sg-docs" hx-select="#sg-docs > *" active>Files</c-tabs.tab>
+  <c-slot name="panels">
+    <c-tabs.panel id="sg-docs" class="pt-4"><p class="text-fg-muted">No documents yet. Upload a CV or a contract to see it here.</p></c-tabs.panel>
+  </c-slot>
+</c-tabs>
+{% endcomment %}
+{% load i18n %}<c-vars name="" id="" labelledby="" active="" busy="" class="" />
+{% if name %}
+<div role="tabpanel" tabindex="0" x-show="tab === '{{ name }}'" {% if not active %}x-cloak{% endif %}
+  {% if id %}id="{{ id }}"{% else %}:id="$id('panel', '{{ name }}')"{% endif %} {% if labelledby %}aria-labelledby="{{ labelledby }}"{% else %}:aria-labelledby="$id('tab', '{{ name }}')"{% endif %}
+  class="{{ class }}" {{ attrs }}>{{ slot }}</div>
+{% else %}
+<div x-show="failed" x-cloak class="mt-4">
+  <c-alert tone="danger">
+    {% trans "This section did not load. Check your connection and try again." %}
+    <c-slot name="action"><c-button size="sm" icon="rotate-cw" @click="retry()">{% trans "Try again" %}</c-button></c-slot>
+  </c-alert>
+</div>
+<div role="tabpanel" tabindex="0" {% if id %}id="{{ id }}" {% endif %}:aria-labelledby="$id('tab', tab)"
+  {% if busy %}aria-busy="true"{% endif %} :aria-busy="busy ? 'true' : 'false'"
+  class="transition-opacity aria-busy:opacity-60 aria-busy:pointer-events-none {{ class }}" {{ attrs }}>{{ slot }}</div>
+{% endif %}

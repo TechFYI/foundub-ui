@@ -1,0 +1,200 @@
+{% comment %}
+@component table
+@group Lists and tables
+@summary The one data table: a white card around a real <table>. Header in medium zinc-600 on a zinc-50 band, body cells text-sm, rows split by a hairline and tinted on hover. Columns size to their content (auto layout): declare what a column holds with `kind` on its `c-table.th` and cells, and the compact ones (`id`, `date`, `number`, `status`, `icon`, `actions`) shrink to what they hold on one line while the `text` columns share the rest and wrap, so a table fits its card instead of scrolling. It decides its own states: with no rows it renders the `empty` slot across the full width (a compact `c-state` by default); `busy` shows skeleton rows when there are no rows yet and dims the rows that are there while new ones load; `error` replaces the rows with what went wrong and what to do. A table that still does not fit scrolls sideways inside the card as a last resort, with the edge faded on the side where there is more; `sticky` keeps the header in view while the page scrolls instead. A thin bar runs along the top while an htmx request that names this table in `hx-indicator` is in flight. With `selectable`, the row checkboxes (`c-table.select`) feed a selection that `c-table.bulk-bar` in the `bulk` slot shows and acts on; put the table inside a <form> so bulk buttons submit the ticked rows. Motion: the body is `data-motion="stagger"`: rows in view fade up one after the other, on first paint and after an htmx swap (polling swaps excepted).
+@prop caption: what the table lists, for screen readers (required)
+@prop fixed: true for a fixed layout instead: column widths come only from the `width` of each `c-table.th` (`kind` widths do not apply), `truncate` cells cut off cleanly. For a table whose rows come and go by polling and must not shift; otherwise leave it off
+@prop sticky: true keeps the header in view while the page scrolls; the table then no longer scrolls sideways, so use it on tables that fit
+@prop busy: true while rows load
+@prop error: true when loading the rows failed, with a generic message; pass the `error` slot instead to say what happened and what to do
+@prop selectable: true when rows carry a `c-table.select`; enables select all and the `bulk` slot
+@prop cols: number of columns, for the full-width empty, busy and error rows = 100
+@prop class: layout only (mt-4)
+@slot head: one `c-table.head` with the `c-table.th` cells
+@slot default: the `c-table.row`s, usually a {% for %} loop; whitespace only means empty
+@slot toolbar: optional controls above the table (a filter bar, a count, one button)
+@slot bulk: one `c-table.bulk-bar`; takes the toolbar's place while rows are ticked. The bar above the table is then always there (without a toolbar it says "Select rows to act on them"), and the toolbar stays in the layout, invisible, so the bar keeps the toolbar's height and ticking a row never moves the table, also under a toolbar of two lines
+@slot totals: optional `c-table.row total` rows in a <tfoot>, for a total line
+@slot footer: optional bar under the table, for `c-pagination` and a count
+@slot empty: what an empty table says and the way forward; defaults to "Nothing here yet"
+@slot error: what went wrong and what the user can do about it; giving it puts the table in its error state
+@example Default: kinds size the columns
+<c-table caption="Vacancies">
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th kind="id">ID</c-table.th>
+      <c-table.th>Vacancy</c-table.th>
+      <c-table.th>Client</c-table.th>
+      <c-table.th kind="status">Status</c-table.th>
+      <c-table.th kind="number">Candidates</c-table.th>
+      <c-table.th kind="date">Created</c-table.th>
+      <c-table.actions head />
+    </c-table.head>
+  </c-slot>
+  <c-table.row>
+    <c-table.cell kind="id" muted>#3505</c-table.cell>
+    <c-table.cell href="#" meta="Utrecht · 32 to 40 hours">Senior planner</c-table.cell>
+    <c-table.cell>Bol</c-table.cell>
+    <c-table.cell kind="status"><c-chip tone="positive">Published</c-chip></c-table.cell>
+    <c-table.cell kind="number">12</c-table.cell>
+    <c-table.cell kind="date" muted>03-10-26</c-table.cell>
+    <c-table.actions><c-button size="sm" href="#">Open</c-button><c-menu id="sg-tbl-m1" size="sm" label="Actions for Senior planner"><c-menu.item icon="copy">Duplicate</c-menu.item><c-menu.item icon="archive">Archive</c-menu.item></c-menu></c-table.actions>
+  </c-table.row>
+  <c-table.row>
+    <c-table.cell kind="id" muted>#3497</c-table.cell>
+    <c-table.cell href="#" meta="Rotterdam · 40 hours">Data engineer for the logistics planning platform</c-table.cell>
+    <c-table.cell>Coolblue</c-table.cell>
+    <c-table.cell kind="status"><c-chip>Draft</c-chip></c-table.cell>
+    <c-table.cell kind="number">3</c-table.cell>
+    <c-table.cell kind="date" muted>28-09-26</c-table.cell>
+    <c-table.actions><c-button size="sm" href="#">Open</c-button><c-menu id="sg-tbl-m2" size="sm" label="Actions for Data engineer"><c-menu.item icon="copy">Duplicate</c-menu.item><c-menu.item icon="archive">Archive</c-menu.item></c-menu></c-table.actions>
+  </c-table.row>
+</c-table>
+@example Toolbar, sortable header, totals and footer
+<c-table caption="Placements per recruiter">
+  <c-slot name="toolbar"><span class="font-semibold text-fg">Placements</span><c-chip class="ml-auto">Q3 2026</c-chip></c-slot>
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th field="name" sort="name">Recruiter</c-table.th>
+      <c-table.th field="placed" sort="name" kind="number">Placed</c-table.th>
+      <c-table.th field="revenue" sort="name" kind="number">Revenue</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row><c-table.cell>Jane Doe</c-table.cell><c-table.cell numeric>7</c-table.cell><c-table.cell numeric>€ 84.000</c-table.cell></c-table.row>
+  <c-table.row><c-table.cell>John Smith</c-table.cell><c-table.cell numeric>4</c-table.cell><c-table.cell numeric>€ 51.500</c-table.cell></c-table.row>
+  <c-slot name="totals">
+    <c-table.row total><c-table.cell>Total</c-table.cell><c-table.cell numeric>11</c-table.cell><c-table.cell numeric>€ 135.500</c-table.cell></c-table.row>
+  </c-slot>
+  <c-slot name="footer"><span class="text-fg-muted">2 recruiters</span></c-slot>
+</c-table>
+@example Selectable, with a bulk bar (tick a row)
+<form method="post" action="#">
+<c-table caption="Contracts" selectable>
+  <c-slot name="toolbar"><span class="text-fg-muted">Tick rows to archive or delete them</span></c-slot>
+  <c-slot name="bulk">
+    <c-table.bulk-bar>
+      <c-button size="sm" type="submit" name="action" value="archive" icon="archive">Archive</c-button>
+      <c-button size="sm" type="submit" name="action" value="delete" variant="destructive" icon="trash-2">Delete</c-button>
+    </c-table.bulk-bar>
+  </c-slot>
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.select all />
+      <c-table.th>Contract</c-table.th>
+      <c-table.th kind="status">Status</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row><c-table.select value="1" label="Select Bol framework" /><c-table.cell>Bol framework</c-table.cell><c-table.cell><c-chip tone="positive">Signed</c-chip></c-table.cell></c-table.row>
+  <c-table.row><c-table.select value="2" label="Select Coolblue 2026" /><c-table.cell>Coolblue 2026</c-table.cell><c-table.cell><c-chip tone="waiting">Awaiting reply</c-chip></c-table.cell></c-table.row>
+  <c-table.row><c-table.select value="3" label="Select ASML pilot" /><c-table.cell>ASML pilot</c-table.cell><c-table.cell><c-chip>Draft</c-chip></c-table.cell></c-table.row>
+</c-table>
+</form>
+@example A two-line toolbar keeps its height under the bulk bar (tick a row: the rows do not move)
+<c-table caption="Leads" selectable>
+  <c-slot name="toolbar">
+    <div class="flex basis-full flex-wrap items-center gap-x-4 gap-y-2"><span class="font-semibold text-fg">961 leads</span><span class="text-fg-muted">within 100 km</span></div>
+    <div class="flex basis-full flex-wrap items-center gap-2"><c-chip>Senior</c-chip><c-chip>Terraform</c-chip><c-chip>Ansible</c-chip></div>
+  </c-slot>
+  <c-slot name="bulk">
+    <c-table.bulk-bar>
+      <c-button size="sm" icon="star">Mark as preferred</c-button>
+      <c-button size="sm" variant="ai" icon="sparkles">Approach selected</c-button>
+    </c-table.bulk-bar>
+  </c-slot>
+  <c-slot name="head"><c-table.head><c-table.select all /><c-table.th>Lead</c-table.th></c-table.head></c-slot>
+  <c-table.row><c-table.select value="31" label="Select Mohamed Bakkali" /><c-table.cell>Mohamed Bakkali</c-table.cell></c-table.row>
+  <c-table.row><c-table.select value="32" label="Select Lisa Vermeulen" /><c-table.cell>Lisa Vermeulen</c-table.cell></c-table.row>
+</c-table>
+@example Empty, with the way forward
+<c-table caption="Clients">
+  <c-slot name="head"><c-table.head><c-table.th>Client</c-table.th><c-table.th>Owner</c-table.th></c-table.head></c-slot>
+  <c-slot name="empty">
+    <c-state compact title="No clients yet" text="Clients you add or import appear here with their open vacancies.">
+      <c-slot name="action"><c-button variant="primary" icon="plus" href="#">Add a client</c-button></c-slot>
+    </c-state>
+  </c-slot>
+</c-table>
+@example Empty, default text
+<c-table caption="Notes">
+  <c-slot name="head"><c-table.head><c-table.th>Note</c-table.th><c-table.th>By</c-table.th></c-table.head></c-slot>
+</c-table>
+@example Busy, before the first rows
+<c-table caption="Candidates" busy>
+  <c-slot name="head"><c-table.head><c-table.th>Candidate</c-table.th><c-table.th>Status</c-table.th></c-table.head></c-slot>
+</c-table>
+@example Busy, while new rows load over the old ones
+<c-table caption="Candidates" busy>
+  <c-slot name="head"><c-table.head><c-table.th>Candidate</c-table.th><c-table.th>Status</c-table.th></c-table.head></c-slot>
+  <c-table.row><c-table.cell>Sanne de Wit</c-table.cell><c-table.cell><c-chip tone="positive">Hired</c-chip></c-table.cell></c-table.row>
+  <c-table.row><c-table.cell>Pieter Jansen</c-table.cell><c-table.cell><c-chip>Draft</c-chip></c-table.cell></c-table.row>
+</c-table>
+@example Error, with what to do
+<c-table caption="Candidates">
+  <c-slot name="head"><c-table.head><c-table.th>Candidate</c-table.th><c-table.th>Status</c-table.th></c-table.head></c-slot>
+  <c-slot name="error">
+    <c-state compact kind="error" title="The candidates could not be loaded" text="The search service did not answer. Your filters are kept.">
+      <c-slot name="action"><c-button icon="rotate-cw" href="#">Try again</c-button></c-slot>
+    </c-state>
+  </c-slot>
+</c-table>
+@example Error, generic
+<c-table caption="Candidates" error>
+  <c-slot name="head"><c-table.head><c-table.th>Candidate</c-table.th><c-table.th>Status</c-table.th></c-table.head></c-slot>
+</c-table>
+@example Pinned first column, scrolls sideways
+<c-table caption="Lead list" fixed class="max-w-2xl">
+  <c-slot name="head">
+    <c-table.head>
+      <c-table.th pin width="w-48">Name</c-table.th>
+      <c-table.th width="w-56">Title</c-table.th>
+      <c-table.th width="w-48">Company</c-table.th>
+      <c-table.th width="w-48">Place</c-table.th>
+      <c-table.th width="w-48">Source</c-table.th>
+    </c-table.head>
+  </c-slot>
+  <c-table.row><c-table.cell pin>Mohamed Bakkali</c-table.cell><c-table.cell>Senior data engineer</c-table.cell><c-table.cell>Coolblue</c-table.cell><c-table.cell>Rotterdam</c-table.cell><c-table.cell muted>Lead Finder</c-table.cell></c-table.row>
+  <c-table.row><c-table.cell pin>Lisa Vermeulen</c-table.cell><c-table.cell>Product owner</c-table.cell><c-table.cell>ING</c-table.cell><c-table.cell>Amsterdam</c-table.cell><c-table.cell muted>Added yourself</c-table.cell></c-table.row>
+</c-table>
+{% endcomment %}
+{% load i18n %}<c-vars caption="" fixed="" sticky="" busy="" error="" selectable="" cols="100" class="" head="" toolbar="" bulk="" totals="" footer="" empty="" />
+{% with has_rows=slot.strip %}
+<div data-table class="relative rounded-xl bg-surface shadow-xs ring-1 ring-border {% if sticky %}overflow-clip{% else %}overflow-hidden{% endif %} {{ class }}"
+  {% if busy %}aria-busy="true"{% endif %}
+  {% if selectable %}x-data="{ selected: [], boxes() { return [...this.$root.querySelectorAll('[data-row-select]:not(:disabled)')] }, all() { const n = this.boxes().length; return n > 0 && this.selected.length === n }, some() { return this.selected.length > 0 && !this.all() }, toggleAll(on) { this.selected = on ? this.boxes().map(b => b.value) : [] } }"
+  x-init="selected = [...$el.querySelectorAll('[data-row-select]:checked')].map(b => b.value)"{% endif %}
+  {{ attrs }}>
+  <div class="{% if not busy %}htmx-indicator{% endif %} absolute inset-x-0 top-0 z-30 h-0.5 overflow-hidden bg-neutral-soft" aria-hidden="true"><div class="h-full w-1/3 animate-pulse bg-accent"></div></div>
+  {% comment %} With bulk actions the bar is always there, a hint while nothing is ticked, so ticking a row never pushes the table down.
+       The toolbar and the bulk bar share one grid cell: while rows are ticked the toolbar turns invisible but keeps its
+       height, so a toolbar of two lines does not collapse under a bulk bar of one and the rows stay put. {% endcomment %}
+  {% if bulk %}
+  <div class="grid min-h-14 items-center border-b border-border px-4 py-3">
+    {% if toolbar %}<div class="col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-3" x-bind:class="selected.length && 'invisible'" x-bind:inert="selected.length > 0">{{ toolbar }}</div>
+    {% else %}<p class="col-start-1 row-start-1 text-fg-muted" x-bind:class="selected.length && 'invisible'">{% trans "Select rows to act on them" %}</p>{% endif %}
+    <div class="col-start-1 row-start-1 flex min-w-0 items-center">{{ bulk }}</div>
+  </div>
+  {% elif toolbar %}
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-border px-4 py-3">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-3">{{ toolbar }}</div>
+  </div>
+  {% endif %}
+  <div {% if not sticky %}x-data="uiScrollEdges" data-fade-short class="scroll-fade-x overflow-x-auto overscroll-x-contain"{% endif %}>
+    <table class="w-full border-collapse text-left text-sm text-fg {% if fixed %}table-fixed{% endif %} {% if busy and has_rows %}pointer-events-none opacity-60 transition-opacity{% endif %}">
+      <caption class="sr-only">{{ caption }}</caption>
+      {{ head }}
+      {% if error %}
+      <tbody><tr><td colspan="{{ cols }}" class="px-4 py-2">{% if error == True %}<c-state compact kind="error" title="{% trans 'The rows could not be loaded' %}" text="{% trans 'Reload the page to try again. If it keeps failing, tell support.' %}" />{% else %}{{ error }}{% endif %}</td></tr></tbody>
+      {% elif has_rows %}
+      <tbody data-motion="stagger">{{ slot }}</tbody>
+      {% elif busy %}
+      <tbody><tr><td colspan="{{ cols }}" class="px-4 py-1"><c-skeleton shape="rows" count="4" /></td></tr></tbody>
+      {% else %}
+      <tbody><tr><td colspan="{{ cols }}" class="px-4 py-2">{% if empty %}{{ empty }}{% else %}<c-state compact title="{% trans 'Nothing here yet' %}" />{% endif %}</td></tr></tbody>
+      {% endif %}
+      {% if totals and has_rows and not error %}<tfoot class="border-t border-border bg-surface-muted/60">{{ totals }}</tfoot>{% endif %}
+    </table>
+  </div>
+  {% comment %} A footer whose content renders to nothing (pagination of an empty list) draws no bar. {% endcomment %}
+  {% with footer_html=footer.strip %}{% if footer_html %}<div class="flex flex-wrap items-center gap-3 border-t border-border px-4 py-3">{{ footer }}</div>{% endif %}{% endwith %}
+</div>
+{% endwith %}

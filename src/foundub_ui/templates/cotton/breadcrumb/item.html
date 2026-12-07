@@ -1,0 +1,19 @@
+{% comment %}
+@component breadcrumb-item
+@group Navigation
+@summary One step in `<c-breadcrumb>`. With `href` it is a link back up; without it, it is the current page. A chevron separates it from the step before.
+@prop href: the link; empty for the current page
+@prop class: layout only
+@slot default: the step's name, the same words as that page's title
+@example Link and current
+<c-breadcrumb>
+  <c-breadcrumb.item href="#jobs">All jobs</c-breadcrumb.item>
+  <c-breadcrumb.item>Senior projectleider</c-breadcrumb.item>
+</c-breadcrumb>
+{% endcomment %}
+<c-vars href="" class="" />
+<li class="group/crumb flex min-w-0 items-center gap-2 {{ class }}" {{ attrs }}>
+  <span class="flex text-fg-inverse-muted group-first/crumb:hidden"><c-icon name="chevron-right" /></span>
+  {% if href %}<a href="{{ href }}" class="truncate rounded transition-colors hover:text-fg">{{ slot }}</a>
+  {% else %}<span aria-current="page" class="truncate font-medium text-fg">{{ slot }}</span>{% endif %}
+</li>

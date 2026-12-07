@@ -1,0 +1,30 @@
+{% comment %}
+@component nav-group
+@group Layout
+@summary A titled block of sidebar rows (Sourcing, Matching, CRM). The title is a short label in small capitals; on the collapsed rail it turns into a thin divider and stays the group's accessible name. Leave `title` empty for the untitled rows at the top.
+@prop title: the group label, a few words; empty for no heading
+@prop class: layout only
+@slot default: `<c-shell.nav-item>` rows
+@example Titled and untitled groups
+<nav class="flex w-60 flex-col bg-surface p-4">
+  <c-shell.nav-group>
+    <c-shell.nav-item href="#dashboard" icon="layout-dashboard" label="Dashboard" />
+  </c-shell.nav-group>
+  <c-shell.nav-group title="Sourcing">
+    <c-shell.nav-item href="#outreach" icon="send" label="Outreach Campaigns" />
+  </c-shell.nav-group>
+  <c-shell.nav-group title="CRM">
+    <c-shell.nav-item href="#clients" icon="building-2" label="Clients" />
+  </c-shell.nav-group>
+</nav>
+{% endcomment %}
+<c-vars title="" class="" />
+<div role="group" {% if title %}aria-labelledby="nav-group-{{ title|slugify }}"{% endif %} class="mt-6 flex flex-col gap-1 first:mt-0 {{ class }}" {{ attrs }}>
+  {% if title %}
+  <div class="relative h-6">
+    <p id="nav-group-{{ title|slugify }}" class="truncate px-3 text-xs/6 font-medium text-fg-subtle sidebar-motion in-data-sidebar-collapsed:opacity-0">{{ title }}</p>
+    <hr aria-hidden="true" class="absolute top-3 left-3 w-4 border-fg/15 opacity-0 sidebar-motion in-data-sidebar-collapsed:opacity-100">
+  </div>
+  {% endif %}
+  {{ slot }}
+</div>

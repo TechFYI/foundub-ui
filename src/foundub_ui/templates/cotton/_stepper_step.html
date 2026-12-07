@@ -1,0 +1,24 @@
+{% comment %}One step of <c-stepper>. Context: s (the step), text, n, st (done | current | upcoming | locked), orientation, forloop.{% endcomment %}
+{% load i18n %}<li class="{% if orientation == 'vertical' %}relative flex gap-3 pb-6 last:pb-0{% else %}flex items-center gap-3{% if not forloop.last %} flex-1{% endif %}{% endif %}"
+    {% if st == 'current' %}aria-current="step"{% endif %} {% if st == 'locked' and s.reason %}title="{{ s.reason }}"{% endif %}>
+  {% if orientation == 'vertical' and not forloop.last %}
+  <span aria-hidden="true" class="absolute left-3.5 top-8 bottom-1 w-px -translate-x-1/2 {% if st == 'done' %}bg-primary{% else %}bg-track{% endif %}"></span>
+  {% endif %}
+  <span class="grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold
+    {% if st == 'done' %}bg-primary text-primary-fg{% elif st == 'current' %}bg-surface text-primary ring-2 ring-primary{% elif st == 'locked' %}bg-neutral-soft text-fg-subtle{% else %}bg-surface text-fg-muted ring-1 ring-inset ring-fg/15{% endif %}">
+    {% if st == 'done' %}<c-icon name="check" />{% elif st == 'locked' %}<c-icon name="lock" />{% else %}{{ n }}{% endif %}
+  </span>
+  <span class="min-w-0 {% if orientation == 'vertical' %}pt-1{% endif %}">
+    <span class="block text-sm whitespace-nowrap {% if st == 'current' %}font-semibold text-fg{% elif st == 'done' %}font-medium text-fg-muted{% elif st == 'locked' %}text-fg-subtle{% else %}text-fg-muted{% endif %}">
+      {% if s.href and st == 'done' %}<a href="{{ s.href }}" class="hover:text-fg hover:underline">{{ text }}</a>{% else %}{{ text }}{% endif %}
+      <span class="sr-only">{% if st == 'done' %}{% trans "(done)" %}{% elif st == 'current' %}{% trans "(current step)" %}{% elif st == 'locked' %}{% trans "(locked)" %}{% if s.reason %} {{ s.reason }}{% endif %}{% endif %}</span>
+    </span>
+    {% if orientation == 'vertical' %}
+      {% if st == 'locked' and s.reason %}<span class="mt-1 block text-sm text-fg-muted">{{ s.reason }}</span>
+      {% elif s.meta %}<span class="mt-1 block text-sm text-fg-muted">{{ s.meta }}</span>{% endif %}
+    {% endif %}
+  </span>
+  {% if orientation != 'vertical' and not forloop.last %}
+  <span aria-hidden="true" class="h-px min-w-6 flex-1 {% if st == 'done' %}bg-primary{% else %}bg-track{% endif %}"></span>
+  {% endif %}
+</li>

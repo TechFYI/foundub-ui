@@ -1,0 +1,35 @@
+{% comment %}
+@component info
+@group Overlays
+@summary The "i" directly after a block or dialog title. A block explains itself through this, never through grey text under its title. Hover or keyboard focus shows what the block is for, what it feeds, and any rule that reaches the recruiter nowhere else; Escape closes it. It is a real button, so it is reachable with Tab and announced with its explanation. Not for anything the block already shows, and not for what is really a field label.
+@prop label: accessible name of the button = "About this block"; name the block: "About Hard skills"
+@prop text: the explanation, plain; or use the default slot for paragraphs, bold and a link
+@prop placement: bottom | top = bottom
+@prop class: layout only (ml-1)
+@slot default: rich explanation; paragraphs after the first get `class="mt-2"`
+@example After a section title
+<div class="flex items-center gap-2">
+  <h2 class="text-section text-fg">Hard skills</h2>
+  <c-info label="About Hard skills" text="The skills a candidate must have. They are shared with the ideal profile, so a change here also changes who is matched." />
+</div>
+@example Rich explanation, in a dialog title
+<div class="flex items-center gap-2">
+  <h2 class="text-section text-fg">Move to shortlist</h2>
+  <c-info label="About moving to the shortlist">
+    <p><b>Logged on the candidate's timeline.</b> The move and your reason are kept with the date and your name.</p>
+    <p class="mt-2">Nothing is sent to the candidate or the client. <a href="#" class="underline">How the shortlist works</a></p>
+  </c-info>
+</div>
+@example Inside a clipped card
+<div class="h-24 max-w-sm overflow-hidden rounded-xl bg-surface p-4 shadow-xs ring-1 ring-border">
+  <div class="flex items-center gap-2"><h3 class="text-body-strong text-fg">Knock-outs</h3><c-info label="About Knock-outs" text="A knock-out removes a candidate from the match list. A missing field only warns; a requirement that cannot be checked blocks publishing." /></div>
+</div>
+{% endcomment %}
+{% load i18n %}<c-vars label="" text="" placement="bottom" class="" />
+<c-tooltip wide :placement="placement" :text="text" class="align-middle {{ class }}">
+  <button type="button" aria-label="{% if label %}{{ label }}{% else %}{% trans 'About this block' %}{% endif %}"
+    class="grid size-5 cursor-help place-items-center rounded-full text-fg-subtle hover:text-fg-muted focus-visible:text-fg-muted" {{ attrs }}>
+    <c-icon name="info" />
+  </button>
+  {% if slot %}<c-slot name="tip">{{ slot }}</c-slot>{% endif %}
+</c-tooltip>

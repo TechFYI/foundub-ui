@@ -1,0 +1,26 @@
+{% comment %}
+@component entry
+@group Actions
+@summary A starting point to pick from a short list: a white card with one semibold line and one grey line under it, the whole card clickable. For the assistant's suggestions and the conversations to reopen, where a button would be too small to say what happens. With `href` it is a link, otherwise a button (add `x-on:click` or a listener). `highlight` marks the one to continue with a primary ring; at most one per list. Not for list rows with several actions (use c-list.row).
+@prop title: the line that says what happens (required); or use the default slot
+@prop meta: the grey line under it, optional; or use the `meta` slot
+@prop href: makes it a link to this URL
+@prop highlight: true for the one entry to continue with
+@prop class: layout only
+@slot default: the title, when it needs markup (an x-text span)
+@slot meta: the grey line, when it needs markup
+@example A list of entries, one highlighted
+<div class="flex max-w-xs flex-col gap-2 rounded-xl bg-surface-muted p-4">
+  <c-entry highlight title="Continue where you left off" meta="Shortlist for Senior planner" />
+  <c-entry title="Ask about this vacancy" meta="Answers from its criteria and candidates" />
+  <c-entry title="Report a problem" meta="Creates a ticket for support" href="#" />
+</div>
+@example Without a meta line
+<div class="max-w-xs"><c-entry title="Open the help centre" /></div>
+{% endcomment %}
+<c-vars title="" meta="" href="" highlight="" class="" />
+{% if href %}<a href="{{ href }}"{% else %}<button type="button"{% endif %}
+  class="flex w-full cursor-pointer flex-col items-start gap-1 rounded-lg bg-surface px-3 py-2 text-left ring-1 transition-colors hover:bg-surface-muted {% if highlight %}ring-2 ring-accent{% else %}ring-border{% endif %} {{ class }}" {{ attrs }}>
+  <span class="text-body-strong text-fg">{{ title }}{{ slot }}</span>
+  {% if meta %}<span class="text-sm text-fg-muted">{{ meta }}</span>{% endif %}
+{% if href %}</a>{% else %}</button>{% endif %}

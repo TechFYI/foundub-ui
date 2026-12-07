@@ -1,0 +1,60 @@
+{% comment %}
+@component table.group
+@group Lists and tables
+@summary A heading row that groups the `c-table.row`s under it: the clients a broker brought in, the jobs of one client. It spans every column on a zinc-50 band with a line above it, so a group reads as one block; left the group's identity (an avatar or logo in `leading`, the title, a grey line under it), right one short count and at most one action, a `c-button size="sm"`. It is a real header cell (`th scope="colgroup"`), so a screen reader announces the group with the rows that follow. Put it in the table's default slot, before the rows of its group; the rows themselves are ordinary `c-table.row`s.
+@prop title: the group's name, semibold (required)
+@prop meta: one grey line under the title (Broker · Nieuwegein)
+@prop count: a short count on the right (31 jobs at 4 clients)
+@prop cols: number of columns the heading spans = 100
+@prop class: layout only
+@slot leading: an avatar or logo before the title
+@slot action: one small button on the right, after the count
+@example Groups with a count and an action
+<c-table caption="Clients by broker">
+  <c-slot name="head"><c-table.head><c-table.th>Client</c-table.th><c-table.th kind="number">Jobs</c-table.th></c-table.head></c-slot>
+  <c-table.group title="Magnit Global" meta="Broker · Nieuwegein" count="20 jobs at 2 clients" cols="2">
+    <c-slot name="leading"><c-avatar name="Magnit Global" size="sm" /></c-slot>
+    <c-slot name="action"><c-button size="sm" icon="plus" href="#">Add a client here</c-button></c-slot>
+  </c-table.group>
+  <c-table.row><c-table.cell href="#" meta="Energy · The Hague">Shell Nederland</c-table.cell><c-table.cell kind="number">14</c-table.cell></c-table.row>
+  <c-table.row><c-table.cell href="#" meta="Government · Groningen">DUO</c-table.cell><c-table.cell kind="number">6</c-table.cell></c-table.row>
+  <c-table.group title="Direct" meta="No broker in between" count="8 jobs at 1 client" cols="2">
+    <c-slot name="leading"><c-avatar name="Direct" size="sm" /></c-slot>
+  </c-table.group>
+  <c-table.row><c-table.cell href="#" meta="Technical installation · Zwolle">Westerveld Techniek</c-table.cell><c-table.cell kind="number">8</c-table.cell></c-table.row>
+</c-table>
+@example Title only
+<c-table caption="Jobs per client">
+  <c-slot name="head"><c-table.head><c-table.th>Job</c-table.th></c-table.head></c-slot>
+  <c-table.group title="No work running right now" cols="1" />
+  <c-table.row><c-table.cell muted>UWV</c-table.cell></c-table.row>
+</c-table>
+@example Long title and count
+<c-table caption="Clients by broker" class="max-w-xl">
+  <c-slot name="head"><c-table.head><c-table.th>Client</c-table.th><c-table.th kind="number">Jobs</c-table.th></c-table.head></c-slot>
+  <c-table.group title="Hays Talent Solutions Nederland, afdeling publieke sector" meta="Broker · 's-Hertogenbosch" count="112 jobs at 37 clients" cols="2">
+    <c-slot name="action"><c-button size="sm" icon="plus" href="#">Add a client here</c-button></c-slot>
+  </c-table.group>
+  <c-table.row><c-table.cell>Rijkswaterstaat</c-table.cell><c-table.cell kind="number">31</c-table.cell></c-table.row>
+</c-table>
+{% endcomment %}
+<c-vars title="" meta="" count="" cols="100" class="" leading="" action="" />
+<tr class="border-t border-border bg-surface-muted {{ class }}" {{ attrs }}>
+  <th scope="colgroup" colspan="{{ cols }}" class="px-cell py-2 text-left font-normal">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-3">
+        {% if leading %}<span class="flex shrink-0">{{ leading }}</span>{% endif %}
+        <div class="min-w-0">
+          <p class="font-semibold text-fg wrap-anywhere">{{ title }}</p>
+          {% if meta %}<p class="text-fg-muted">{{ meta }}</p>{% endif %}
+        </div>
+      </div>
+      {% if count or action %}
+      <div class="flex shrink-0 items-center gap-3">
+        {% if count %}<span class="text-fg-muted tabular-nums">{{ count }}</span>{% endif %}
+        {{ action }}
+      </div>
+      {% endif %}
+    </div>
+  </th>
+</tr>
