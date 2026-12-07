@@ -1,10 +1,10 @@
 /*
  * foundub-ui tokens: the foundations every Foundub product shares.
  *
- * Import this from the project's own Tailwind entry file, after
- * `@import "tailwindcss" source(none);`:
- *
- *     @import "./foundub_ui/tokens.css";
+ * Import this file from the project's own Tailwind entry file (see the README), after
+ * the line that imports tailwindcss with source(none). The comment names no import
+ * statement on purpose: a static files post-processor reads imports even inside a
+ * comment and fails the build on a path it cannot find.
  *
  * It carries the font, the @theme (colour tokens, type styles, space, layout, radius,
  * shadow), the palette, the base layer and the utilities the components use, and it
