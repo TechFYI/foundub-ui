@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.1.1](https://github.com/TechFYI/foundub-ui/compare/v0.1.0...v0.1.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* keep import statements out of the tokens.css comment ([d638bce](https://github.com/TechFYI/foundub-ui/commit/d638bcebc1ff73026cc04568fca96ac2dca26e53))
+* keep import statements out of the tokens.css comment ([9758ff8](https://github.com/TechFYI/foundub-ui/commit/9758ff8a2a234240fabc1f2d392a1f7ee20853de))
+
 ## 0.1.0
 
 First release: 93 documented django-cotton components, the design tokens and helper scripts,
