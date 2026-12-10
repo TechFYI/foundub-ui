@@ -1,0 +1,42 @@
+{% comment %}
+@component file-preview
+@group Data display
+@summary A stored file shown on the page, so a person can read the evidence next to the figures taken from it: a PDF in the browser's own viewer, an image as it is. Any other type, or no file, shows a short state with the way to get it. The file must be served by the same site and allowed in a frame from it (in Django: `xframe_options_sameorigin` on the view). Always has an "Open in a new tab" link, for a phone or a browser that shows no PDF inline.
+@prop src: the URL that serves the file inline; empty shows the empty state
+@prop filename: the name shown above the file and used as the frame title
+@prop type: the content type, e.g. application/pdf or image/png
+@prop height: Tailwind height class for the viewer = h-[36rem]
+@prop empty: the empty state's title = No file yet
+@prop class: layout only
+@slot default: the empty state's text and action, shown when there is no file
+@example A PDF
+<div class="max-w-2xl"><c-file-preview src="/static/foundub_ui/examples/contract.pdf" filename="contract-jane-doe.pdf" type="application/pdf" height="h-80" /></div>
+@example A type without a preview
+<div class="max-w-md"><c-file-preview src="#" filename="hours-march.xlsx" type="application/vnd.ms-excel" /></div>
+@example No file yet
+<div class="max-w-md"><c-file-preview empty="No signed contract yet">Add the signed contract on the tab Documents.</c-file-preview></div>
+{% endcomment %}
+{% load i18n %}<c-vars src="" filename="" type="" height="h-[36rem]" empty="" class="" />
+<div class="flex min-w-0 flex-col gap-2 {{ class }}" {{ attrs }}>
+  {% if src %}
+  <div class="flex min-w-0 items-center justify-between gap-3">
+    <span class="flex min-w-0 items-center gap-2 font-medium"><c-icon name="file-text" class="shrink-0 text-fg-muted" /><span class="truncate">{{ filename }}</span></span>
+    <c-link href="{{ src }}" target="_blank" rel="noopener" class="shrink-0">{% trans "Open in a new tab" %}</c-link>
+  </div>
+  {% if type == "application/pdf" %}
+  <iframe src="{{ src }}" title="{{ filename }}" loading="lazy" class="w-full {{ height }} rounded-lg bg-surface-muted ring-1 ring-border"></iframe>
+  {% elif type|slice:":6" == "image/" %}
+  <div class="flex w-full {{ height }} items-center justify-center overflow-auto rounded-lg bg-surface-muted p-2 ring-1 ring-border">
+    <img src="{{ src }}" alt="{{ filename }}" loading="lazy" class="max-h-full max-w-full object-contain">
+  </div>
+  {% else %}
+  <div class="rounded-lg ring-1 ring-border">
+    <c-state compact icon="file" title="{% trans 'No preview for this type of file' %}" text="{% trans 'Open it in a new tab to read it.' %}" />
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="rounded-lg ring-1 ring-border">
+    <c-state compact icon="file" title="{% if empty %}{{ empty }}{% else %}{% trans 'No file yet' %}{% endif %}">{{ slot }}</c-state>
+  </div>
+  {% endif %}
+</div>

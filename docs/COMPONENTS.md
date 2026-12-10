@@ -1610,6 +1610,39 @@ Slots: default: the value
 </c-facts>
 ```
 
+### `<c-file-preview>` file-preview
+
+A stored file shown on the page, so a person can read the evidence next to the figures taken from it: a PDF in the browser's own viewer, an image as it is. Any other type, or no file, shows a short state with the way to get it. The file must be served by the same site and allowed in a frame from it (in Django: `xframe_options_sameorigin` on the view). Always has an "Open in a new tab" link, for a phone or a browser that shows no PDF inline.
+
+| Prop | Values |
+|---|---|
+| `src` | the URL that serves the file inline; empty shows the empty state |
+| `filename` | the name shown above the file and used as the frame title |
+| `type` | the content type, e.g. application/pdf or image/png |
+| `height` | Tailwind height class for the viewer = h-[36rem] |
+| `empty` | the empty state's title = No file yet |
+| `class` | layout only |
+
+Slots: default: the empty state's text and action, shown when there is no file
+
+*A PDF*
+
+```html
+<div class="max-w-2xl"><c-file-preview src="/static/foundub_ui/examples/contract.pdf" filename="contract-jane-doe.pdf" type="application/pdf" height="h-80" /></div>
+```
+
+*A type without a preview*
+
+```html
+<div class="max-w-md"><c-file-preview src="#" filename="hours-march.xlsx" type="application/vnd.ms-excel" /></div>
+```
+
+*No file yet*
+
+```html
+<div class="max-w-md"><c-file-preview empty="No signed contract yet">Add the signed contract on the tab Documents.</c-file-preview></div>
+```
+
 ### `<c-mail-preview>` mail-preview
 
 An email someone received, as evidence for what the product did with it: who sent it, the subject, a one-line summary, and the full text behind "View full email" so the page stays short. For the Action Center queues and log, and anywhere a decision rests on an incoming email. The body is shown as text with its line breaks, never as HTML; each web address in it is a link to the complete address.
