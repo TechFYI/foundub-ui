@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.2.0](https://github.com/TechFYI/foundub-ui/compare/v0.1.2...v0.2.0) (2026-12-10)
+
+
+### Features
+
+* file-preview component for a stored pdf or image ([a51e592](https://github.com/TechFYI/foundub-ui/commit/a51e5926d77d28290b1b243fcd032a0883be386a))
+* file-preview component for a stored pdf or image ([b6b2090](https://github.com/TechFYI/foundub-ui/commit/b6b2090ce7fb1d28cde2207666ac13a69f91014d))
+
 ## [0.1.2](https://github.com/TechFYI/foundub-ui/compare/v0.1.1...v0.1.2) (2026-12-07)
 
 
