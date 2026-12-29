@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.2.1](https://github.com/TechFYI/foundub-ui/compare/v0.2.0...v0.2.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* wrap long chips and buttons in list rows, guard the tooltip after a swap ([e64c4ad](https://github.com/TechFYI/foundub-ui/commit/e64c4ad318cc7cda562403c68fa8722a689f0ae1))
+* wrap long chips and buttons in list rows, guard the tooltip after a swap ([b5e1a7d](https://github.com/TechFYI/foundub-ui/commit/b5e1a7d86c4e8585bfe0a652b695d9f5dc69dde1))
+
 ## [0.2.0](https://github.com/TechFYI/foundub-ui/compare/v0.1.2...v0.2.0) (2026-12-10)
 
 
