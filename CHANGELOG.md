@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.2.3](https://github.com/TechFYI/foundub-ui/compare/v0.2.2...v0.2.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **segmented:** wrap options that do not fit instead of cutting them off ([9c50cca](https://github.com/TechFYI/foundub-ui/commit/9c50cca27881586ee348ebd4c135291495a68efc))
+* **segmented:** wrap options that do not fit instead of cutting them off ([a676f20](https://github.com/TechFYI/foundub-ui/commit/a676f204ab0a8d6466121ea06a4aed50c360c349))
+
 ## [0.2.2](https://github.com/TechFYI/foundub-ui/compare/v0.2.1...v0.2.2) (2026-12-29)
 
 
