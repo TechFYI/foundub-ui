@@ -75,7 +75,8 @@
     {% if heading %}<div id="{{ id }}-title" class="flex min-w-0 items-center gap-3">{{ heading }}</div>{% else %}<h2 id="{{ id }}-title" class="text-section text-fg">{{ title }}</h2>{% endif %}
     {{ info }}
   </header>
-  <div class="min-h-0 flex-1 overflow-y-auto px-card pb-card">
+  {# pt-px -mt-px: a card's edge is a ring outside its box, which this scrolling body would cut off at the top. Nothing moves. #}
+  <div class="-mt-px min-h-0 flex-1 overflow-y-auto px-card pt-px pb-card">
     {% if src %}
       <div x-show="state === 'busy'"><c-state compact kind="busy" title="{% trans 'Loading…' %}" /></div>
       <div x-show="state === 'error'" x-cloak>

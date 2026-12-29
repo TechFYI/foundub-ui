@@ -82,26 +82,25 @@
     }
   });
 
-  /* A table row with an href opens its page on a click (c-table.row), but never
-     when the click only ends a text selection: a drag, a double click on a word
-     or a triple click on a line all end in a click, and opening the page there
-     made nothing in a list copyable. A drag leaves a selection, so it is
-     skipped; the first click of a double or triple click waits a moment and is
-     cancelled by the next one. A ctrl or cmd click opens a tab at once. */
+  /* A table row with an href opens its page on a click (c-table.row). The one
+     exception is a press that selected text: the pointer moved clearly and
+     left a selection, so it was meant for copying. Everything else opens, also
+     a click with a little movement, a double click and a click on text that
+     is still selected: those looked like a dead row. A ctrl, cmd or middle
+     click opens a tab. */
   var ROW_SKIP = 'a, button, input, label, select, textarea, summary, [data-no-row-click]';
+  var ROW_DRAG = 10;  // pixels; less than this is a click with a shaky hand
+  var rowPress = null;
+  document.addEventListener('mousedown', function (e) { rowPress = { x: e.clientX, y: e.clientY }; }, true);
   window.uiRowOpen = function (e, href) {
-    var row = e.currentTarget;
     if (e.target.closest(ROW_SKIP)) return;
-    clearTimeout(row._uiRowTimer);
+    if (e.type === 'auxclick' && e.button !== 1) return;
+    var dragged = rowPress && Math.hypot(e.clientX - rowPress.x, e.clientY - rowPress.y) > ROW_DRAG;
     var sel = window.getSelection && window.getSelection();
-    if (sel && !sel.isCollapsed && sel.toString().trim()) return;
-    if (e.metaKey || e.ctrlKey) { window.open(href, '_blank'); return; }
-    if (e.detail > 1) return;
-    row._uiRowTimer = setTimeout(function () {
-      var now = window.getSelection && window.getSelection();
-      if (now && !now.isCollapsed && now.toString().trim()) return;
-      window.location.assign(href);
-    }, 250);
+    if (dragged && sel && !sel.isCollapsed && sel.toString().trim()) return;
+    if (e.type === 'auxclick' || e.metaKey || e.ctrlKey) { window.open(href, '_blank'); return; }
+    if (e.detail > 1) return;  // the first click of a double click already opens
+    window.location.assign(href);
   };
 
   /* x-data="uiScrollEdges" on a horizontal scroller with scroll-fade-x: sets

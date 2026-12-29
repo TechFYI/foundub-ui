@@ -1,7 +1,7 @@
 {% comment %}
 @component table.row
 @group Lists and tables
-@summary One body row of a `c-table`, split from the next by a soft line, tinted on hover. With `href` the whole row opens that page on click (a click on a link, button or checkbox inside it still does its own thing; Ctrl or Cmd click opens a new tab; selecting text in the row to copy it does not open the page, see uiRowOpen in ui.js); give the title cell the same `href` so keyboard and screen reader users get a real link. A ticked `c-table.select` tints the row; `selected` does the same from the server. A row with a `detail` slot or `detail_url` expands in place: put `expand` on one of its cells for the toggle, and the detail opens under the row across the full width, loaded from `detail_url` the first time it opens.
+@summary One body row of a `c-table`, split from the next by a soft line, tinted on hover. With `href` the whole row opens that page on click (a click on a link, button or checkbox inside it still does its own thing; Ctrl, Cmd or middle click opens a new tab; dragging over text to copy it does not open the page, see uiRowOpen in ui.js); give the title cell the same `href` so keyboard and screen reader users get a real link. A ticked `c-table.select` tints the row; `selected` does the same from the server. A row with a `detail` slot or `detail_url` expands in place: put `expand` on one of its cells for the toggle, and the detail opens under the row across the full width, loaded from `detail_url` the first time it opens.
 @prop href: the page the row opens on click
 @prop selected: true tints the row as selected (server side)
 @prop tone: default | attention | danger | muted = default (attention is amber tinted, for a row that needs action; danger is red tinted, for a row that failed, such as a request that got an error; muted fades a row marked not relevant)
@@ -54,7 +54,7 @@ The detail loads into itself (hx-target="this"): htmx 2 inherits hx-target, and 
 <tr class="{% if not detail and not detail_url %}border-t border-border{% endif %}
   {% if total %}font-semibold{% elif selected %}bg-surface-muted{% elif tone == 'attention' %}bg-waiting-soft hover:bg-waiting-soft/60{% elif tone == 'danger' %}bg-danger-soft hover:bg-danger-soft/60{% else %}bg-surface transition-colors hover:bg-surface-muted has-checked:bg-surface-muted{% endif %}
   {% if tone == 'muted' %}opacity-60{% endif %} {% if href %}cursor-pointer{% endif %} {{ class }}"
-  {% if href %}x-data @click="uiRowOpen($event, '{{ href|escapejs }}')"{% endif %}
+  {% if href %}x-data @click="uiRowOpen($event, '{{ href|escapejs }}')" @auxclick="uiRowOpen($event, '{{ href|escapejs }}')"{% endif %}
   {% if selected %}aria-selected="true"{% endif %} {% if hidden %}hidden{% endif %} {{ attrs }}>{{ slot }}</tr>
 {% if detail or detail_url %}
 <tr x-show="open" {% if not expanded %}x-cloak{% endif %} class="bg-surface-muted">

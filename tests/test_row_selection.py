@@ -19,10 +19,13 @@ class RowSelectionTests(SimpleTestCase):
         self.assertIn('uiRowOpen($event', row)
         self.assertNotIn('window.location.assign', row)
 
-    def test_uirowopen_skips_a_selection_and_waits_for_a_double_click(self) -> None:
+    def test_uirowopen_skips_only_a_selection_made_by_dragging(self) -> None:
         js = (ROOT / 'static/foundub_ui/ui.js').read_text()
         start = js.index('window.uiRowOpen = function')
         body = js[start:js.index('x-data="uiScrollEdges"', start)]
-        self.assertIn('isCollapsed', body)
+        self.assertIn('dragged && sel && !sel.isCollapsed', body)
         self.assertIn('e.detail > 1', body)
-        self.assertIn('setTimeout', body)
+
+    def test_a_middle_click_reaches_uirowopen_too(self) -> None:
+        row = (ROOT / 'templates/cotton/table/row.html').read_text()
+        self.assertIn('@auxclick="uiRowOpen($event', row)
