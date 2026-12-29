@@ -2,6 +2,16 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.2.2](https://github.com/TechFYI/foundub-ui/compare/v0.2.1...v0.2.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep the top edge of a card at the start of a dialog body ([1b70bd8](https://github.com/TechFYI/foundub-ui/commit/1b70bd8c4dcbb269a19fe9dfc2a073dc71eae68e))
+* keep the top edge of a card at the start of a dialog body ([53237fd](https://github.com/TechFYI/foundub-ui/commit/53237fd06d0f2ea27bd8d7c377414844025a4502))
+* **table:** open the row unless the press dragged out a selection ([f979a83](https://github.com/TechFYI/foundub-ui/commit/f979a83abe417cb2d3c671d4b7b611d6a6d43f6e))
+* **table:** open the row unless the press dragged out a selection ([e2436df](https://github.com/TechFYI/foundub-ui/commit/e2436df1ebc7e60a4a396c8639724040cd515af5))
+
 ## [0.2.1](https://github.com/TechFYI/foundub-ui/compare/v0.2.0...v0.2.1) (2026-12-29)
 
 
