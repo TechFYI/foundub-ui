@@ -2,6 +2,15 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.2.4](https://github.com/TechFYI/foundub-ui/compare/v0.2.3...v0.2.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **table:** keep the row detail in view when the table scrolls sideways ([4483c66](https://github.com/TechFYI/foundub-ui/commit/4483c66e86372306a1fbaf7771b8d4f7b99ca440))
+* **table:** keep the row detail in view when the table scrolls sideways ([178ae06](https://github.com/TechFYI/foundub-ui/commit/178ae064347c52cbcb5831b678907ce4673c3c32))
+* **table:** put the row detail width in a named utility ([a554c12](https://github.com/TechFYI/foundub-ui/commit/a554c121035a6849e46313d5408a90e28a8aa543))
+
 ## [0.2.3](https://github.com/TechFYI/foundub-ui/compare/v0.2.2...v0.2.3) (2026-12-29)
 
 
