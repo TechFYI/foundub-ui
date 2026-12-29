@@ -59,8 +59,7 @@ The detail loads into itself (hx-target="this"): htmx 2 inherits hx-target, and 
 {% if detail or detail_url %}
 <tr x-show="open" {% if not expanded %}x-cloak{% endif %} class="bg-surface-muted">
   <td colspan="{{ cols }}" class="border-t border-border px-4 py-4">
-    {# The table scrolls sideways when it is too wide; the detail stays in view. 100cqw is the width of the table when it is a container. #}
-    <div class="sticky left-4 max-w-[calc(100cqw-2rem)]">
+    <div class="row-detail">
     {% if detail_url %}
     <div x-show="!failed" x-ref="detail" hx-get="{{ detail_url }}" hx-trigger="intersect once, ui:retry" hx-target="this" hx-swap="innerHTML" {% if detail_select %}hx-select="{{ detail_select }}"{% endif %}
       x-on:htmx:response-error.camel="failed = true" x-on:htmx:send-error.camel="failed = true">
