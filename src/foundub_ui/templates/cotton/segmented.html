@@ -1,7 +1,7 @@
 {% comment %}
 @component segmented
 @group Navigation
-@summary A segmented control: one choice out of two to five, side by side (lenses, views, sort direction). Grey container, the selected option white with a hairline and a soft shadow, dark text; selected is never a coloured fill. As a form field each `<c-segmented.option>` is a radio with a `name` and `value`, so it submits without JavaScript and arrow keys work natively; add `hx-get` and `hx-trigger="change"` to an option to load on change. With `links` every option is a link and the server marks the current one. Motion: `data-motion="segmented"`: the white pill slides to the selected option.
+@summary A segmented control: one choice out of two to five, side by side (lenses, views, sort direction). Grey container, the selected option white with a hairline and a soft shadow, dark text; selected is never a coloured fill. As a form field each `<c-segmented.option>` is a radio with a `name` and `value`, so it submits without JavaScript and arrow keys work natively; add `hx-get` and `hx-trigger="change"` to an option to load on change. With `links` every option is a link and the server marks the current one. Motion: `data-motion="segmented"`: the white pill slides to the selected option. Options that do not fit the width move to a next line.
 @prop label: accessible name of the group (required)
 @prop links: true when every option is a link; renders a <nav>
 @prop full: true stretches the control and its options to the full width; without it the control keeps its own width, also in a column layout
@@ -31,6 +31,6 @@
 {% endcomment %}
 <c-vars label="" links="" full="" class="" />
 {% if links %}<nav{% else %}<div role="radiogroup"{% endif %} aria-label="{{ label }}" data-motion="segmented"
-  class="{% if full %}flex w-full *:flex-1{% else %}inline-flex w-fit max-w-full{% endif %} relative items-center gap-1 rounded-lg bg-hover p-1 {{ class }}" {{ attrs }}>
+  class="{% if full %}flex w-full *:flex-1{% else %}inline-flex w-fit max-w-full{% endif %} relative flex-wrap items-center gap-1 rounded-lg bg-hover p-1 {{ class }}" {{ attrs }}>
   {{ slot }}
 {% if links %}</nav>{% else %}</div>{% endif %}
