@@ -2640,7 +2640,7 @@ Slots: default: the header cells
 
 ### `<c-table.row>` table.row
 
-One body row of a `c-table`, split from the next by a soft line, tinted on hover. With `href` the whole row opens that page on click (a click on a link, button or checkbox inside it still does its own thing; Ctrl or Cmd click opens a new tab; selecting text in the row to copy it does not open the page, see uiRowOpen in ui.js); give the title cell the same `href` so keyboard and screen reader users get a real link. A ticked `c-table.select` tints the row; `selected` does the same from the server. A row with a `detail` slot or `detail_url` expands in place: put `expand` on one of its cells for the toggle, and the detail opens under the row across the full width, loaded from `detail_url` the first time it opens.
+One body row of a `c-table`, split from the next by a soft line, tinted on hover. With `href` the whole row opens that page on click (a click on a link, button or checkbox inside it still does its own thing; Ctrl, Cmd or middle click opens a new tab; dragging over text to copy it does not open the page, see uiRowOpen in ui.js); give the title cell the same `href` so keyboard and screen reader users get a real link. A ticked `c-table.select` tints the row; `selected` does the same from the server. A row with a `detail` slot or `detail_url` expands in place: put `expand` on one of its cells for the toggle, and the detail opens under the row across the full width, loaded from `detail_url` the first time it opens.
 
 | Prop | Values |
 |---|---|
