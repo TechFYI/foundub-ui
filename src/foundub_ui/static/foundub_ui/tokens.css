@@ -414,6 +414,14 @@
   &:has([data-pin])[data-more-start] { --fade-start: 0px; }  /* a pinned first column stays sharp */
 }
 
+/* The detail under a table row (c-table.row). The table scrolls sideways when it is too wide;
+   the detail stays in view. 100cqw is the width of the table when it is a container. */
+@utility row-detail {
+  position: sticky;
+  left: 1rem;
+  max-width: calc(100cqw - 2rem);
+}
+
 /* Labels and values side by side: the label column as wide as the longest label (c-facts inline). */
 @utility grid-cols-label {
   grid-template-columns: max-content minmax(0, 1fr);
