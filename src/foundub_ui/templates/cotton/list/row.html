@@ -1,7 +1,7 @@
 {% comment %}
 @component list.row
 @group Lists and tables
-@summary One card row of a `c-list`: white, rounded, a hairline ring. Left to right: `start` (a rank or a checkbox), the `leading` identity (a `c-person`, or `title` with a `meta` line under it), the `signal` column (a score), the flexible middle (the default slot: why this row matters, in one or two lines), the `trailing` column (who knows them, a status chip) and the `actions` column, right aligned. Every column except the middle has a fixed width, the same in every row and in the `head` row, so nothing jogs from row to row. With `href` the whole card is one link (the title, or an invisible link over the card when the identity is a `c-person`); buttons, menus, scores and checkboxes in the row stay clickable on their own. On a narrow screen the columns stack.
+@summary One card row of a `c-list`: white, rounded, a hairline ring. Left to right: `start` (a rank or a checkbox), the `leading` identity (a `c-person`, or `title` with a `meta` line under it), the `signal` column (a score), the flexible middle (the default slot: why this row matters, in one or two lines), the `trailing` column (who knows them, a status chip) and the `actions` column, right aligned. Every column except the middle has a fixed width, the same in every row and in the `head` row, so nothing jogs from row to row. With `href` the whole card is one link (the title, or an invisible link over the card when the identity is a `c-person`); buttons, menus, scores and checkboxes in the row stay clickable on their own. A long chip wraps inside its column and buttons that do not fit move to a next line, so nothing covers a neighbour. On a narrow screen the columns stack.
 @prop title: the main line, semibold; or use the `leading` slot for a person
 @prop meta: the line under the title, zinc-600 (role · company · place)
 @prop href: the page the row opens
@@ -91,7 +91,7 @@
   </div>
   {% if signal %}<div class="pointer-events-none relative z-10 flex {{ signal_width }} shrink-0 items-center *:pointer-events-auto">{{ signal }}</div>{% endif %}
   <div class="min-w-0 flex-1 text-fg-muted">{{ slot }}</div>
-  {% if trailing %}<div class="pointer-events-none relative z-10 flex {{ trailing_width }} shrink-0 flex-wrap items-center gap-tight *:pointer-events-auto">{{ trailing }}</div>{% endif %}
-  {% if actions %}<div class="pointer-events-none relative z-10 flex {{ actions_width }} shrink-0 items-center gap-tight *:pointer-events-auto md:justify-end">{{ actions }}</div>{% endif %}
+  {% if trailing %}<div class="pointer-events-none relative z-10 flex {{ trailing_width }} shrink-0 flex-wrap items-center gap-tight *:pointer-events-auto *:max-w-full *:whitespace-normal">{{ trailing }}</div>{% endif %}
+  {% if actions %}<div class="pointer-events-none relative z-10 flex {{ actions_width }} shrink-0 flex-wrap items-center gap-tight *:pointer-events-auto md:justify-end">{{ actions }}</div>{% endif %}
 </li>
 {% endif %}

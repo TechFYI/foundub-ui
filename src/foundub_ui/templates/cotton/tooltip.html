@@ -27,9 +27,9 @@
 <span class="inline-flex {{ class }}"
   x-data="{ id: 'tip-' + Math.random().toString(36).slice(2, 9), open: false, timer: null,
     init() { const tip = this.$el.querySelector(':scope > [popover]'), f = [...this.$el.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].find(e => !tip.contains(e)) || this.$el; if (f === this.$el) this.$el.tabIndex = 0; f.setAttribute('aria-describedby', this.id) },
-    show() { clearTimeout(this.timer); if (this.open) return; this.$refs.tip.showPopover(); this.open = true; this.place() },
-    hide(now) { clearTimeout(this.timer); this.timer = setTimeout(() => { if (this.open) { this.$refs.tip.hidePopover(); this.open = false } }, now ? 0 : 150) },
-    place() { const r = this.$el.getBoundingClientRect(), t = this.$refs.tip, m = 8, h = t.offsetHeight, w = t.offsetWidth;
+    show() { clearTimeout(this.timer); if (this.open || !this.$refs.tip) return; this.$refs.tip.showPopover(); this.open = true; this.place() },
+    hide(now) { clearTimeout(this.timer); this.timer = setTimeout(() => { if (this.open) { this.$refs.tip?.hidePopover(); this.open = false } }, now ? 0 : 150) },
+    place() { const r = this.$el.getBoundingClientRect(), t = this.$refs.tip, m = 8; if (!t) return; const h = t.offsetHeight, w = t.offsetWidth;
       let top = '{{ placement }}' === 'bottom' ? r.bottom + m : r.top - h - m;
       if (top < m) top = r.bottom + m; else if (top + h > innerHeight - m) top = Math.max(m, r.top - h - m);
       t.style.top = top + 'px'; t.style.left = Math.max(m, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - m)) + 'px' } }"
