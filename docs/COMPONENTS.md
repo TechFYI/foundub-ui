@@ -1086,7 +1086,7 @@ Page navigation under a list, from a Django `page_obj`. Range on the left ("26â€
 
 ### `<c-segmented>` segmented
 
-A segmented control: one choice out of two to five, side by side (lenses, views, sort direction). Grey container, the selected option white with a hairline and a soft shadow, dark text; selected is never a coloured fill. As a form field each `<c-segmented.option>` is a radio with a `name` and `value`, so it submits without JavaScript and arrow keys work natively; add `hx-get` and `hx-trigger="change"` to an option to load on change. With `links` every option is a link and the server marks the current one. Motion: `data-motion="segmented"`: the white pill slides to the selected option.
+A segmented control: one choice out of two to five, side by side (lenses, views, sort direction). Grey container, the selected option white with a hairline and a soft shadow, dark text; selected is never a coloured fill. As a form field each `<c-segmented.option>` is a radio with a `name` and `value`, so it submits without JavaScript and arrow keys work natively; add `hx-get` and `hx-trigger="change"` to an option to load on change. With `links` every option is a link and the server marks the current one. Motion: `data-motion="segmented"`: the white pill slides to the selected option. Options that do not fit the width move to a next line.
 
 | Prop | Values |
 |---|---|
