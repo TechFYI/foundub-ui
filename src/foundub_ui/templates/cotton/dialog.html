@@ -10,6 +10,7 @@
 @prop layout: dialog | drawer = dialog (drawer is what `<c-drawer>` passes; use that tag)
 @prop width: md | wide = md (drawer layout only: w-96, or max-w-2xl for a profile)
 @prop class: layout only
+@prop note_wrap: on a phone the note takes its own line above the buttons and its text wraps; from sm up nothing changes. A `truncate` on an element inside the note has to be `sm:truncate` then
 @slot default: the body, text-sm; scrolls when taller than the window
 @slot info: one `i` beside the title holding the rationale, what is logged and what is sent. Never a grey line under the title
 @slot heading: replaces the title text, for a header with an avatar and a name (funnel moves)
@@ -62,7 +63,7 @@
 <c-button data-dialog-open="sg-dialog-err">Open a dialog that fails</c-button>
 <c-dialog id="sg-dialog-err" title="Contact moment" src="/styleguide/does-not-exist/" />
 {% endcomment %}
-{% load i18n %}<c-vars id title="" size="md" src="" src_once="" layout="dialog" width="md" class="" info="" heading="" footer="" note="" />
+{% load i18n %}<c-vars id title="" size="md" src="" src_once="" layout="dialog" width="md" class="" info="" heading="" footer="" note="" note_wrap="" />
 <dialog id="{{ id }}" aria-labelledby="{{ id }}-title" data-motion="{% if layout == 'drawer' %}drawer{% else %}dialog{% endif %}"
   class="overflow-hidden bg-surface p-0 text-sm/6 text-fg shadow-xl ring-1 ring-border
   {% if layout == 'drawer' %}my-0 mr-0 ml-auto h-full max-h-full w-full rounded-l-2xl {% if width == 'wide' %}max-w-2xl{% else %}max-w-96{% endif %}{% else %}m-auto w-full rounded-2xl {% if size == 'sm' %}max-w-md{% elif size == 'lg' %}max-w-3xl{% elif size == 'xl' %}max-w-5xl{% else %}max-w-lg{% endif %}{% endif %} {{ class }}"
@@ -92,5 +93,5 @@
         x-on:htmx:send-error="if ($event.target === $el) state = 'error'"></div>
     {% else %}{{ slot }}{% endif %}
   </div>
-  {% if footer %}<footer class="flex items-center justify-end gap-tight border-t border-border bg-surface-muted/60 px-card py-4">{% if note %}<div class="min-w-0 flex-1 truncate text-sm text-fg-muted">{{ note }}</div>{% endif %}{{ footer }}</footer>{% endif %}
+  {% if footer %}<footer class="flex items-center justify-end gap-tight {% if note and note_wrap %}max-sm:flex-wrap {% endif %}border-t border-border bg-surface-muted/60 px-card py-4">{% if note %}<div class="min-w-0 flex-1 {% if note_wrap %}max-sm:basis-full sm:truncate{% else %}truncate{% endif %} text-sm text-fg-muted">{{ note }}</div>{% endif %}{{ footer }}</footer>{% endif %}
 </dialog>
