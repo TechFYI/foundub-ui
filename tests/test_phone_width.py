@@ -50,3 +50,9 @@ class PhoneWidthTests(SimpleTestCase):
         html = _render('<c-dialog id="d" title="Report"><c-slot name="footer"><c-button>Download</c-button>'
                        '</c-slot></c-dialog>')
         self.assertIn('flex-wrap', _classes_before(html, 'Download', 'footer'))
+
+    def test_the_actions_and_footer_of_a_card_wrap(self) -> None:
+        html = _render('<c-card title="Must-haves"><c-slot name="actions"><c-button>Add</c-button></c-slot>'
+                       '<c-slot name="footer"><c-button>Save</c-button></c-slot></c-card>')
+        self.assertIn('flex-wrap', _classes_before(html, 'Add', 'header'))
+        self.assertIn('flex-wrap', _classes_before(html, 'Save', 'footer'))
