@@ -4,7 +4,7 @@
 @summary Where the user is in a wizard: steps done, the current one, the ones to come. Steps before `current` are done, unless a step says otherwise. A done step with an `href` links back; the current step carries `aria-current="step"`. A `locked` step says why in its `reason`, never just greys out.
 @prop steps: a list of labels, or of dicts {label, href, meta, status, reason}; status overrides: done | current | upcoming | locked
 @prop current: 1-based number of the current step = 1
-@prop orientation: horizontal | vertical = horizontal (vertical shows each step's meta)
+@prop orientation: horizontal | vertical = horizontal (vertical shows each step's meta; on a phone the horizontal steps flow onto more lines, without the connectors)
 @prop label: accessible name of the list = "Progress"
 @prop class: layout only
 @example Horizontal (step 2 of 3)
@@ -22,7 +22,7 @@
 {% load i18n %}<c-vars steps current="1" orientation="horizontal" label="" class="" />
 {% with cur=current|add:0 %}
 <nav aria-label="{% if label %}{{ label }}{% else %}{% trans 'Progress' %}{% endif %}" class="{{ class }}" {{ attrs }}>
-  <ol class="{% if orientation == 'vertical' %}flex flex-col{% else %}flex items-center gap-3{% endif %}">
+  <ol class="{% if orientation == 'vertical' %}flex flex-col{% else %}flex items-center gap-3 max-sm:flex-wrap{% endif %}">
     {% for s in steps %}
     {% with text=s.label|default:s n=forloop.counter %}
     {% if s.status %}{% with st=s.status %}{% include "cotton/_stepper_step.html" %}{% endwith %}
