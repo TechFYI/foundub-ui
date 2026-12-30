@@ -61,14 +61,14 @@
 <div class="relative flex flex-col gap-2 {{ class }}" {% if busy %}aria-busy="true"{% endif %} {{ attrs }}>
   <div class="{% if not busy %}htmx-indicator{% endif %} absolute inset-x-0 top-0 z-30 h-0.5 overflow-hidden rounded-full bg-hover" aria-hidden="true"><div class="h-full w-1/3 animate-pulse bg-accent"></div></div>
   {% if error %}
-  <div class="rounded-xl bg-surface px-4 py-2 shadow-xs ring-1 ring-border">{% if error == True %}<c-state compact kind="error" title="{% trans 'The list could not be loaded' %}" text="{% trans 'Reload the page to try again. If it keeps failing, tell support.' %}" />{% else %}{{ error }}{% endif %}</div>
+  <div class="rounded-xl bg-surface px-4 py-2 shadow-xs border border-border">{% if error == True %}<c-state compact kind="error" title="{% trans 'The list could not be loaded' %}" text="{% trans 'Reload the page to try again. If it keeps failing, tell support.' %}" />{% else %}{{ error }}{% endif %}</div>
   {% elif has_rows %}
   {{ head }}
   <ul role="list" aria-label="{{ label }}" data-motion="stagger" class="flex flex-col gap-2 {% if busy %}pointer-events-none opacity-60 transition-opacity{% endif %}">{{ slot }}</ul>
   {% elif busy %}
-  <div class="rounded-xl bg-surface px-6 py-1 shadow-xs ring-1 ring-border"><c-skeleton shape="rows" count="4" /></div>
+  <div class="rounded-xl bg-surface px-6 py-1 shadow-xs border border-border"><c-skeleton shape="rows" count="4" /></div>
   {% else %}
-  <div class="rounded-xl bg-surface px-4 py-2 shadow-xs ring-1 ring-border">{% if empty %}{{ empty }}{% else %}<c-state compact title="{% trans 'Nothing here yet' %}" />{% endif %}</div>
+  <div class="rounded-xl bg-surface px-4 py-2 shadow-xs border border-border">{% if empty %}{{ empty }}{% else %}<c-state compact title="{% trans 'Nothing here yet' %}" />{% endif %}</div>
   {% endif %}
   {% if footer and has_rows and not error %}<div class="pt-2">{{ footer }}</div>{% endif %}
 </div>

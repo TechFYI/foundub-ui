@@ -18,6 +18,7 @@ What the checks hold, so every Foundub screen stays on the same components:
     TokenChecks         the tokens point at the palette and meet their contrast (library only)
     LabelInkChecks      initials on a label colour stay readable (library only)
     SyncChecks          hx-sync="this:drop" does not leak into the children
+    EdgeChecks          a surface draws its edge inside its box, so no container cuts it off
 
 The checks scan `base_dir` (default: settings.BASE_DIR). Files under `.claude/` are skipped:
 agent worktrees are full copies of the repository.
@@ -80,6 +81,40 @@ FONT_SIZE_EXEMPT = {
     'templates/cotton/avatar.html',  # initials scale with the avatar (size-16 carries text-xl)
 }
 _DOC_BLOCK = re.compile(r'\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}', re.S)
+
+# A ring is a shadow outside the box: a container that scrolls or clips cuts it off.
+_CLASS_ATTR = re.compile(r'\bclass\s*=\s*"((?:\{%.*?%\}|\{\{.*?\}\}|[^"])*)"', re.S)
+_SURFACE = re.compile(r'(?<![\w-])rounded(?:-(?:md|lg|xl|2xl|3xl))?(?![\w-])')
+# Dialogs, menus and popovers float in the top layer, where nothing clips them.
+_FLOATS = re.compile(r'(?<![\w-])shadow-(?:lg|xl|2xl)(?![\w-])')
+_RESTS = re.compile(r'(?<![\w-])shadow-(?:xs|sm)(?![\w-])')
+_LIFT = re.compile(r'(?<![\w-])(?:group-)?hover:-translate-y')
+_FOCUS_OUT = re.compile(r'(?<![\w-])(?:[\w-]+:)+outline-offset-[1-9]')
+_CARD = re.compile(r'(?<![\w-])rounded-(?:xl|2xl|3xl)(?![\w-])')
+_RING = re.compile(r'(?<![\w-])((?:[\w-]+:)*)ring-[12](?![\w/-])')
+
+
+def outside_edges(source: str) -> list[str]:
+    """The class lists in `source` with which a container can cut off the edge of a surface.
+
+    That is a resting ring outside the box, a lift on hover, or a focus outline outside a card.
+    A focus ring is left alone, and so is a ring that says `ring-inset` with the same prefix.
+    """
+    found = []
+    for match in _CLASS_ATTR.finditer(_DOC_BLOCK.sub('', source)):
+        classes = match.group(1)
+        if not _SURFACE.search(classes) or (_FLOATS.search(classes) and not _RESTS.search(classes)):
+            continue
+        words = set(classes.split())
+        if _LIFT.search(classes) or (_CARD.search(classes) and _FOCUS_OUT.search(classes)):
+            found.append(' '.join(classes.split()))
+            continue
+        for ring in _RING.finditer(classes):
+            prefix = ring.group(1)
+            if 'focus' not in prefix and 'ring-inset' not in words and f'{prefix}ring-inset' not in words:
+                found.append(' '.join(classes.split()))
+                break
+    return found
 
 
 class Scan(SimpleTestCase):
@@ -373,3 +408,11 @@ class SyncChecks(Scan):
                     offenders.append(rel)
         self.assertEqual(offenders, [], 'add hx-disinherit="hx-sync" next to hx-sync="this:drop"')
 
+
+
+class EdgeChecks(Scan):
+    def test_no_surface_draws_its_edge_outside_its_box(self) -> None:
+        found = [f'{rel}: {classes[:120]}' for rel in self.project_templates() if not self.is_exempt(rel)
+                 for classes in outside_edges(self.read(rel))]
+        self.assertEqual(found, [], 'A container that scrolls or clips cuts this off. Edge: `border border-border`, not a '
+                                    'ring; no `hover:-translate-y`; focus inside with `-outline-offset-2`')

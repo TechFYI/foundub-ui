@@ -87,7 +87,7 @@
 
   var INDICATOR = {
     tabs: 'pointer-events-none absolute -bottom-px left-0 h-0.5 rounded-full bg-selected',
-    segmented: 'pointer-events-none absolute top-1 left-0 h-7 rounded-md bg-surface shadow-xs ring-1 ring-border'
+    segmented: 'pointer-events-none absolute top-1 left-0 h-7 rounded-md border border-border bg-surface shadow-xs'
   };
   function current(box) {
     var all = box.querySelectorAll('[aria-selected="true"], [aria-current="page"], label:has(input:checked)');

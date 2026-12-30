@@ -59,7 +59,7 @@
      }"
      @change="pick($event)">
   <c-form.dropzone :name="name" :id="id" accept="image/*" :accepted="accepted" :max_mb="max_mb" title="{% firstof title default_title %}" :current="current" :current_url="current_url" :error="error" :required="required" :disabled="disabled" />
-  <div x-show="src" x-cloak class="overflow-hidden rounded-lg bg-neutral-soft ring-1 ring-border">
+  <div x-show="src" x-cloak class="overflow-hidden rounded-lg bg-neutral-soft border border-border">
     <img x-ref="img" :src="src" alt="{% trans 'Crop preview' %}" class="block max-h-96 max-w-full">
   </div>
 </div>

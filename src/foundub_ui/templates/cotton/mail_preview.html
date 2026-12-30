@@ -31,7 +31,7 @@
   <p class="text-fg-muted">{% if summary %}{{ summary }}{% else %}{% trans "(no summary available · view the full email)" %}{% endif %}</p>
   {% endif %}
   {% if open %}
-  <div class="max-h-96 max-w-2xl overflow-y-auto rounded-lg bg-surface-muted p-3 text-fg-muted ring-1 ring-border wrap-anywhere">
+  <div class="max-h-96 max-w-2xl overflow-y-auto rounded-lg bg-surface-muted p-3 text-fg-muted border border-border wrap-anywhere">
     <p><span class="font-semibold">{% trans "From:" %}</span> {{ from }}</p>
     {% if not chat %}<p><span class="font-semibold">{% trans "Subject:" %}</span> {{ subject }}</p>{% endif %}
     <hr class="my-2 border-border">
@@ -43,7 +43,7 @@
       {% if compact %}{% if subject %}{{ subject|truncatechars:40 }}{% else %}{% trans "(no subject)" %}{% endif %}{% else %}{% trans "View full email" %}{% endif %}
       <c-icon name="chevron-down" class="transition-transform group-open:rotate-180" />
     </summary>
-    <div class="mt-2 max-h-96 max-w-2xl overflow-y-auto rounded-lg bg-surface-muted p-3 text-fg-muted ring-1 ring-border wrap-anywhere">
+    <div class="mt-2 max-h-96 max-w-2xl overflow-y-auto rounded-lg bg-surface-muted p-3 text-fg-muted border border-border wrap-anywhere">
       <p><span class="font-semibold">{% trans "From:" %}</span> {{ from }}</p>
       <p><span class="font-semibold">{% trans "Subject:" %}</span> {{ subject }}</p>
       <hr class="my-2 border-border">

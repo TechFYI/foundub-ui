@@ -10,7 +10,7 @@
 @slot default: `<c-shell.nav-group>` blocks
 @slot footer: the account zone: Help (Support, Report a problem) and the person signed in, `<c-shell.user>`
 @example Sidebar with groups, a count and an account zone
-<div class="flex overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+<div class="flex overflow-hidden rounded-xl bg-surface border border-border">
   <c-shell.sidebar name="Globex" home="#">
     <c-shell.nav-group>
       <c-shell.nav-item href="#dashboard" icon="layout-dashboard" label="Dashboard" active />
@@ -32,7 +32,7 @@
   <div class="flex-1 px-8 pt-6 text-fg-muted">Page content</div>
 </div>
 @example Empty nav (a user in no group sees only the account zone)
-<div class="flex overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+<div class="flex overflow-hidden rounded-xl bg-surface border border-border">
   <c-shell.sidebar name="Globex" home="#">
     <c-slot name="footer">
       <c-shell.nav-group title="Profile">
