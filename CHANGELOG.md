@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.4.5](https://github.com/TechFYI/foundub-ui/compare/v0.4.4...v0.4.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* wrap the footer buttons of a dialog on a narrow screen ([7f1e1c3](https://github.com/TechFYI/foundub-ui/commit/7f1e1c33d0f60495ca06ecac9f2fa5708017aa59))
+* wrap the footer buttons of a dialog on a narrow screen ([b12405d](https://github.com/TechFYI/foundub-ui/commit/b12405dd05c6c2db3a4a4d2baec27008f8b5d2bf))
+
 ## [0.4.4](https://github.com/TechFYI/foundub-ui/compare/v0.4.3...v0.4.4) (2026-12-30)
 
 
