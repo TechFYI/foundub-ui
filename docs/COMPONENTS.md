@@ -4032,7 +4032,7 @@ An inline notice that stays on the page until the situation changes: a blocked s
 | `dismissible` | true adds a close button that hides the alert for this page view |
 | `class` | layout only (mb-4, max-w-prose) |
 
-Slots: default: the text, one or two sentences; action: the way forward, usually one `<c-button size="sm">`. More than one, or a form, wraps onto a next line where there is no room. Without a title the icon centres on the row, so it lines up with the text next to a button
+Slots: default: the text, one or two sentences; action: the way forward, usually one `<c-button size="sm">`. More than one, or a form, wraps onto a next line where there is no room, and on a phone a long button label takes a second line. Without a title the icon centres on the row, so it lines up with the text next to a button
 
 *Tones*
 
@@ -4292,7 +4292,7 @@ Where the user is in a wizard: steps done, the current one, the ones to come. St
 |---|---|
 | `steps` | a list of labels, or of dicts {label, href, meta, status, reason}; status overrides: done &#124; current &#124; upcoming &#124; locked |
 | `current` | 1-based number of the current step = 1 |
-| `orientation` | horizontal &#124; vertical = horizontal (vertical shows each step's meta) |
+| `orientation` | horizontal &#124; vertical = horizontal (vertical shows each step's meta; on a phone the horizontal steps flow onto more lines, without the connectors) |
 | `label` | accessible name of the list = "Progress" |
 | `class` | layout only |
 

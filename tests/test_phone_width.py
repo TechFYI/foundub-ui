@@ -1,0 +1,35 @@
+"""Nothing in a shared component is wider than a phone (alert, page header, stepper)."""
+from django.template import Context, Template
+from django.test import SimpleTestCase
+from django_cotton.compiler_regex import CottonCompiler
+
+_compiler = CottonCompiler()
+
+
+def _render(source: str) -> str:
+    return Template(_compiler.process(source)).render(Context({'steps': ['One', 'Two']}))
+
+
+def _classes_before(html: str, text: str, tag: str) -> list[str]:
+    return html[:html.index(text)].rsplit(f'<{tag} class="', 1)[1].split('"', 1)[0].split()
+
+
+class PhoneWidthTests(SimpleTestCase):
+    def test_a_long_button_in_an_alert_may_take_a_second_line(self) -> None:
+        html = _render('<c-alert>Read it.<c-slot name="action"><c-button size="sm">Back to my own account'
+                       '</c-button></c-slot></c-alert>')
+        row = _classes_before(html, 'Back to my own account', 'div')
+        self.assertIn('max-sm:[&_:is(a,button)]:whitespace-normal', row)
+        self.assertIn('max-sm:[&_:is(a,button)]:h-auto', row)
+
+    def test_the_header_actions_stay_within_the_header(self) -> None:
+        html = _render('<c-page-header title="Jobs"><c-slot name="actions"><c-button>Add</c-button></c-slot>'
+                       '</c-page-header>')
+        row = _classes_before(html, 'Add', 'div')
+        self.assertIn('max-w-full', row)
+        self.assertIn('flex-wrap', row)
+
+    def test_the_horizontal_steps_wrap_on_a_phone(self) -> None:
+        html = _render('<c-stepper :steps="steps" current="1" />')
+        self.assertIn('max-sm:flex-wrap', _classes_before(html, 'One', 'ol'))
+        self.assertIn('max-sm:hidden', html)
