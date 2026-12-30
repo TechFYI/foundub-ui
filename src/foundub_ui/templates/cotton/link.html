@@ -11,4 +11,4 @@
 <p>Read the <c-link href="#">vacancy text</c-link> · <c-link href="#" tone="muted">change history</c-link> · <c-link href="https://example.com" external>company site</c-link></p>
 {% endcomment %}
 <c-vars href tone="default" external="" class="" />
-<a href="{{ href }}" class="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline {% if tone == 'muted' %}text-fg-muted hover:text-fg-muted{% else %}text-primary hover:text-primary-hover{% endif %} {{ class }}"{% if external %} target="_blank" rel="noopener"{% endif %} {{ attrs }}>{{ slot }}{% if external %}<c-icon name="external-link" class="size-3.5" />{% endif %}</a>
+<a href="{{ href }}" class="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline max-sm:[overflow-wrap:anywhere] {% if tone == 'muted' %}text-fg-muted hover:text-fg-muted{% else %}text-primary hover:text-primary-hover{% endif %} {{ class }}"{% if external %} target="_blank" rel="noopener"{% endif %} {{ attrs }}>{{ slot }}{% if external %}<c-icon name="external-link" class="size-3.5" />{% endif %}</a>

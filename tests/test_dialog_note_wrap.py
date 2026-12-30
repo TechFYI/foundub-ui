@@ -16,7 +16,7 @@ class DialogNoteWrapTests(SimpleTestCase):
     def test_the_note_is_one_cut_off_line_without_note_wrap(self) -> None:
         html = render('')
         self.assertIn('flex-1 truncate', html)
-        self.assertNotIn('max-sm:', html)
+        self.assertNotIn('max-sm:', html[html.index('<footer'):])
 
     def test_note_wrap_puts_the_note_above_the_buttons_on_a_phone(self) -> None:
         html = render('note_wrap')
