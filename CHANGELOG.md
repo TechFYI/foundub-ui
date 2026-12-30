@@ -2,6 +2,15 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.4.1](https://github.com/TechFYI/foundub-ui/compare/v0.4.0...v0.4.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* draw the edge of a surface inside its box ([b42b0aa](https://github.com/TechFYI/foundub-ui/commit/b42b0aa3c0773b8b4ae1f8ff39f4aabb907af65b))
+* draw the edge of a surface inside its box ([fbd4067](https://github.com/TechFYI/foundub-ui/commit/fbd4067079e1a1f5139b117f10ee2b40de1f67ce))
+* keep focus and hover inside a card, drop the room made for the ring ([34ac889](https://github.com/TechFYI/foundub-ui/commit/34ac889d2b2d63927a239e611534e32d7a510679))
+
 ## [0.4.0](https://github.com/TechFYI/foundub-ui/compare/v0.3.0...v0.4.0) (2026-12-30)
 
 
