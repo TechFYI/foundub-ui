@@ -592,7 +592,7 @@ Slots: default: `<c-shell.nav-group>` blocks; footer: the account zone: Help (Su
 *Sidebar with groups, a count and an account zone*
 
 ```html
-<div class="flex overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+<div class="flex overflow-hidden rounded-xl bg-surface border border-border">
   <c-shell.sidebar name="Globex" home="#">
     <c-shell.nav-group>
       <c-shell.nav-item href="#dashboard" icon="layout-dashboard" label="Dashboard" active />
@@ -618,7 +618,7 @@ Slots: default: `<c-shell.nav-group>` blocks; footer: the account zone: Help (Su
 *Empty nav (a user in no group sees only the account zone)*
 
 ```html
-<div class="flex overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+<div class="flex overflow-hidden rounded-xl bg-surface border border-border">
   <c-shell.sidebar name="Globex" home="#">
     <c-slot name="footer">
       <c-shell.nav-group title="Profile">
@@ -648,7 +648,7 @@ Slots: default: the `<c-menu.item>`s
 *At rest, with something unread*
 
 ```html
-<div class="w-60 rounded-xl bg-surface p-3 ring-1 ring-border">
+<div class="w-60 rounded-xl bg-surface p-3 border border-border">
   <c-shell.user name="Tessa Duin" role="Recruiter" menu_id="sg-user-menu" dot>
     <c-menu.item icon="bell" meta="4">Notifications</c-menu.item>
     <c-menu.item icon="circle-user" href="#">My Account</c-menu.item>
@@ -660,7 +660,7 @@ Slots: default: the `<c-menu.item>`s
 *Nothing unread*
 
 ```html
-<div class="w-60 rounded-xl bg-surface p-3 ring-1 ring-border">
+<div class="w-60 rounded-xl bg-surface p-3 border border-border">
   <c-shell.user name="Sam de Boer" role="Administrator" menu_id="sg-user-menu-2">
     <c-menu.item icon="bell">Notifications</c-menu.item>
     <c-menu.item icon="circle-user" href="#">My Account</c-menu.item>
@@ -1592,7 +1592,7 @@ Slots: default: c-facts.item entries, when a value needs markup (a link, chips)
 *Inline, on a card*
 
 ```html
-<div class="w-72 rounded-lg bg-surface p-3 ring-1 ring-border">
+<div class="w-72 rounded-lg bg-surface p-3 border border-border">
   <c-facts layout="inline" :items="[('ID', '3502'), ('Closing date', '21-07-27'), ('Client offer', ''), ('Attached', '2')]" empty="Not known" />
 </div>
 ```
@@ -2108,7 +2108,7 @@ Slots: leading: a logo or avatar before the text; default: one or two short line
 *Flat rows: read, unread, waiting for you, selected*
 
 ```html
-<ul class="flex max-w-md flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+<ul class="flex max-w-md flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface border border-border">
   <c-list.pick flat truncate title="Sanne de Vries" meta="DevOps Engineer · Northwind · Utrecht and surroundings">You: Thanks, I will send the invite.</c-list.pick>
   <c-list.pick flat unread truncate title="Joost Bakker" meta="Data engineer · Coolblue">Thursday after four works for me.</c-list.pick>
   <c-list.pick flat tone="attention" truncate title="Anna de Vries" meta="Planner · Bol">Could you send the salary range?</c-list.pick>
@@ -4266,11 +4266,11 @@ Slots: default: text, when `text` is not enough; action: the way forward: one pr
 
 ```html
 <div class="grid max-w-3xl gap-4 md:grid-cols-3">
-  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact title="No notes yet" text="Notes you add after a call show here.">
+  <div class="rounded-xl bg-surface shadow-xs border border-border"><c-state compact title="No notes yet" text="Notes you add after a call show here.">
     <c-slot name="action"><c-button size="sm" icon="plus">Add note</c-button></c-slot>
   </c-state></div>
-  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact kind="busy" title="Loading the timeline" /></div>
-  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact kind="error" title="Timeline unavailable" text="Reload the page; if it stays, tell support.">
+  <div class="rounded-xl bg-surface shadow-xs border border-border"><c-state compact kind="busy" title="Loading the timeline" /></div>
+  <div class="rounded-xl bg-surface shadow-xs border border-border"><c-state compact kind="error" title="Timeline unavailable" text="Reload the page; if it stays, tell support.">
     <c-slot name="action"><c-button size="sm" icon="rotate-cw">Reload</c-button></c-slot>
   </c-state></div>
 </div>
@@ -4586,7 +4586,7 @@ Slots: default: rich explanation; paragraphs after the first get `class="mt-2"`
 *Inside a clipped card*
 
 ```html
-<div class="h-24 max-w-sm overflow-hidden rounded-xl bg-surface p-4 shadow-xs ring-1 ring-border">
+<div class="h-24 max-w-sm overflow-hidden rounded-xl bg-surface p-4 shadow-xs border border-border">
   <div class="flex items-center gap-2"><h3 class="text-body-strong text-fg">Knock-outs</h3><c-info label="About Knock-outs" text="A knock-out removes a candidate from the match list. A missing field only warns; a requirement that cannot be checked blocks publishing." /></div>
 </div>
 ```
@@ -4636,7 +4636,7 @@ Slots: default: the content, text-sm; footer: buttons only, for a panel that app
 *Inside a clipped card, aligned to the end*
 
 ```html
-<div class="flex h-16 justify-end overflow-hidden rounded-xl bg-surface p-cell ring-1 ring-border">
+<div class="flex h-16 justify-end overflow-hidden rounded-xl bg-surface p-cell border border-border">
   <c-button size="sm" icon="quote" popovertarget="sg-pop-source">Source</c-button>
 </div>
 <c-popover id="sg-pop-source" title="2023 · Projectleider · Bouwbedrijf Jansen" size="md" align="end">
@@ -4685,7 +4685,7 @@ Slots: default: the trigger: a button, a link, a chip, an icon; tip: rich conten
 *Inside an overflow container (not clipped)*
 
 ```html
-<div class="h-16 max-w-xs overflow-hidden rounded-lg p-3 ring-1 ring-border">
+<div class="h-16 max-w-xs overflow-hidden rounded-lg p-3 border border-border">
   <c-tooltip text="This tip escapes the clipped box because it opens in the top layer"><c-button size="sm">Hover me</c-button></c-tooltip>
 </div>
 ```
@@ -4926,7 +4926,7 @@ Slots: default: the `<c-timeline.item>` rows
 *A day with two events*
 
 ```html
-<div class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+<div class="bg-surface rounded-xl border border-border shadow-xs">
   <c-timeline.day label="Today">
     <c-timeline.item time="14:05" icon="send" tone="positive" fact="Approached Sanne de Wit" result="Reply received" by="person" by_name="Jane Doe" />
     <c-timeline.item time="09:12" icon="sparkles" tone="ai" fact="Match report generated" result="81%" by="automatic" by_sub="Matching" />

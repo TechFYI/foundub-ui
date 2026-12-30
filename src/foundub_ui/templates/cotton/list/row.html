@@ -79,7 +79,7 @@
 {% else %}
 <li class="relative flex flex-col gap-3 rounded-xl px-card py-4 border shadow-xs md:flex-row md:items-center md:gap-4
   {% if selected %}bg-surface border-accent ring-1 ring-inset ring-accent{% elif tone == 'attention' %}bg-waiting-soft border-waiting/20{% else %}bg-surface border-border{% endif %}
-  {% if href %}transition hover:-translate-y-px hover:bg-surface-muted hover:shadow-sm active:translate-y-0{% endif %} {% if tone == 'muted' %}opacity-60{% endif %} {{ class }}" {% if selected %}aria-current="true"{% endif %} {{ attrs }}>
+  {% if href %}transition hover:bg-surface-muted hover:shadow-sm{% endif %} {% if tone == 'muted' %}opacity-60{% endif %} {{ class }}" {% if selected %}aria-current="true"{% endif %} {{ attrs }}>
   {% if start %}<div class="relative z-10 flex w-6 shrink-0 items-center font-semibold text-fg-subtle">{{ start }}</div>{% endif %}
   <div class="{{ leading_width }} min-w-0 shrink-0">
     {% if leading %}{{ leading }}{% if href %}<a href="{{ href }}" class="absolute inset-0 rounded-xl" tabindex="-1" aria-hidden="true"></a>{% endif %}

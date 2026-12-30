@@ -87,20 +87,28 @@ _CLASS_ATTR = re.compile(r'\bclass\s*=\s*"((?:\{%.*?%\}|\{\{.*?\}\}|[^"])*)"', r
 _SURFACE = re.compile(r'(?<![\w-])rounded(?:-(?:md|lg|xl|2xl|3xl))?(?![\w-])')
 # Dialogs, menus and popovers float in the top layer, where nothing clips them.
 _FLOATS = re.compile(r'(?<![\w-])shadow-(?:lg|xl|2xl)(?![\w-])')
+_RESTS = re.compile(r'(?<![\w-])shadow-(?:xs|sm)(?![\w-])')
+_LIFT = re.compile(r'(?<![\w-])(?:group-)?hover:-translate-y')
+_FOCUS_OUT = re.compile(r'(?<![\w-])(?:[\w-]+:)+outline-offset-[1-9]')
+_CARD = re.compile(r'(?<![\w-])rounded-(?:xl|2xl|3xl)(?![\w-])')
 _RING = re.compile(r'(?<![\w-])((?:[\w-]+:)*)ring-[12](?![\w/-])')
 
 
 def outside_edges(source: str) -> list[str]:
-    """The class lists in `source` that draw the edge of a surface outside its box.
+    """The class lists in `source` with which a container can cut off the edge of a surface.
 
+    That is a resting ring outside the box, a lift on hover, or a focus outline outside a card.
     A focus ring is left alone, and so is a ring that says `ring-inset` with the same prefix.
     """
     found = []
     for match in _CLASS_ATTR.finditer(_DOC_BLOCK.sub('', source)):
         classes = match.group(1)
-        if not _SURFACE.search(classes) or _FLOATS.search(classes):
+        if not _SURFACE.search(classes) or (_FLOATS.search(classes) and not _RESTS.search(classes)):
             continue
         words = set(classes.split())
+        if _LIFT.search(classes) or (_CARD.search(classes) and _FOCUS_OUT.search(classes)):
+            found.append(' '.join(classes.split()))
+            continue
         for ring in _RING.finditer(classes):
             prefix = ring.group(1)
             if 'focus' not in prefix and 'ring-inset' not in words and f'{prefix}ring-inset' not in words:
@@ -406,5 +414,5 @@ class EdgeChecks(Scan):
     def test_no_surface_draws_its_edge_outside_its_box(self) -> None:
         found = [f'{rel}: {classes[:120]}' for rel in self.project_templates() if not self.is_exempt(rel)
                  for classes in outside_edges(self.read(rel))]
-        self.assertEqual(found, [], 'Draw the edge with `border border-border`: a ring is cut off by a '
-                                    'container that scrolls or clips')
+        self.assertEqual(found, [], 'A container that scrolls or clips cuts this off. Edge: `border border-border`, not a '
+                                    'ring; no `hover:-translate-y`; focus inside with `-outline-offset-2`')
