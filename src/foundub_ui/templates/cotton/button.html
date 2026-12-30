@@ -15,6 +15,7 @@
 @prop badge: a short count in the red badge token, after the label or on the corner of an icon-only button ("1 new", "3"). The only red: it says something needs you (#1507)
 @prop dot: waiting | danger, a small dot on the corner of an icon-only button: a state without a number (awaiting a reply)
 @prop reason: why the action is unavailable; renders the button inert with this text as its tooltip. A script that locks and unlocks a button sets the native `disabled` attribute instead, which greys it the same way, and shows the reason beside it
+@prop wrap: true lets a long label take a second line where the button is wider than its place (a narrow card, a phone); without it the label stays on one line
 @prop class: layout only (w-full, ml-auto)
 @slot default: the label
 @example Variants
@@ -46,6 +47,10 @@
   <c-button variant="primary" busy>Saving</c-button>
   <c-button reason="This candidate has no CV yet">Generate report</c-button>
 </div>
+@example A long label in a narrow place
+<div class="flex max-w-40 justify-end">
+  <c-button size="sm" variant="ghost" icon="user" wrap>Open the full profile of this person</c-button>
+</div>
 @example A badge and a dot
 <div class="flex flex-wrap items-center gap-3">
   <c-button icon="mail" badge="1 new">Conversations 2</c-button>
@@ -55,5 +60,5 @@
   <c-button icon_only size="sm" brand="linkedin" label="LinkedIn profile" href="#" />
 </div>
 {% endcomment %}
-<c-vars variant="secondary" size="md" icon="" brand="" icon_only="" collapse="" label="" href="" type="button" busy="" reason="" badge="" dot="" class="" />
+<c-vars variant="secondary" size="md" icon="" brand="" icon_only="" collapse="" label="" href="" type="button" busy="" reason="" badge="" dot="" wrap="" class="" />
 {% if reason %}<c-tooltip :text="reason">{% include "cotton/_button_el.html" %}</c-tooltip>{% else %}{% include "cotton/_button_el.html" %}{% endif %}

@@ -690,6 +690,7 @@ The only button in the product. One primary per view. A button that cannot act s
 | `badge` | a short count in the red badge token, after the label or on the corner of an icon-only button ("1 new", "3"). The only red: it says something needs you (#1507) |
 | `dot` | waiting &#124; danger, a small dot on the corner of an icon-only button: a state without a number (awaiting a reply) |
 | `reason` | why the action is unavailable; renders the button inert with this text as its tooltip. A script that locks and unlocks a button sets the native `disabled` attribute instead, which greys it the same way, and shows the reason beside it |
+| `wrap` | true lets a long label take a second line where the button is wider than its place (a narrow card, a phone); without it the label stays on one line |
 | `class` | layout only (w-full, ml-auto) |
 
 Slots: default: the label
@@ -736,6 +737,14 @@ Slots: default: the label
 <div class="flex flex-wrap gap-2">
   <c-button variant="primary" busy>Saving</c-button>
   <c-button reason="This candidate has no CV yet">Generate report</c-button>
+</div>
+```
+
+*A long label in a narrow place*
+
+```html
+<div class="flex max-w-40 justify-end">
+  <c-button size="sm" variant="ghost" icon="user" wrap>Open the full profile of this person</c-button>
 </div>
 ```
 
