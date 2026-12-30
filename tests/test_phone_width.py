@@ -56,3 +56,7 @@ class PhoneWidthTests(SimpleTestCase):
                        '<c-slot name="footer"><c-button>Save</c-button></c-slot></c-card>')
         self.assertIn('flex-wrap', _classes_before(html, 'Add', 'header'))
         self.assertIn('flex-wrap', _classes_before(html, 'Save', 'footer'))
+
+    def test_a_long_label_may_wrap_on_a_phone(self) -> None:
+        html = _render('<c-button>Generate motivation letter</c-button><c-chip>Remote</c-chip>')
+        self.assertEqual(html.count('max-sm:whitespace-normal'), 2)

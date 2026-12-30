@@ -32,7 +32,7 @@
 <div class="bg-surface-muted p-3 rounded-xl"><c-chip on_panel>Added yourself</c-chip></div>
 {% endcomment %}
 <c-vars tone="neutral" on_panel="" icon="" icon_trailing="" remove="" class="" />
-<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-caption whitespace-nowrap
+<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-caption whitespace-nowrap max-sm:max-w-full max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]
   ring-1 ring-inset {% if on_panel %}bg-surface text-fg-muted ring-border{% elif tone == 'positive' %}bg-done-soft text-done-fg ring-done/20{% elif tone == 'waiting' %}bg-waiting-soft text-waiting-fg ring-waiting/20{% elif tone == 'client' %}bg-info-soft text-info-fg ring-info/15{% elif tone == 'ai' or tone == 'low' %}bg-ai-soft text-ai-fg ring-ai/15{% elif tone == 'danger' %}bg-danger-soft text-danger-fg ring-danger/15{% elif tone == 'id' %}bg-early-soft font-mono text-early-fg ring-early/20{% else %}bg-surface-muted text-fg-muted ring-border-strong/20{% endif %} {{ class }}" {{ attrs }}>
   {% if icon %}<c-icon :name="icon" />{% endif %}{{ slot }}{% if icon_trailing %}<c-icon :name="icon_trailing" />{% endif %}{% if remove %}<button type="button" data-chip-remove class="-mr-0.5 flex cursor-pointer rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus" aria-label="{{ remove }}" title="{{ remove }}"><c-icon name="x" /></button>{% endif %}
 </span>
