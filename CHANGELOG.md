@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.4.6](https://github.com/TechFYI/foundub-ui/compare/v0.4.5...v0.4.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* wrap the actions and footer buttons of a card on a narrow screen ([80f92e5](https://github.com/TechFYI/foundub-ui/commit/80f92e54eb6299bfc22c697ed09902f5a4480e5d))
+* wrap the actions and footer buttons of a card on a narrow screen ([2c62a63](https://github.com/TechFYI/foundub-ui/commit/2c62a63fe71790dbd01e8e2fb2ba6349e0c0417c))
+
 ## [0.4.5](https://github.com/TechFYI/foundub-ui/compare/v0.4.4...v0.4.5) (2026-12-30)
 
 
