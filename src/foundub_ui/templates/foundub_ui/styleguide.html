@@ -32,7 +32,7 @@ docs/design/components.html (foundub_ui.standalone).
       {% if forloop.first %}{% include "foundub_ui/_foundations.html" %}{% endif %}
       {% for row in s.components %}
         <section id="{{ row.comp.tag }}" x-show="!q || '{{ row.comp.name|escapejs }} {{ row.comp.tag }}'.toLowerCase().includes(q.toLowerCase())"
-                 class="mb-6 scroll-mt-6 rounded-xl bg-surface shadow-sm ring-1 ring-border">
+                 class="mb-6 scroll-mt-6 rounded-xl bg-surface shadow-sm border border-border">
           <header class="border-b border-divider px-6 pt-6 pb-4">
             <div class="flex items-baseline gap-3">
               <h3 class="text-section">{{ row.comp.name }}</h3>

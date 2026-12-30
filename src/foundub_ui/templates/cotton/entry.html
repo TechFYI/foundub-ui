@@ -20,7 +20,7 @@
 {% endcomment %}
 <c-vars title="" meta="" href="" highlight="" class="" />
 {% if href %}<a href="{{ href }}"{% else %}<button type="button"{% endif %}
-  class="flex w-full cursor-pointer flex-col items-start gap-1 rounded-lg bg-surface px-3 py-2 text-left ring-1 transition-colors hover:bg-surface-muted {% if highlight %}ring-2 ring-accent{% else %}ring-border{% endif %} {{ class }}" {{ attrs }}>
+  class="flex w-full cursor-pointer flex-col items-start gap-1 rounded-lg bg-surface px-3 py-2 text-left border transition-colors hover:bg-surface-muted {% if highlight %}border-accent ring-1 ring-inset ring-accent{% else %}border-border{% endif %} {{ class }}" {{ attrs }}>
   <span class="text-body-strong text-fg">{{ title }}{{ slot }}</span>
   {% if meta %}<span class="text-sm text-fg-muted">{{ meta }}</span>{% endif %}
 {% if href %}</a>{% else %}</button>{% endif %}

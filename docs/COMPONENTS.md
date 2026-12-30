@@ -4961,7 +4961,7 @@ Slots: items: the folded list of a bulk event, one <li> per item; links: links a
 *Person, automatic, client*
 
 ```html
-<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+<ul class="bg-surface rounded-xl border border-border shadow-xs">
   <c-timeline.item time="14:05" icon="send" tone="positive" fact="Approached Sanne de Wit" result="Reply received" href="#" by="person" by_name="Jane Doe" />
   <c-timeline.item time="11:30" icon="sparkles" tone="ai" fact="Match report generated" result="79%" by="automatic" by_sub="Matching" />
   <c-timeline.item time="09:12" icon="building-2" tone="client" fact="Client rejected Pieter Jansen" result="Salary too high" by="client" by_name="Ministerie van VWS" />
@@ -4971,7 +4971,7 @@ Slots: items: the folded list of a bulk event, one <li> per item; links: links a
 *Manual entry*
 
 ```html
-<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+<ul class="bg-surface rounded-xl border border-border shadow-xs">
   <c-timeline.item time="16:40" manual fact="Called Mohamed Bakkali" result="Interested, call back Monday" by="person" by_name="Lisa Vermeulen" />
 </ul>
 ```
@@ -4979,7 +4979,7 @@ Slots: items: the folded list of a bulk event, one <li> per item; links: links a
 *A colleague named in the fact*
 
 ```html
-<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+<ul class="bg-surface rounded-xl border border-border shadow-xs">
   <c-timeline.item time="10:39" icon="user-check" fact="Action assigned to" fact_person="Fleur Vermeer" result="call about the offer, deadline 14-10-26" by="person" by_name="Lisa Vermeulen" />
 </ul>
 ```
@@ -4987,7 +4987,7 @@ Slots: items: the folded list of a bulk event, one <li> per item; links: links a
 *Bulk event, folded*
 
 ```html
-<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+<ul class="bg-surface rounded-xl border border-border shadow-xs">
   <c-timeline.item time="08:00" icon="users" fact="Added to the shortlist" result="3 candidates" count="3" by="automatic" by_sub="Lead Finder">
     <c-slot name="items"><li>Sanne de Wit</li><li>Pieter Jansen</li><li>Eva Dijkstra</li></c-slot>
   </c-timeline.item>
@@ -4997,7 +4997,7 @@ Slots: items: the folded list of a bulk event, one <li> per item; links: links a
 *Danger, no result, long fact*
 
 ```html
-<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+<ul class="bg-surface rounded-xl border border-border shadow-xs">
   <c-timeline.item time="10:02" icon="ban" tone="danger" fact="Blacklisted Tom Hendriks for every vacancy at this client after the second no-show" by="person" by_name="John Smith" />
 </ul>
 ```
@@ -5005,7 +5005,7 @@ Slots: items: the folded list of a bulk event, one <li> per item; links: links a
 *A mail reply, unread, with the mail in the detail slot*
 
 ```html
-<ul class="bg-surface rounded-xl ring-1 ring-border shadow-xs">
+<ul class="bg-surface rounded-xl border border-border shadow-xs">
   <c-timeline.item time="10:42" icon="reply" fact="Sanne de Wit replied" result="interested, CV attached" by="automatic" by_sub="Mail reply" unread>
     <c-slot name="detail">
       <div class="flex flex-col gap-2">

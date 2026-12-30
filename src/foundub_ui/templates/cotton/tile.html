@@ -38,23 +38,23 @@
 {% endcomment %}
 <c-vars href title text="" meta="" icon="" tone="primary" media="" image="" action="" class="" label="" />
 {% if media %}
-<article data-motion="enter" class="relative flex flex-col overflow-hidden rounded-xl bg-surface shadow-xs ring-1 ring-border transition hover:-translate-y-px hover:shadow-sm active:translate-y-0 {{ class }}" {{ attrs }}>
+<article data-motion="enter" class="relative flex flex-col overflow-hidden rounded-xl bg-surface shadow-xs border border-border transition hover:-translate-y-px hover:shadow-sm active:translate-y-0 {{ class }}" {{ attrs }}>
   <div class="flex h-40 shrink-0 items-center justify-center overflow-hidden border-b border-border bg-surface-muted">
     {% if image %}<img src="{{ image }}" alt="" loading="lazy" class="size-full object-cover object-left-top">
     {% elif icon %}{% with tile_size='lg' %}{% include "cotton/_icon_tile.html" %}{% endwith %}{% endif %}
   </div>
   <div class="flex flex-1 flex-col gap-2 p-card">
     {% if label %}<div class="flex">{{ label }}</div>{% endif %}
-    <h3 class="text-body-strong text-fg"><a href="{{ href }}" class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus">{{ title }}</a></h3>
+    <h3 class="text-body-strong text-fg"><a href="{{ href }}" class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus">{{ title }}</a></h3>
     {% if text %}<p class="line-clamp-2 text-sm text-fg-muted">{{ text }}</p>{% endif %}
     {% if action %}<span aria-hidden="true" class="mt-auto inline-flex items-center gap-1 pt-1 text-label text-primary">{{ action }}<c-icon name="arrow-right" /></span>{% endif %}
   </div>
 </article>
 {% else %}
-<article data-motion="enter" class="relative flex items-start gap-3 rounded-xl bg-surface p-card shadow-xs ring-1 ring-border transition hover:-translate-y-px hover:shadow-sm active:translate-y-0 {{ class }}" {{ attrs }}>
+<article data-motion="enter" class="relative flex items-start gap-3 rounded-xl bg-surface p-card shadow-xs border border-border transition hover:-translate-y-px hover:shadow-sm active:translate-y-0 {{ class }}" {{ attrs }}>
   {% if icon %}{% with tile_size='lg' %}{% include "cotton/_icon_tile.html" %}{% endwith %}{% endif %}
   <div class="flex min-w-0 flex-col gap-0.5">
-    <h3 class="text-body-strong text-fg"><a href="{{ href }}" class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus">{{ title }}</a></h3>
+    <h3 class="text-body-strong text-fg"><a href="{{ href }}" class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus">{{ title }}</a></h3>
     {% if text %}<p class="text-sm text-fg-muted">{{ text }}</p>{% endif %}
     {% if meta %}<p class="text-caption text-fg-subtle">{{ meta }}</p>{% endif %}
   </div>

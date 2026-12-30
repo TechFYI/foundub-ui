@@ -158,7 +158,7 @@
 {% endcomment %}
 {% load i18n %}<c-vars caption="" fixed="" sticky="" busy="" error="" selectable="" cols="100" class="" head="" toolbar="" bulk="" totals="" footer="" empty="" />
 {% with has_rows=slot.strip %}
-<div data-table class="relative rounded-xl bg-surface shadow-xs ring-1 ring-border {% if sticky %}overflow-clip{% else %}overflow-hidden{% endif %} {{ class }}"
+<div data-table class="relative rounded-xl bg-surface shadow-xs border border-border {% if sticky %}overflow-clip{% else %}overflow-hidden{% endif %} {{ class }}"
   {% if busy %}aria-busy="true"{% endif %}
   {% if selectable %}x-data="{ selected: [], boxes() { return [...this.$root.querySelectorAll('[data-row-select]:not(:disabled)')] }, all() { const n = this.boxes().length; return n > 0 && this.selected.length === n }, some() { return this.selected.length > 0 && !this.all() }, toggleAll(on) { this.selected = on ? this.boxes().map(b => b.value) : [] } }"
   x-init="selected = [...$el.querySelectorAll('[data-row-select]:checked')].map(b => b.value)"{% endif %}

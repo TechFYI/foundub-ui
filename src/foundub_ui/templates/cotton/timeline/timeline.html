@@ -40,7 +40,7 @@
 <c-timeline.timeline state="error" retry_url="/activity-logs/timeline/?period=30" />
 {% endcomment %}
 {% load i18n %}<c-vars state="" empty_title="" empty_body="" error_body="" retry_url="" folded_count="" folded_label="" class="" folded="" actions="" />
-<div class="bg-surface rounded-xl ring-1 ring-border shadow-xs {{ class }}" data-timeline {% if state == 'busy' %}aria-busy="true"{% endif %} {{ attrs }}>
+<div class="bg-surface rounded-xl border border-border shadow-xs {{ class }}" data-timeline {% if state == 'busy' %}aria-busy="true"{% endif %} {{ attrs }}>
   {% if state == 'empty' %}
   {% trans "Nothing has happened here yet" as d_empty_title %}{% trans "As soon as candidates are matched, approached or reply, it appears here on its own." as d_empty_body %}{% firstof empty_title d_empty_title as t_title %}{% firstof empty_body d_empty_body as t_text %}
   <c-state kind="empty" icon="history" compact :title="t_title" :text="t_text">
