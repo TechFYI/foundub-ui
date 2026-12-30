@@ -4429,6 +4429,7 @@ The one modal dialog: a native `<dialog>`. Header is the title, one `i` for the 
 | `layout` | dialog &#124; drawer = dialog (drawer is what `<c-drawer>` passes; use that tag) |
 | `width` | md &#124; wide = md (drawer layout only: w-96, or max-w-2xl for a profile) |
 | `class` | layout only |
+| `note_wrap` | on a phone the note takes its own line above the buttons and its text wraps; from sm up nothing changes. A `truncate` on an element inside the note has to be `sm:truncate` then |
 
 Slots: default: the body, text-sm; scrolls when taller than the window; info: one `i` beside the title holding the rationale, what is logged and what is sent. Never a grey line under the title; heading: replaces the title text, for a header with an avatar and a name (funnel moves); footer: buttons only, cancel first and the one primary last; note: one line left of the footer buttons, muted and cut off when it does not fit: what happens next or how it is sent ("On working days, a few minutes apart"). Put the whole text in a `c-tooltip` around it when it can be cut off. Only with a footer. Decided by Rene, 18 Nov 2026 (#1844)
 
