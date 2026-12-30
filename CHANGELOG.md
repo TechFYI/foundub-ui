@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.4.7](https://github.com/TechFYI/foundub-ui/compare/v0.4.6...v0.4.7) (2026-12-30)
+
+
+### Bug Fixes
+
+* let long labels wrap on a phone ([9899a97](https://github.com/TechFYI/foundub-ui/commit/9899a975468b108ff8532ad0a9ec0dcda0ed0256))
+* let long labels wrap on a phone ([84f1849](https://github.com/TechFYI/foundub-ui/commit/84f184914ffe1831a87bc5dc27c129352f8db551))
+
 ## [0.4.6](https://github.com/TechFYI/foundub-ui/compare/v0.4.5...v0.4.6) (2026-12-30)
 
 
