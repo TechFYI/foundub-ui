@@ -98,7 +98,7 @@
   <p class="flex basis-full items-start gap-1 text-caption text-danger" x-show="problem" x-cloak role="alert"><c-icon name="circle-alert" /><span x-text="problem"></span></p>
   {% else %}
   <label for="{{ fid }}"
-         class="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-8 text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus
+         class="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-8 text-center transition-colors focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-focus
                 {% if disabled %}border-border bg-surface-muted cursor-not-allowed{% else %}cursor-pointer hover:border-fg/30 hover:bg-surface-muted{% endif %}"
          {% if not disabled %}:class="over ? 'border-accent bg-primary-soft' : ((problem || {% if error or invalid %}true{% else %}false{% endif %}) ? 'border-danger/60 bg-surface' : 'border-fg/20 bg-surface')"{% endif %}
          @dragover.prevent="over = true" @dragleave.prevent="over = false" @drop.prevent="drop($event)">

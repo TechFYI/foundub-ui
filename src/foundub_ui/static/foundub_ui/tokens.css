@@ -379,6 +379,8 @@
   html:has(dialog[open]) { overflow: hidden; }  /* no page scroll behind a dialog */
   svg.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-focus; }
+  /* A link or button that is a card itself draws its focus inside: a scrolling container cuts off the outside. */
+  :is(a, button, summary, [tabindex]):is(.rounded-xl, .rounded-2xl):focus-visible { @apply -outline-offset-2; }
   ::selection { @apply bg-primary-soft text-fg; }
   /* search hits: the highlight / highlight_list filters emit <span class="highlight"> */
   mark, .highlight { @apply rounded-sm bg-highlight px-0.5 text-inherit; }

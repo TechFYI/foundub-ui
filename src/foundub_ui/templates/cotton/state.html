@@ -27,11 +27,11 @@
 </c-state>
 @example Compact, inside a card
 <div class="grid max-w-3xl gap-4 md:grid-cols-3">
-  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact title="No notes yet" text="Notes you add after a call show here.">
+  <div class="rounded-xl bg-surface shadow-xs border border-border"><c-state compact title="No notes yet" text="Notes you add after a call show here.">
     <c-slot name="action"><c-button size="sm" icon="plus">Add note</c-button></c-slot>
   </c-state></div>
-  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact kind="busy" title="Loading the timeline" /></div>
-  <div class="rounded-xl bg-surface shadow-xs ring-1 ring-border"><c-state compact kind="error" title="Timeline unavailable" text="Reload the page; if it stays, tell support.">
+  <div class="rounded-xl bg-surface shadow-xs border border-border"><c-state compact kind="busy" title="Loading the timeline" /></div>
+  <div class="rounded-xl bg-surface shadow-xs border border-border"><c-state compact kind="error" title="Timeline unavailable" text="Reload the page; if it stays, tell support.">
     <c-slot name="action"><c-button size="sm" icon="rotate-cw">Reload</c-button></c-slot>
   </c-state></div>
 </div>

@@ -85,3 +85,7 @@ class VersionTests(TestCase):
     def test_without_a_distribution_the_version_reads_dev(self) -> None:
         with mock.patch('foundub_ui.version.version', side_effect=PackageNotFoundError):
             self.assertEqual(installed_version(), 'dev')
+
+
+class EdgeTests(checks.EdgeChecks):
+    base_dir = checks.PACKAGE_DIR

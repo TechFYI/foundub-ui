@@ -50,7 +50,7 @@
 </c-card>
 {% endcomment %}
 <c-vars icon="" number="" description="" tone="primary" surface="white" title="" variant="padded" class="" info="" actions="" footer="" />
-<section data-motion="enter" {% if title %}aria-labelledby="card-{{ title|slugify }}"{% endif %} class="flex flex-col overflow-hidden rounded-xl ring-1 {% if surface == 'ai' %}bg-ai-soft ring-ai/20{% else %}bg-surface shadow-xs ring-border{% endif %} {{ class }}" {{ attrs }}>
+<section data-motion="enter" {% if title %}aria-labelledby="card-{{ title|slugify }}"{% endif %} class="flex flex-col overflow-hidden rounded-xl border {% if surface == 'ai' %}bg-ai-soft border-ai/20{% else %}bg-surface shadow-xs border-border{% endif %} {{ class }}" {{ attrs }}>
   {% if title or actions %}
   <header class="flex min-h-14 items-center gap-tight px-card pt-4 {% if variant == 'flush' %}pb-4{% else %}pb-1{% endif %}">
     {% if number %}<span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center self-start rounded-full bg-primary text-sm font-semibold text-primary-fg">{{ number }}</span>{% elif icon %}{% include "cotton/_icon_tile.html" %}{% endif %}

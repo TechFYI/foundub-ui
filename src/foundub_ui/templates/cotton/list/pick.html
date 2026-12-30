@@ -27,7 +27,7 @@
   </c-list.pick>
 </ul>
 @example Flat rows: read, unread, waiting for you, selected
-<ul class="flex max-w-md flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface ring-1 ring-border">
+<ul class="flex max-w-md flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface border border-border">
   <c-list.pick flat truncate title="Sanne de Vries" meta="DevOps Engineer · Northwind · Utrecht and surroundings">You: Thanks, I will send the invite.</c-list.pick>
   <c-list.pick flat unread truncate title="Joost Bakker" meta="Data engineer · Coolblue">Thursday after four works for me.</c-list.pick>
   <c-list.pick flat tone="attention" truncate title="Anna de Vries" meta="Planner · Bol">Could you send the salary range?</c-list.pick>
@@ -43,7 +43,7 @@
 </ul>
 {% endcomment %}
 <c-vars title meta="" selected="" flat="" tone="default" unread="" truncate="" class="" leading="" actions="" />
-<li class="relative flex items-start gap-3 {% if flat %}px-4 py-3 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-focus {% if selected %}bg-selected-soft{% elif tone == 'attention' %}bg-info-soft hover:bg-hover{% else %}hover:bg-surface-muted{% endif %}{% else %}rounded-xl bg-surface p-4 shadow-xs ring-1 ring-border hover:bg-surface-muted has-focus-visible:ring-2 has-focus-visible:ring-focus data-selected:ring-2 data-selected:ring-accent{% endif %} {{ class }}" {% if selected %}data-selected{% endif %}>
+<li class="relative flex items-start gap-3 {% if flat %}px-4 py-3 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-focus {% if selected %}bg-selected-soft{% elif tone == 'attention' %}bg-info-soft hover:bg-hover{% else %}hover:bg-surface-muted{% endif %}{% else %}rounded-xl bg-surface p-4 border border-border shadow-xs hover:bg-surface-muted has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-focus data-selected:border-accent data-selected:ring-1 data-selected:ring-inset data-selected:ring-accent{% endif %} {{ class }}" {% if selected %}data-selected{% endif %}>
   {% if leading %}<div class="shrink-0">{{ leading }}</div>{% endif %}
   <div class="flex min-w-0 flex-1 flex-col gap-1">
     <button type="button" class="flex min-w-0 cursor-pointer flex-col text-left text-sm focus:outline-none after:absolute after:inset-0{% if not flat %} after:rounded-xl{% endif %}" {% if selected %}aria-current="true"{% endif %} {{ attrs }}>

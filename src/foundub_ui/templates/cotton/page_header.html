@@ -34,7 +34,7 @@
 <c-page-header variant="plain" title="Clients" />
 {% endcomment %}
 {% load i18n %}<c-vars icon="" tone="primary" title="" meta="" variant="card" back="" back_label="" class="" leading="" info="" chips="" actions="" />
-<header data-motion="enter" class="{% if variant == 'card' %}overflow-hidden rounded-xl bg-surface shadow-xs ring-1 ring-border{% endif %} {{ class }}" {{ attrs }}>
+<header data-motion="enter" class="{% if variant == 'card' %}overflow-hidden rounded-xl bg-surface shadow-xs border border-border{% endif %} {{ class }}" {{ attrs }}>
   <div class="flex flex-col gap-tight {% if variant == 'card' %}px-card py-4{% endif %}">
     {% if back %}<a href="{{ back }}" class="inline-flex items-center gap-1 self-start rounded-md text-body-strong text-primary hover:underline"><c-icon name="arrow-left" />{% if back_label %}{{ back_label }}{% else %}{% trans "Back" %}{% endif %}</a>{% endif %}
     <div class="flex flex-wrap items-center gap-4">
