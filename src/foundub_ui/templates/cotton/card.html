@@ -12,7 +12,7 @@
 @prop class: layout only. `h-full` in a grid row makes cards as tall as the row, and the body grows with the card, so a button pinned with `mt-auto` lines up across the row
 @slot default: the body
 @slot info: one info icon right after the title
-@slot actions: buttons in the header, right aligned
+@slot actions: buttons in the header, right aligned; they wrap under the title on a phone
 @slot footer: buttons on a grey strip under the body, right aligned
 @example A numbered question
 <c-card number="2" title="How did the weeks go?" description="What was added per week, next to each other, so a week that fell away shows." class="max-w-xl"><p class="text-fg-muted">The bar chart and the week-by-week table.</p></c-card>
@@ -52,14 +52,14 @@
 <c-vars icon="" number="" description="" tone="primary" surface="white" title="" variant="padded" class="" info="" actions="" footer="" />
 <section data-motion="enter" {% if title %}aria-labelledby="card-{{ title|slugify }}"{% endif %} class="flex flex-col overflow-hidden rounded-xl border {% if surface == 'ai' %}bg-ai-soft border-ai/20{% else %}bg-surface shadow-xs border-border{% endif %} {{ class }}" {{ attrs }}>
   {% if title or actions %}
-  <header class="flex min-h-14 items-center gap-tight px-card pt-4 {% if variant == 'flush' %}pb-4{% else %}pb-1{% endif %}">
+  <header class="flex min-h-14 flex-wrap items-center gap-tight px-card pt-4 {% if variant == 'flush' %}pb-4{% else %}pb-1{% endif %}">
     {% if number %}<span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center self-start rounded-full bg-primary text-sm font-semibold text-primary-fg">{{ number }}</span>{% elif icon %}{% include "cotton/_icon_tile.html" %}{% endif %}
-    {% if title and description %}<div class="flex min-w-0 flex-col gap-0.5"><h2 id="card-{{ title|slugify }}" class="text-section {% if surface == 'ai' %}text-ai-fg{% else %}text-fg{% endif %}">{{ title }}</h2><p class="text-sm text-fg-muted">{{ description }}</p></div>
+    {% if title and description %}<div class="flex min-w-0 flex-col gap-0.5 {% if actions %}flex-1 basis-40{% endif %}"><h2 id="card-{{ title|slugify }}" class="text-section {% if surface == 'ai' %}text-ai-fg{% else %}text-fg{% endif %}">{{ title }}</h2><p class="text-sm text-fg-muted">{{ description }}</p></div>
     {% elif title %}<h2 id="card-{{ title|slugify }}" class="text-section {% if surface == 'ai' %}text-ai-fg{% else %}text-fg{% endif %}">{{ title }}</h2>{% endif %}
     {{ info }}
-    {% if actions %}<div class="ml-auto flex items-center gap-tight">{{ actions }}</div>{% endif %}
+    {% if actions %}<div class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-tight">{{ actions }}</div>{% endif %}
   </header>
   {% endif %}
   <div class="flex-1 {% if variant == 'padded' %}px-card {% if title or actions %}pt-2 pb-card{% else %}py-card{% endif %}{% endif %}">{{ slot }}</div>
-  {% if footer %}<footer class="flex items-center justify-end gap-tight border-t border-border bg-surface-muted/60 px-card py-3">{{ footer }}</footer>{% endif %}
+  {% if footer %}<footer class="flex flex-wrap items-center justify-end gap-tight border-t border-border bg-surface-muted/60 px-card py-3">{{ footer }}</footer>{% endif %}
 </section>

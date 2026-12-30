@@ -319,7 +319,7 @@ The white block every panel on a page sits in. An optional header carries the ti
 | `surface` | white &#124; ai = white. ai is the violet tint of AI output (an AI summary), title in the AI colour |
 | `class` | layout only. `h-full` in a grid row makes cards as tall as the row, and the body grows with the card, so a button pinned with `mt-auto` lines up across the row |
 
-Slots: default: the body; info: one info icon right after the title; actions: buttons in the header, right aligned; footer: buttons on a grey strip under the body, right aligned
+Slots: default: the body; info: one info icon right after the title; actions: buttons in the header, right aligned; they wrap under the title on a phone; footer: buttons on a grey strip under the body, right aligned
 
 *A numbered question*
 
