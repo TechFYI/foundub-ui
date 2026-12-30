@@ -59,7 +59,7 @@
 </ul>
 {% endcomment %}
 {% load i18n %}<c-vars time="" icon="activity" tone="neutral" fact="" fact_person="" result="" href="" manual="" by="automatic" by_name="" by_sub="" by_photo="" count="" unread="" class="" items="" links="" detail="" />
-<li class="flex items-start gap-3 px-4 py-3 border-b border-border last:border-b-0 {% if unread %}bg-info-soft{% endif %} {{ class }}" {{ attrs }}>
+<li class="flex items-start gap-3 max-sm:flex-wrap px-4 py-3 border-b border-border last:border-b-0 {% if unread %}bg-info-soft{% endif %} {{ class }}" {{ attrs }}>
   <span class="w-12 shrink-0 pt-1.5 text-fg-muted tabular-nums">{{ time }}</span>
   <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg
     {% if manual or tone == 'waiting' %}bg-waiting-soft text-waiting-fg{% elif tone == 'positive' %}bg-primary-soft text-primary{% elif tone == 'client' %}bg-info-soft text-info-fg{% elif tone == 'danger' %}bg-danger-soft text-danger-fg{% elif tone == 'ai' %}bg-ai-soft text-ai-fg{% else %}bg-surface text-fg-muted shadow-xs border border-border{% endif %}">
@@ -76,7 +76,7 @@
     {% endif %}
     {% if detail %}<div class="mt-2">{{ detail }}</div>{% endif %}
   </div>
-  <div class="flex min-h-8 w-48 min-w-0 shrink-0 items-center justify-end gap-2 text-right">
+  <div class="flex min-h-8 w-48 min-w-0 shrink-0 items-center justify-end gap-2 text-right max-sm:w-full max-sm:justify-start max-sm:pl-26 max-sm:text-left">
     {% if by == 'person' %}
       <span class="truncate font-semibold text-fg-muted">{{ by_name }}</span>
       <c-avatar :name="by_name" :photo="by_photo" size="sm" />
@@ -84,7 +84,7 @@
       <span class="truncate font-semibold text-fg-muted">{{ by_name }}</span>
       <c-chip tone="client">{% trans "Client" %}</c-chip>
     {% else %}
-      <span class="flex flex-col items-end min-w-0">
+      <span class="flex flex-col items-end min-w-0 max-sm:items-start">
         <span class="font-semibold text-fg-muted">{% trans "Automatic" %}</span>
         {% if by_sub %}<span class="truncate font-medium text-fg-muted">{{ by_sub }}</span>{% endif %}
       </span>
