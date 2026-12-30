@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.4.3](https://github.com/TechFYI/foundub-ui/compare/v0.4.2...v0.4.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* keep alerts, header actions and steps within a phone screen ([38232d2](https://github.com/TechFYI/foundub-ui/commit/38232d2f734ec0a179a8eb58e1097546884d5e6a))
+* keep alerts, header actions and steps within a phone screen ([ac42f28](https://github.com/TechFYI/foundub-ui/commit/ac42f28c0fd105504cc0361a6020c570dc6b3249))
+
 ## [0.4.2](https://github.com/TechFYI/foundub-ui/compare/v0.4.1...v0.4.2) (2026-12-30)
 
 
