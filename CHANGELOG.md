@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.4.2](https://github.com/TechFYI/foundub-ui/compare/v0.4.1...v0.4.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* let the actions of an alert wrap on a narrow screen ([282eec6](https://github.com/TechFYI/foundub-ui/commit/282eec6f96284f60d95d6de5abc043b813124952))
+* let the actions of an alert wrap on a narrow screen ([0e7a91e](https://github.com/TechFYI/foundub-ui/commit/0e7a91e9a82fc0c26f1aff9fa8fc1e73235eb2d7))
+
 ## [0.4.1](https://github.com/TechFYI/foundub-ui/compare/v0.4.0...v0.4.1) (2026-12-30)
 
 
