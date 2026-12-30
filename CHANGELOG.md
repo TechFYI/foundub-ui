@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.4.4](https://github.com/TechFYI/foundub-ui/compare/v0.4.3...v0.4.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* keep section headers and timeline rows within a phone screen ([68f9b35](https://github.com/TechFYI/foundub-ui/commit/68f9b35080f1895e7dadace73700ae5c527125ba))
+* keep section headers and timeline rows within a phone screen ([d183101](https://github.com/TechFYI/foundub-ui/commit/d1831012748e16193a155a4117b1c5fe16c166a0))
+
 ## [0.4.3](https://github.com/TechFYI/foundub-ui/compare/v0.4.2...v0.4.3) (2026-12-30)
 
 
