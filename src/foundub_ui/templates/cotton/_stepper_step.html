@@ -19,6 +19,6 @@
     {% endif %}
   </span>
   {% if orientation != 'vertical' and not forloop.last %}
-  <span aria-hidden="true" class="h-px min-w-6 flex-1 {% if st == 'done' %}bg-primary{% else %}bg-track{% endif %}"></span>
+  <span aria-hidden="true" class="h-px min-w-6 flex-1 max-sm:hidden {% if st == 'done' %}bg-primary{% else %}bg-track{% endif %}"></span>
   {% endif %}
 </li>

@@ -9,7 +9,7 @@
 @prop dismissible: true adds a close button that hides the alert for this page view
 @prop class: layout only (mb-4, max-w-prose)
 @slot default: the text, one or two sentences
-@slot action: the way forward, usually one `<c-button size="sm">`. More than one, or a form, wraps onto a next line where there is no room. Without a title the icon centres on the row, so it lines up with the text next to a button
+@slot action: the way forward, usually one `<c-button size="sm">`. More than one, or a form, wraps onto a next line where there is no room, and on a phone a long button label takes a second line. Without a title the icon centres on the row, so it lines up with the text next to a button
 @example Tones
 <div class="max-w-2xl space-y-3">
   <c-alert>Matching uses the criteria as they were when you opened this vacancy.</c-alert>
@@ -52,7 +52,7 @@
       {% if title %}<p class="font-semibold text-fg">{{ title }}</p>{% endif %}
       <div>{{ slot }}</div>
     </div>
-    {% if action %}<div class="flex max-w-full shrink-0 flex-wrap items-center gap-2">{{ action }}</div>{% endif %}
+    {% if action %}<div class="flex max-w-full shrink-0 flex-wrap items-center gap-2 max-sm:[&_:is(a,button)]:h-auto max-sm:[&_:is(a,button)]:min-h-control-sm max-sm:[&_:is(a,button)]:max-w-full max-sm:[&_:is(a,button)]:py-1 max-sm:[&_:is(a,button)]:whitespace-normal">{{ action }}</div>{% endif %}
   </div>
   {% if dismissible %}
   <button type="button" @click="shown = false" class="-my-1 -mr-1 grid size-7 shrink-0 place-items-center rounded-md text-fg-subtle hover:bg-white/60 hover:text-fg-muted" aria-label="{% trans 'Dismiss' %}"><c-icon name="x" /></button>
