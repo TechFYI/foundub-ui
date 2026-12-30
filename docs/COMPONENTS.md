@@ -4032,7 +4032,7 @@ An inline notice that stays on the page until the situation changes: a blocked s
 | `dismissible` | true adds a close button that hides the alert for this page view |
 | `class` | layout only (mb-4, max-w-prose) |
 
-Slots: default: the text, one or two sentences; action: the way forward, usually one `<c-button size="sm">`. Without a title the icon centres on the row, so it lines up with the text next to a button
+Slots: default: the text, one or two sentences; action: the way forward, usually one `<c-button size="sm">`. More than one, or a form, wraps onto a next line where there is no room. Without a title the icon centres on the row, so it lines up with the text next to a button
 
 *Tones*
 
