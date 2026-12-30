@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.3.0](https://github.com/TechFYI/foundub-ui/compare/v0.2.4...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* **button:** add wrap for a long label in a narrow place ([c7ccbf8](https://github.com/TechFYI/foundub-ui/commit/c7ccbf80d9a2a843dd94fb82a12861799e96955e))
+* **button:** add wrap for a long label in a narrow place ([2a94ee0](https://github.com/TechFYI/foundub-ui/commit/2a94ee0d868e5d35f1bdb5b2700bd08b4e0d3ab9))
+
 ## [0.2.4](https://github.com/TechFYI/foundub-ui/compare/v0.2.3...v0.2.4) (2026-12-29)
 
 
