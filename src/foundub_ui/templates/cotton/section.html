@@ -30,11 +30,11 @@
 {% endcomment %}
 <c-vars title="" icon="" tone="primary" class="" info="" actions="" />
 <section aria-labelledby="section-{{ title|slugify }}" class="flex flex-col gap-stack {{ class }}" {{ attrs }}>
-  <div class="flex items-center gap-tight">
+  <div class="flex flex-wrap items-center gap-tight">
     {% if icon %}{% include "cotton/_icon_tile.html" %}{% endif %}
     <h2 id="section-{{ title|slugify }}" class="text-section text-fg">{{ title }}</h2>
     {{ info }}
-    {% if actions %}<div class="ml-auto flex items-center gap-tight">{{ actions }}</div>{% endif %}
+    {% if actions %}<div class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-tight">{{ actions }}</div>{% endif %}
   </div>
   {{ slot }}
 </section>

@@ -33,3 +33,15 @@ class PhoneWidthTests(SimpleTestCase):
         html = _render('<c-stepper :steps="steps" current="1" />')
         self.assertIn('max-sm:flex-wrap', _classes_before(html, 'One', 'ol'))
         self.assertIn('max-sm:hidden', html)
+
+    def test_the_actions_of_a_section_go_under_its_title(self) -> None:
+        html = _render('<c-section title="Talents"><c-slot name="actions"><c-button>Attach</c-button></c-slot>'
+                       '</c-section>')
+        row = _classes_before(html, 'Attach', 'div')
+        self.assertIn('flex-wrap', row)
+        self.assertIn('max-w-full', row)
+
+    def test_the_by_column_of_a_timeline_row_goes_under_the_fact(self) -> None:
+        html = _render('<c-timeline.item time="10:00" fact="Approached" by="person" by_name="Jane" />')
+        self.assertIn('max-sm:flex-wrap', html)
+        self.assertIn('max-sm:w-full', html)
