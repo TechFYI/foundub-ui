@@ -45,3 +45,8 @@ class PhoneWidthTests(SimpleTestCase):
         html = _render('<c-timeline.item time="10:00" fact="Approached" by="person" by_name="Jane" />')
         self.assertIn('max-sm:flex-wrap', html)
         self.assertIn('max-sm:w-full', html)
+
+    def test_the_footer_buttons_of_a_dialog_wrap(self) -> None:
+        html = _render('<c-dialog id="d" title="Report"><c-slot name="footer"><c-button>Download</c-button>'
+                       '</c-slot></c-dialog>')
+        self.assertIn('flex-wrap', _classes_before(html, 'Download', 'footer'))
