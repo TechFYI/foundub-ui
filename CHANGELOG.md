@@ -2,6 +2,14 @@
 
 Written by release-please from the Conventional Commits on `main`.
 
+## [0.4.0](https://github.com/TechFYI/foundub-ui/compare/v0.3.0...v0.4.0) (2026-12-30)
+
+
+### Features
+
+* **dialog:** add note_wrap for a footer note on a phone ([05417b2](https://github.com/TechFYI/foundub-ui/commit/05417b2836f8125bf930a4d3807dbe83484b389d))
+* **dialog:** add note_wrap for a footer note on a phone ([c310bb8](https://github.com/TechFYI/foundub-ui/commit/c310bb8d1a871d6cd8c74ddbe8993d913af93523))
+
 ## [0.3.0](https://github.com/TechFYI/foundub-ui/compare/v0.2.4...v0.3.0) (2026-12-30)
 
 
