@@ -14,7 +14,7 @@
 @slot default: the body, text-sm; scrolls when taller than the window
 @slot info: one `i` beside the title holding the rationale, what is logged and what is sent. Never a grey line under the title
 @slot heading: replaces the title text, for a header with an avatar and a name (funnel moves)
-@slot footer: buttons only, cancel first and the one primary last
+@slot footer: buttons only, cancel first and the one primary last; buttons that do not fit (a phone) wrap onto a next line
 @slot note: one line left of the footer buttons, muted and cut off when it does not fit: what happens next or how it is sent ("On working days, a few minutes apart"). Put the whole text in a `c-tooltip` around it when it can be cut off. Only with a footer. Decided by Rene, 18 Nov 2026 (#1844)
 @example Default, with footer
 <c-button data-dialog-open="sg-dialog-md">Edit recruiters</c-button>
@@ -92,5 +92,5 @@
         x-on:htmx:send-error="if ($event.target === $el) state = 'error'"></div>
     {% else %}{{ slot }}{% endif %}
   </div>
-  {% if footer %}<footer class="flex items-center justify-end gap-tight {% if note and note_wrap %}max-sm:flex-wrap {% endif %}border-t border-border bg-surface-muted/60 px-card py-4">{% if note %}<div class="min-w-0 flex-1 {% if note_wrap %}max-sm:basis-full sm:truncate{% else %}truncate{% endif %} text-sm text-fg-muted">{{ note }}</div>{% endif %}{{ footer }}</footer>{% endif %}
+  {% if footer %}<footer class="flex flex-wrap items-center justify-end gap-tight {% if note and note_wrap %}max-sm:flex-wrap {% endif %}border-t border-border bg-surface-muted/60 px-card py-4">{% if note %}<div class="min-w-0 flex-1 {% if note_wrap %}max-sm:basis-full sm:truncate{% else %}truncate{% endif %} text-sm text-fg-muted">{{ note }}</div>{% endif %}{{ footer }}</footer>{% endif %}
 </dialog>
